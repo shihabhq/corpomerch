@@ -145,7 +145,6 @@ export const CLIENTS: {
     width: 87,
     height: 78,
   },
-  { name: "Bangladesh Air Force", logo: "/clients/bangladesh-air-force.png", width: 814, height: 1014 },
   {
     name: "Bangladesh Red Crescent Society",
     logo: "/clients/bangladesh-red-crescent-society.png",
