@@ -126,55 +126,11 @@ export const CLIENTS: {
   /** Optional richer variant (e.g. with tagline) shown on the large /clients page. */
   largeLogo?: { src: string; width: number; height: number };
 }[] = [
-  { name: "TEDx", logo: "/clients/tedx.png", width: 940, height: 279, compact: true },
   {
     name: "Unilever",
     logo: "/clients/unilever.png",
     width: 400,
     height: 443,
-  },
-  {
-    name: "BRAC University IABC",
-    logo: "/clients/iabc.png",
-    width: 400,
-    height: 400,
-  },
-  {
-    name: "Stacked Ventures",
-    logo: "/clients/stacked-ventures.png",
-    width: 897,
-    height: 327,
-  },
-  { name: "Bini", logo: "/clients/bini.png", width: 93, height: 40 },
-  {
-    name: "BUP Accounting Forum",
-    logo: "/clients/bup-accounting-fourm.png",
-    width: 552,
-    height: 609,
-  },
-  {
-    name: "BUP Career Club",
-    logo: "/clients/bup-career-club.png",
-    width: 1318,
-    height: 1527,
-  },
-  {
-    name: "DBOX Sports Complex",
-    logo: "/clients/dbox-sports-complex.png",
-    width: 1053,
-    height: 578,
-  },
-  {
-    name: "Tripple Time Communication",
-    logo: "/clients/tripple-time-communication.png",
-    width: 657,
-    height: 501,
-  },
-  {
-    name: "Grinscreen Digital",
-    logo: "/clients/grinscreen-digital.png",
-    width: 83,
-    height: 89,
   },
   {
     name: "Marico Bangladesh",
@@ -189,22 +145,28 @@ export const CLIENTS: {
     width: 87,
     height: 78,
   },
-  {
-    name: "Raze Bangladesh",
-    logo: "/clients/raze-bangladesh.png",
-    width: 101,
-    height: 47,
-  },
-  { name: "ReachSavvy", logo: "/clients/reachsavvy.png", width: 1816, height: 311, compact: true },
-  { name: "RAK Ceramics", logo: "/clients/rak-ceramics.png", width: 339, height: 195 },
-  { name: "API Engineering", logo: "/clients/api-engineering.png", width: 980, height: 307 },
-  { name: "April ITES", logo: "/clients/april-ites.png", width: 918, height: 850 },
+  { name: "Bangladesh Air Force", logo: "/clients/bangladesh-air-force.png", width: 814, height: 1014 },
   {
     name: "Bangladesh Red Crescent Society",
     logo: "/clients/bangladesh-red-crescent-society.png",
     width: 946,
     height: 946,
   },
+  { name: "RAK Ceramics", logo: "/clients/rak-ceramics.png", width: 339, height: 195 },
+  { name: "TEDx", logo: "/clients/tedx.png", width: 940, height: 279, compact: true },
+  { name: "Livon", logo: "/clients/livon.png", width: 829, height: 628 },
+  { name: "API Engineering", logo: "/clients/api-engineering.png", width: 980, height: 307 },
+  {
+    name: "Stacked Ventures",
+    logo: "/clients/stacked-ventures.png",
+    width: 897,
+    height: 327,
+  },
+  { name: "ReachSavvy", logo: "/clients/reachsavvy.png", width: 1816, height: 311, compact: true },
+  { name: "LV Topsun", logo: "/clients/lvtopsun.png", width: 979, height: 647 },
+  { name: "Renaissance Decor", logo: "/clients/renaissance-decor.png", width: 904, height: 462 },
+  { name: "April ITES", logo: "/clients/april-ites.png", width: 918, height: 850 },
+  { name: "Viewsense", logo: "/clients/viewsense.png", width: 710, height: 392 },
   {
     name: "Jamsons Trading Agency",
     logo: "/clients/jamsons-trading-agency.png",
@@ -217,8 +179,51 @@ export const CLIENTS: {
       height: 273,
     },
   },
-  { name: "LV Topsun", logo: "/clients/lvtopsun.png", width: 979, height: 647 },
-  { name: "Viewsense", logo: "/clients/viewsense.png", width: 710, height: 392 },
+  {
+    name: "Raze Bangladesh",
+    logo: "/clients/raze-bangladesh.png",
+    width: 101,
+    height: 47,
+  },
+  {
+    name: "BRAC University IABC",
+    logo: "/clients/iabc.png",
+    width: 400,
+    height: 400,
+  },
+  {
+    name: "BUP Accounting Forum",
+    logo: "/clients/bup-accounting-fourm.png",
+    width: 552,
+    height: 609,
+  },
+  {
+    name: "BUP Career Club",
+    logo: "/clients/bup-career-club.png",
+    width: 1318,
+    height: 1527,
+  },
+  { name: "BUP Computer Programming Club", logo: "/clients/bup-computer-programming-club.png", width: 821, height: 820 },
+  {
+    name: "DBOX Sports Complex",
+    logo: "/clients/dbox-sports-complex.png",
+    width: 1053,
+    height: 578,
+  },
+  { name: "Bini", logo: "/clients/bini.png", width: 93, height: 40 },
+  {
+    name: "Tripple Time Communication",
+    logo: "/clients/tripple-time-communication.png",
+    width: 657,
+    height: 501,
+  },
+  {
+    name: "Grinscreen Digital",
+    logo: "/clients/grinscreen-digital.png",
+    width: 83,
+    height: 89,
+  },
+  { name: "Red Mark", logo: "/clients/client-red-mark.png", width: 685, height: 800 },
 ];
 
 export const TRUST_STATS: { value: string; label: string }[] = [

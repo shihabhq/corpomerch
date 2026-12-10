@@ -4,15 +4,15 @@ import { CLIENTS } from "@/data/site";
 
 /**
  * Plain logo grid — no card, no border, no motion. Logos sit in equal-sized
- * cells and are contained within them, so rows always fill evenly (21 logos =
- * 3 full rows of 7 on desktop, 7 rows of 3 below) and marks with very
+ * cells and are contained within them, so rows always fill evenly (7 per row on
+ * desktop, 3 below; an incomplete last row is centred) and marks with very
  * different shapes still read at a comparable size.
  */
 export function ClientLogos() {
   return (
-    <ul className="mx-auto grid max-w-6xl grid-cols-3 items-center gap-x-6 gap-y-8 sm:gap-x-10 sm:gap-y-10 lg:grid-cols-7">
+    <ul className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-8 sm:gap-x-10 sm:gap-y-10">
       {CLIENTS.map((client) => (
-        <li key={client.name} className="flex h-12 items-center justify-center sm:h-14">
+        <li key={client.name} className="flex h-12 w-[27%] items-center justify-center sm:h-14 sm:w-[28%] lg:w-[10.5%]">
           <Image
             src={client.logo}
             alt={client.name}
