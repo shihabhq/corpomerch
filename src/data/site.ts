@@ -33,6 +33,7 @@ export const CONTACT = {
 export const NAV_LINKS: { href: string; label: string }[] = [
   { href: "/products", label: "All Products" },
   { href: "/portfolio", label: "Portfolio" },
+  { href: "/clients", label: "Clients" },
   { href: "/about", label: "About" },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
@@ -58,6 +59,7 @@ export const FOOTER_SECTIONS: {
     links: [
       { href: "/about", label: "About Us" },
       { href: "/portfolio", label: "Portfolio" },
+      { href: "/clients", label: "Our Clients" },
       { href: "/partners", label: "Our Partners" },
       { href: "/contact", label: "Contact" },
     ],
@@ -119,6 +121,10 @@ export const CLIENTS: {
   height: number;
   /** Very wide marks read too large at the shared height; render them smaller. */
   compact?: boolean;
+  /** Visually enlarge a mark in the homepage strip (1 = default). */
+  scale?: number;
+  /** Optional richer variant (e.g. with tagline) shown on the large /clients page. */
+  largeLogo?: { src: string; width: number; height: number };
 }[] = [
   { name: "TEDx", logo: "/clients/tedx.png", width: 940, height: 279, compact: true },
   {
@@ -173,8 +179,9 @@ export const CLIENTS: {
   {
     name: "Marico Bangladesh",
     logo: "/clients/marico-bangladesh-ltd.png",
-    width: 98,
-    height: 86,
+    width: 700,
+    height: 605,
+    scale: 1.28,
   },
   {
     name: "Parachute Bangladesh",
@@ -190,7 +197,28 @@ export const CLIENTS: {
   },
   { name: "ReachSavvy", logo: "/clients/reachsavvy.png", width: 1816, height: 311, compact: true },
   { name: "RAK Ceramics", logo: "/clients/rak-ceramics.png", width: 339, height: 195 },
-  { name: "API Engineering", logo: "/clients/api-engineering.png", width: 1600, height: 501 },
+  { name: "API Engineering", logo: "/clients/api-engineering.png", width: 980, height: 307 },
+  { name: "April ITES", logo: "/clients/april-ites.png", width: 918, height: 850 },
+  {
+    name: "Bangladesh Red Crescent Society",
+    logo: "/clients/bangladesh-red-crescent-society.png",
+    width: 946,
+    height: 946,
+  },
+  {
+    name: "Jamsons Trading Agency",
+    logo: "/clients/jamsons-trading-agency.png",
+    width: 994,
+    height: 235,
+    compact: true,
+    largeLogo: {
+      src: "/clients/jamsons-trading-agency-with-tagline.png",
+      width: 994,
+      height: 273,
+    },
+  },
+  { name: "LV Topsun", logo: "/clients/lvtopsun.png", width: 979, height: 647 },
+  { name: "Viewsense", logo: "/clients/viewsense.png", width: 710, height: 392 },
 ];
 
 export const TRUST_STATS: { value: string; label: string }[] = [

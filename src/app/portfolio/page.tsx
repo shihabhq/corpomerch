@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, ImageIcon, Images } from "lucide-react";
 
+import { ClientGrid } from "@/components/home/ClientGrid";
 import { JsonLd } from "@/components/shared/JsonLd";
 import {
   Breadcrumb,
@@ -10,6 +11,7 @@ import {
   Container,
   EmptyState,
   Section,
+  SectionHeader,
 } from "@/components/ui";
 import { getPortfolioItems } from "@/lib/queries";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
@@ -161,6 +163,21 @@ export default async function PortfolioPage() {
               })}
             </ul>
           )}
+        </Container>
+      </Section>
+
+      <Section muted className="py-10 md:py-12">
+        <Container>
+          <SectionHeader
+            eyebrow="Trusted by"
+            title="Clients behind this work"
+            description="A few of the organisations we've produced merchandise and print for."
+            align="center"
+          />
+          <ClientGrid />
+          <div className="mt-8 text-center">
+            <ButtonLink href="/clients">View all clients</ButtonLink>
+          </div>
         </Container>
       </Section>
     </>
