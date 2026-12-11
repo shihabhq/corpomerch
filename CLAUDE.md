@@ -37,8 +37,8 @@ Name       CorpoMerch (a Backstage Ltd. brand)
 Domain     corpomerch.com
 Address    Shop 128, 68-69 Concept Tower, Greenroad, Panthapath, Dhaka 1205, Bangladesh
 Email      backstageltd.int@gmail.com
-Phone      +880 1612-170202
-WhatsApp   8801612170202          (env: NEXT_PUBLIC_WHATSAPP_NUMBER)
+Phone      +880 1633-584905
+WhatsApp   8801633584905          (env: NEXT_PUBLIC_WHATSAPP_NUMBER)
 Currency   BDT — always rendered with the ৳ symbol
 ```
 

@@ -201,7 +201,7 @@ export function ProductConfigurator({
         window.open(result.whatsappUrl, "_blank", "noopener,noreferrer");
       } catch {
         toast.error("Could not open WhatsApp", {
-          description: "Please try again, or call us on +880 1612-170202.",
+          description: "Please try again, or call us on +880 1633-584905.",
         });
       }
     });

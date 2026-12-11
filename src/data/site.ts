@@ -17,9 +17,9 @@ export const SITE = {
 } as const;
 
 export const CONTACT = {
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "8801612170202",
-  phoneDisplay: "+880 1612-170202",
-  phoneHref: "tel:+8801612170202",
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "8801633584905",
+  phoneDisplay: "+880 1633-584905",
+  phoneHref: "tel:+8801633584905",
   email: "backstageltd.int@gmail.com",
   addressLine: "Shop 128, 68-69 Concept Tower, Greenroad, Panthapath",
   addressCity: "Dhaka",
