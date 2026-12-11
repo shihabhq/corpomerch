@@ -82,7 +82,7 @@ export default function GlobalError({
               Try again
             </button>
             <a
-              href="https://wa.me/8801612170202"
+              href="https://wa.me/8801633584905"
               style={{
                 height: "2.75rem",
                 padding: "0 1.5rem",
@@ -101,7 +101,7 @@ export default function GlobalError({
           </div>
 
           <p style={{ marginTop: "1.5rem", fontSize: "0.8125rem", color: "#71717a" }}>
-            +880 1612-170202
+            +880 1633-584905
           </p>
           {error.digest ? (
             <p
