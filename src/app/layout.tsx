@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { Toaster } from "sonner";
 
 import { Footer } from "@/components/layout/Footer";
@@ -135,6 +136,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             },
           }}
         />
+
+        <Analytics />
       </body>
     </html>
   );
