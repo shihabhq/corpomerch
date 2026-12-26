@@ -46,6 +46,7 @@ export function ProductListing({
 
   return (
     <Container className="py-8">
+      <h2 className="sr-only">Product list</h2>
       <div className="flex gap-8">
         <aside className="hidden w-60 shrink-0 lg:block">
           <div className="sticky top-32">

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 
 import { BriefForm } from "@/components/quote/BriefForm";
+import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container } from "@/components/ui";
 import { getBriefCatalogue } from "@/lib/queries";
-import { buildMetadata } from "@/lib/seo";
+import { breadcrumbSchema, buildMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -19,6 +20,12 @@ export default async function RequestQuotePage() {
 
   return (
     <Container className="pb-16">
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", url: "/" },
+          { name: "Request a quotation", url: "/request-quote" },
+        ])}
+      />
       <Breadcrumb
         items={[{ label: "Home", href: "/" }, { label: "Request a quotation" }]}
       />

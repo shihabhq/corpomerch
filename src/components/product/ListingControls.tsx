@@ -18,7 +18,7 @@ const SORTS = [
   { value: "featured", label: "Featured" },
   { value: "price-asc", label: "Price: low to high" },
   { value: "price-desc", label: "Price: high to low" },
-  { value: "name", label: "Name A–Z" },
+  { value: "name", label: "Name: A to Z" },
   { value: "newest", label: "Newest" },
 ] as const;
 
@@ -30,8 +30,8 @@ const UNITS = [
 
 const PRICE_BANDS = [
   { value: "0-25", label: "Under ৳25" },
-  { value: "25-100", label: "৳25 – ৳100" },
-  { value: "100-300", label: "৳100 – ৳300" },
+  { value: "25-100", label: "৳25 to ৳100" },
+  { value: "100-300", label: "৳100 to ৳300" },
   { value: "300-", label: "৳300 and up" },
 ] as const;
 

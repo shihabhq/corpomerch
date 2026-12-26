@@ -52,9 +52,8 @@ export default function GlobalError({
             Something went wrong
           </h1>
           <p style={{ marginTop: "0.75rem", fontSize: "0.9375rem", lineHeight: 1.7 }}>
-            Our site is having a moment. Please try again — and if you need
-            something urgently, message us on WhatsApp and we&apos;ll sort it out
-            directly.
+            Our site is having a moment. Please try again. If it is
+            urgent, message us on WhatsApp and we&apos;ll sort it out directly.
           </p>
 
           <div

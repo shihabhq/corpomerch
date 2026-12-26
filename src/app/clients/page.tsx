@@ -9,7 +9,7 @@ import { buildMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Our Clients",
+  title: "Our Clients: Companies and Organisations We Supply",
   description:
     "Companies, brands and organisations in Bangladesh that CorpoMerch has supplied with branded merchandise, print and event kits.",
   path: "/clients",

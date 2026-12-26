@@ -189,18 +189,19 @@ export async function getRelatedProducts(
   categorySlugs: string[],
   limit = 6
 ): Promise<ProductCardDTO[]> {
-  if (categorySlugs.length === 0) return [];
-  const rows = await prisma.product.findMany({
-    where: {
-      ...PUBLISHED,
-      id: { not: productId },
-      categories: { some: { category: { slug: { in: categorySlugs } } } },
-    },
-    select: productCardSelect,
-    orderBy: [{ isFeatured: "desc" }, { sortOrder: "asc" }],
-    take: limit,
+  const slug = { in: categorySlugs };
+  const find = (where: Prisma.ProductWhereInput) =>
+    prisma.product.findMany({
+      where: { ...PUBLISHED, id: { not: productId }, ...where },
+      select: productCardSelect,
+      orderBy: [{ isFeatured: "desc" }, { sortOrder: "asc" }],
+      take: limit,
+    });
+  const related = await find({
+    categories: { some: { category: { OR: [{ slug }, { parent: { slug } }] } } },
   });
-  return rows.map(toCard);
+  // A product alone in its category still leads somewhere.
+  return (related.length > 0 ? related : await find({})).map(toCard);
 }
 
 /** Minimum and production time for the item lists on the solution pages. */
@@ -502,12 +503,14 @@ function toGallery(value: unknown): PortfolioImage[] {
   return Array.isArray(value) ? (value as PortfolioImage[]) : [];
 }
 
-/** All case studies, or only those that used one product. */
-export async function getPortfolioItems(productId?: string) {
+/** All case studies, or only those that used one of these products. */
+export async function getPortfolioItems(productIds?: string[]) {
   const rows = await prisma.portfolioItem.findMany({
     where: {
       status: "PUBLISHED",
-      ...(productId ? { products: { some: { productId } } } : {}),
+      ...(productIds
+        ? { products: { some: { productId: { in: productIds } } } }
+        : {}),
     },
     orderBy: [{ sortOrder: "asc" }, { eventDate: "desc" }],
     select: {

@@ -10,7 +10,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = buildMetadata({
   title: "Privacy Policy",
   description:
-    "How CorpoMerch collects, uses and protects the information you share when you request a quote or contact us.",
+    "What information CorpoMerch collects when you request a quotation or contact us, how we use it, how we protect it and how to ask us to delete it.",
   path: "/privacy-policy",
 });
 
@@ -21,6 +21,7 @@ export default async function PrivacyPolicyPage() {
 
   return (
     <LegalPage
+      path="/privacy-policy"
       title="Privacy Policy"
       intro={`How ${SITE.name} handles the information you share with us.`}
       updated={UPDATED}

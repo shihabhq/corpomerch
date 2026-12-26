@@ -158,13 +158,16 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
   }
 
   const primary = product.categories.find((c) => c.isPrimary) ?? product.categories[0];
-  const [related, jobs] = await Promise.all([
+  const [related, usedIn, allJobs] = await Promise.all([
     getRelatedProducts(
       product.id,
       product.categories.map((c) => c.slug),
     ),
-    getPortfolioItems(product.id),
+    getPortfolioItems([product.id]),
+    getPortfolioItems(),
   ]);
+
+  const jobs = (usedIn.length > 0 ? usedIn : allJobs).slice(0, 3);
 
   const allImages = [
     ...product.sharedImages,
@@ -199,7 +202,10 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
       </Container>
 
       <Container className="pb-12">
-        <ProductConfigurator product={product} />
+        {/* The SEO text is only for the metadata, so keep it out of the page data. */}
+        <ProductConfigurator
+          product={{ ...product, seoTitle: null, seoDescription: null }}
+        />
       </Container>
 
       {(product.specs.length > 0 || product.description) ? (
@@ -248,8 +254,10 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
       {jobs.length > 0 ? (
         <Section>
           <Container>
-            <SectionHeader title="Jobs that used it" />
-            <JobList jobs={jobs.slice(0, 3)} />
+            <SectionHeader
+              title={usedIn.length > 0 ? "Jobs that used it" : "Work we have delivered"}
+            />
+            <JobList jobs={jobs} />
           </Container>
         </Section>
       ) : null}
@@ -257,7 +265,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
       {related.length > 0 ? (
         <Section className={jobs.length > 0 ? "border-t border-line" : undefined}>
           <Container>
-            <SectionHeader title="Related products" />
+            <SectionHeader title="More products" />
             <ProductGrid>
               {related.map((item) => (
                 <ProductCard key={item.id} product={item} />

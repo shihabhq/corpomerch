@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Fragment, useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { AlertTriangle, Check, ListPlus } from "lucide-react";
 import { toast } from "sonner";
 
@@ -12,9 +11,10 @@ import { QuantityInput, SqftCalculator } from "@/components/product/QuantityInpu
 import { TierTable } from "@/components/product/TierTable";
 import { VariantSelector } from "@/components/product/VariantSelector";
 import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
+import { SolutionLinks } from "@/components/solutions/SolutionLinks";
 import { Button, ButtonLink } from "@/components/ui";
 import { PRICE_NOTE } from "@/data/company";
-import { solutionPath, solutionsForProduct } from "@/data/solutions";
+import { solutionLinksFor } from "@/data/solutions";
 import { buildTierRanges, resolvePrice } from "@/lib/pricing";
 import { quantityOptions } from "@/lib/quantity";
 import { useUrlQuery, writeUrlQuery } from "@/lib/url-query";
@@ -217,7 +217,7 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
   const minimum = priced.moq
     ? formatQty(priced.moq, product.unit, product.unitLabel)
     : null;
-  const usedIn = solutionsForProduct(product.slug);
+  const usedIn = solutionLinksFor([product.slug]);
 
   return (
     <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
@@ -241,29 +241,19 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
             {product.shortDescription}
           </p>
         ) : null}
-        {usedIn.length > 0 ? (
-          <p className="mt-3 text-base text-body">
-            Often part of{" "}
-            {usedIn.map((solution, i) => (
-              <Fragment key={solution.slug}>
-                {i === 0 ? "" : i === usedIn.length - 1 ? " and " : ", "}
-                <Link
-                  href={solutionPath(solution.slug)}
-                  className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
-                >
-                  {solution.name.toLowerCase()}
-                </Link>
-              </Fragment>
-            ))}
-            .
-          </p>
-        ) : null}
+        <p className="mt-3 text-base text-body">
+          {usedIn.length > 0
+            ? "We also supply it as part of "
+            : "Need more than one item? See our "}
+          <SolutionLinks links={usedIn} />.
+        </p>
 
         <dl className="mt-6 border-b border-line">
           {[
             ["Minimum", minimum],
             ["Production time", lead ? `${lead} after artwork approval` : null],
             ["Branding", branding],
+            ["Delivery", "Across Bangladesh"],
             [
               "Indicative price",
               priced.isPriceOnRequest

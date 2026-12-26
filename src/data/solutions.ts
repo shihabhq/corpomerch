@@ -353,6 +353,122 @@ export const SOLUTIONS: Solution[] = [
   },
 ];
 
+/**
+ * The corporate gifts page. It has the same parts as a solution but lives at
+ * its category address, with the product list under the opening.
+ */
+export const CORPORATE_GIFTS: Solution = {
+  slug: "corporate-gifts",
+  name: "Corporate gifts",
+  useCase: "corporate-gifts",
+  title: "Corporate Gift Items and Supplier in Bangladesh",
+  description:
+    "Corporate gift items with your logo: gift boxes, bottles, mugs, pens, notebooks and umbrellas. Sourced, branded, packed and delivered across Bangladesh.",
+  heading: "Corporate gifts with your branding, packed and delivered.",
+  intro:
+    "Single items or complete gift boxes for clients, partners and staff. For marketing, HR and admin teams who want one supplier to find the items, brand them, pack them and deliver them.",
+  photo: {
+    path: "portfolio/tedxbup-2026-event-merchandise/00-ted1.webp",
+    alt: "Open black gift box with a printed mug and card fitted in foam, made for TEDxBUP 2026",
+    caption: "Gift box for TEDxBUP 2026",
+    href: "/portfolio/tedxbup-2026-event-merchandise",
+  },
+  itemsTitle: "Which gift suits whom",
+  itemsIntro:
+    "Start from the person who receives it. The minimum and the production time are different for each item.",
+  items: [
+    {
+      name: "Gift box",
+      body: "For key clients and partners. A printed rigid box, with the contents chosen to fit your budget and a card or label with each name.",
+      product: "gift-box",
+    },
+    {
+      name: "Water bottle",
+      body: "For all staff at Eid or year end. Double wall steel, so it is useful at home and at work. One version shows the temperature on the lid.",
+      product: "thermal-flask",
+    },
+    {
+      name: "Card holder",
+      body: "For one senior person, a speaker or a long service award. Steel with a leather-look front, engraved, in its own box.",
+      product: "card-holder",
+    },
+    {
+      name: "Mug",
+      body: "For the desk. Your artwork goes all the way round, so it can carry more than a logo.",
+      product: "ceramic-mug",
+    },
+    {
+      name: "A4 zip folder",
+      body: "For managers and board members who carry papers to meetings. The logo is printed on the cover.",
+      product: "leather-folder-a4-2",
+    },
+    {
+      name: "Umbrella",
+      body: "For clients and field staff, before the monsoon. Printed on one panel or more.",
+      product: "umbrella",
+    },
+    {
+      name: "Premium pen",
+      body: "For signing ceremonies and client meetings. A metal body with the logo engraved.",
+      product: "custom-pen",
+    },
+    {
+      name: "Coat pin",
+      body: "For members, award winners and anniversary events. Made to your own design, 3 cm wide.",
+      product: "metal-coatpin-2",
+    },
+  ],
+  adviceTitle: "Before you choose the gifts",
+  advice: [
+    {
+      title: "Split the list into groups",
+      body: "Thirty key clients and five hundred employees do not need the same gift. Write the groups, the number of people in each and a budget per person. We price every group in one quotation, so you can move money between them before you decide.",
+    },
+    {
+      title: "Look at your logo at its real size",
+      body: "The print area on a pen is about 45 by 6 mm. On a card holder it is about 50 by 30 mm, and on a steel bottle about 150 by 70 mm. A long company name or a tagline will not be readable on the small ones. Send a short version of the logo for those.",
+    },
+    {
+      title: "Engraving has no colour",
+      body: "A laser mark on a steel bottle is silver, whatever your brand colour is. If the colour must show, choose UV print on the bottle, or an item that takes full colour, such as a mug or an acrylic keyring. Decide this before you approve the item.",
+    },
+    {
+      title: "Decide whether names go on the gift",
+      body: "A name on the card or the box label is easy to correct late. A name engraved on the item is not. If your list may still change, keep the gift the same for everyone and put the name on the card.",
+    },
+    {
+      title: "For Eid and year end, choose the contents first",
+      body: "A box can be packed only when its last item is ready. Approve the contents and the artwork early, and finish the list of names while production runs. Production time starts on the day you approve the artwork.",
+    },
+  ],
+  jobs: [
+    "tedxbup-2026-event-merchandise",
+    "stacked-ventures-branded-merchandise",
+  ],
+  faqs: [
+    {
+      question: "Can we see the gift before you make all of them?",
+      answer:
+        "Yes. You get a digital mock-up first. For most items we can also make one branded sample, charged at the single-piece rate. We start the full run only after you approve in writing.",
+    },
+    {
+      question: "Can you supply a gift that is not on this page?",
+      answer:
+        "Yes. Send a photo or describe it, with the quantity and your budget. For RAZE we found a waist bag that suited their audience, printed it and checked about 1,000 of them.",
+    },
+    {
+      question: "Can you deliver to several offices?",
+      answer:
+        "Yes, anywhere in Bangladesh. Send the address, the contact person and the quantity for each office. Courier cost outside Dhaka is a separate line in the quotation.",
+    },
+    {
+      question: "How do we pay?",
+      answer:
+        "50% in advance to start production, and the balance before delivery. The quotation covers every item in the order.",
+    },
+  ],
+};
+
 export const solutionPath = (slug: string) => `/solutions/${slug}`;
 
 /** The four routes by need. Corporate gifts live on their category page. */
@@ -365,6 +481,14 @@ export const SOLUTION_LINKS: { label: string; href: string }[] = [
   })),
 ];
 
-/** Solutions that list this product. */
-export const solutionsForProduct = (productSlug: string) =>
-  SOLUTIONS.filter((s) => s.items.some((i) => i.product === productSlug));
+const listsProduct = (solution: Solution, slugs: string[]) =>
+  solution.items.some((i) => i.product && slugs.includes(i.product));
+
+/** Links to the solutions, and the gifts page, that list any of these products. */
+export function solutionLinksFor(productSlugs: string[]) {
+  return SOLUTION_LINKS.filter(({ href }) =>
+    [CORPORATE_GIFTS, ...SOLUTIONS].some(
+      (s) => href.endsWith(`/${s.slug}`) && listsProduct(s, productSlugs)
+    )
+  );
+}

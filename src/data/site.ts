@@ -25,9 +25,9 @@ export interface ContactInfo {
 
 export const SITE = {
   name: "CorpoMerch",
-  tagline: "Custom corporate merchandise & print",
+  tagline: "corporate merchandise supplier",
   description:
-    "CorpoMerch supplies customised corporate merchandise and print across Bangladesh: ID cards, lanyards, drinkware, pens, bags, certificates, banners and complete event kits. Bulk pricing, low MOQs, quotes on WhatsApp.",
+    "CorpoMerch supplies branded merchandise to companies across Bangladesh: welcome kits, corporate gifts, event kits, ID cards, campaign materials and print.",
   locale: "en_BD",
 } as const;
 

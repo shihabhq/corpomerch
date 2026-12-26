@@ -42,16 +42,6 @@ export const metadata: Metadata = {
   authors: [{ name: SITE.name }],
   creator: SITE.name,
   publisher: SITE.name,
-  keywords: [
-    "corporate merchandise Bangladesh",
-    "custom ID card Dhaka",
-    "lanyard printing Bangladesh",
-    "corporate gift supplier Dhaka",
-    "PVC banner price per sqft",
-    "certificate printing Dhaka",
-    "event supplies Bangladesh",
-    "customised merchandise",
-  ],
   formatDetection: { telephone: true, address: true, email: true },
   openGraph: {
     type: "website",

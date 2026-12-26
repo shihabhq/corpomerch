@@ -4,14 +4,14 @@ import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container, Section } from "@/components/ui";
 import { getContact, getFaqs } from "@/lib/queries";
-import { buildMetadata, faqSchema } from "@/lib/seo";
+import { breadcrumbSchema, buildMetadata, faqSchema } from "@/lib/seo";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildMetadata({
-  title: "FAQ: Ordering, Artwork, Turnaround & Delivery",
+  title: "Questions on Ordering, Artwork, Time and Delivery",
   description:
-    "Answers on minimum order quantities, bulk pricing, artwork formats, proofing, production turnaround, nationwide delivery and payment terms at CorpoMerch.",
+    "Answers on minimum quantities, bulk prices, artwork files, proofs, production time, delivery across Bangladesh and payment terms at CorpoMerch.",
   path: "/faq",
 });
 
@@ -33,7 +33,15 @@ export default async function FaqPage() {
 
   return (
     <>
-      <JsonLd data={faqSchema(faqs)} />
+      <JsonLd
+        data={[
+          faqSchema(faqs),
+          breadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Questions", url: "/faq" },
+          ]),
+        ]}
+      />
 
       <Container>
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "FAQ" }]} />

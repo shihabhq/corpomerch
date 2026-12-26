@@ -8,9 +8,9 @@ import { buildMetadata } from "@/lib/seo";
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildMetadata({
-  title: "Terms & Conditions",
+  title: "Terms and Conditions of Supply",
   description:
-    "Terms covering quotations, artwork approval, production tolerances, lead times, delivery and payment for CorpoMerch orders.",
+    "The terms for CorpoMerch orders: quotations, artwork approval, colour and quantity tolerance, production time, delivery, payment and liability.",
   path: "/terms",
 });
 
@@ -21,6 +21,7 @@ export default async function TermsPage() {
 
   return (
     <LegalPage
+      path="/terms"
       title="Terms & Conditions"
       intro={`The terms on which ${SITE.name} quotes, produces and delivers work.`}
       updated={UPDATED}

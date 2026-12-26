@@ -13,8 +13,8 @@ export const revalidate = 3600;
 export async function generateMetadata(): Promise<Metadata> {
   const contact = await getContact();
   return buildMetadata({
-    title: "Contact CorpoMerch, Panthapath, Dhaka",
-    description: `Get a quote for custom corporate merchandise and print. WhatsApp ${contact.phoneDisplay}, email ${contact.email}, or visit us at Concept Tower, Greenroad, Panthapath, Dhaka 1205.`,
+    title: "Contact CorpoMerch in Panthapath, Dhaka",
+    description: `Ask CorpoMerch for a quotation. WhatsApp or call ${contact.phoneDisplay}, or visit our office at Concept Tower, Panthapath, Dhaka. Open Saturday to Thursday.`,
     path: "/contact",
   });
 }

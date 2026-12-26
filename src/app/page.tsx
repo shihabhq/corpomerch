@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   ...buildMetadata({
     title: TITLE,
     description:
-      "One vendor for all of your company's branded merchandise: welcome kits, corporate gifts, event kits, ID cards and campaign materials, delivered across Bangladesh.",
+      "One vendor for all of your company's branded merchandise: welcome kits, corporate gifts, event kits, ID cards and campaign materials in Bangladesh.",
     path: "/",
   }),
   // The layout's title template does not apply to the page beside it.

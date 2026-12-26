@@ -8,9 +8,9 @@ import { buildMetadata } from "@/lib/seo";
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildMetadata({
-  title: "Returns & Reprints",
+  title: "Returns and Reprints Policy",
   description:
-    "What happens if a CorpoMerch order arrives faulty, short or wrong: our reprint policy, timelines and how to report a problem.",
+    "What we do if your CorpoMerch order arrives faulty, short or different from the approved proof: free reprints, time limits and how to report it.",
   path: "/returns",
 });
 
@@ -21,6 +21,7 @@ export default async function ReturnsPage() {
 
   return (
     <LegalPage
+      path="/returns"
       title="Returns & Reprints"
       intro="Everything we make is personalised, so this is a reprint policy rather than a returns policy."
       updated={UPDATED}
