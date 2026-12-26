@@ -22,9 +22,6 @@ const GROUPS: { group: ClientGroup; title: string }[] = [
   { group: "university", title: "Universities" },
 ];
 
-/** The emblem is protected, so it is never recoloured. */
-const KEEP_COLOUR = "Bangladesh Red Crescent Society";
-
 export default function ClientsPage() {
   return (
     <>
@@ -67,10 +64,7 @@ export default function ClientsPage() {
                       width={logo.width}
                       height={logo.height}
                       sizes="(min-width: 1024px) 220px, (min-width: 640px) 28vw, 40vw"
-                      className={cn(
-                        "max-h-full w-auto object-contain",
-                        client.name !== KEEP_COLOUR && "grayscale",
-                      )}
+                      className="max-h-full w-auto object-contain"
                     />
                   </li>
                 );
