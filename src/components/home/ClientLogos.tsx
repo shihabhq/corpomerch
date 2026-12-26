@@ -54,7 +54,7 @@ export function ClientLogos() {
                     fetchPriority="low"
                     sizes={`${Math.round((logoHeight(client.width, client.height) * client.width) / client.height)}px`}
                     style={{ height: logoHeight(client.width, client.height) }}
-                    className="w-auto object-contain opacity-80 brightness-0 max-sm:max-w-none sm:max-w-full"
+                    className="w-auto object-contain max-sm:max-w-none sm:max-w-full"
                   />
                 </li>
               ))}

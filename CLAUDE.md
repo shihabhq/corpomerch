@@ -122,7 +122,7 @@ Google treats those as doorway pages.
 1. **Hero.** One column: eyebrow, H1, one sentence, two buttons (`Request a quotation` opens WhatsApp,
    `Choose your items` opens the picker). Under it one wide picture of the whole range, where each
    item opens a search for its name. On phones a moving hand shows that the picture slides.
-2. **Client strip.** Approved company logos only, 16 in two rows of 8 on computers, one colour. Phones: one line running right to left.
+2. **Client strip.** Approved company logos only, 16 in two rows of 8 on computers, in their own colours. Phones: one line running right to left.
 3. **Our products.** Category photos, then 12 product cards from different categories, with prices.
 4. **What do you need it for?** Four picture tiles: welcome kits, corporate gifts, event kits, campaign materials.
 5. **Recent work.** Three finished jobs, photo first.
@@ -235,7 +235,7 @@ The site should look like a supplier's company website, not a store template. Ha
 - Generous space, strong left-aligned headings, few boxes. Use rules and spacing before borders and
   shadows. Avoid rows of identical icon cards.
 - WhatsApp green appears only on WhatsApp actions.
-- Client logos in one colour at equal visual weight.
+- Client logos in their own colours, never recoloured, at equal visual weight.
 
 ### Tokens (Tailwind v4, `@theme` in `src/app/globals.css`, no `tailwind.config.*`)
 

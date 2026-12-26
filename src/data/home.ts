@@ -37,7 +37,7 @@ export const HERO_ITEMS: {
 ];
 
 /**
- * Names from CLIENTS whose logos still read in one colour. Companies only.
+ * Names from CLIENTS, shown in their own colours. Companies only.
  * Keep the count a multiple of 8, so the rows stay full on wider screens.
  */
 export const HOME_CLIENTS = [
