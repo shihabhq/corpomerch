@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ListChecks, Search, X } from "lucide-react";
 
-import { useContact } from "@/components/layout/ContactProvider";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { SearchForm } from "@/components/layout/SearchForm";
 import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
@@ -23,7 +22,6 @@ const isAt = (pathname: string, href: string) =>
 export function Header({ announcement }: { announcement?: string | null }) {
   const pathname = usePathname();
   const quoteCount = useQuoteCount();
-  const contact = useContact();
   const header = useRef<HTMLElement>(null);
 
   /** Remembers the page it was opened on, so a new page starts closed. */
@@ -62,24 +60,13 @@ export function Header({ announcement }: { announcement?: string | null }) {
 
   return (
     <>
-      <div className={cn("bg-ink text-white", !announcement && "hidden lg:block")}>
-        <div
-          className={cn(
-            CONTAINER,
-            "flex items-center justify-center gap-6 py-2 text-[13px] lg:justify-between",
-          )}
-        >
-          <p className="text-center">{announcement ?? contact.hours}</p>
-          <p className="hidden shrink-0 gap-6 lg:flex">
-            <a href={contact.phoneHref} className="hover:underline">
-              {contact.phoneDisplay}
-            </a>
-            <WhatsAppLink context="header" className="hover:underline">
-              WhatsApp us
-            </WhatsAppLink>
+      {announcement ? (
+        <div className="bg-ink text-white">
+          <p className={cn(CONTAINER, "py-2 text-center text-[13px]")}>
+            {announcement}
           </p>
         </div>
-      </div>
+      ) : null}
 
       <header
         ref={header}
