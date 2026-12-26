@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { MobileActionBar } from "@/components/layout/MobileActionBar";
+import { KitBar } from "@/components/quote/KitBar";
 import { JsonLd } from "@/components/shared/JsonLd";
 import {
   DeliveredWork,
-  SolutionAdvice,
+  SolutionBuilder,
+  SolutionDetails,
   SolutionHero,
-  SolutionItems,
-  SolutionQuestions,
 } from "@/components/solutions/sections";
 import { SOLUTIONS, solutionPath } from "@/data/solutions";
-import { getPortfolioItems, getProductFacts } from "@/lib/queries";
+import { getPortfolioItems, listProducts } from "@/lib/queries";
 import {
   breadcrumbSchema,
   buildMetadata,
@@ -48,9 +47,8 @@ export default async function SolutionPage(
   if (!solution) notFound();
 
   const path = solutionPath(solution.slug);
-  const requestHref = `/request-quote?for=${solution.useCase}`;
-  const [facts, portfolio] = await Promise.all([
-    getProductFacts(solution.items.flatMap((i) => i.product ?? [])),
+  const [products, portfolio] = await Promise.all([
+    listProducts(),
     getPortfolioItems(),
   ]);
   const jobs = portfolio.filter((job) => solution.jobs.includes(job.slug));
@@ -74,18 +72,12 @@ export default async function SolutionPage(
       <SolutionHero
         solution={solution}
         crumbs={[{ label: "Home", href: "/" }, { label: solution.name }]}
-        requestHref={requestHref}
       />
-      <SolutionItems solution={solution} facts={facts} />
-      <SolutionAdvice solution={solution} />
+      <SolutionBuilder solution={solution} products={products} />
       <DeliveredWork jobs={jobs} />
-      <SolutionQuestions faqs={solution.faqs} />
+      <SolutionDetails solution={solution} />
 
-      <MobileActionBar
-        href={requestHref}
-        context="solution-bar"
-        about={solution.name.toLowerCase()}
-      />
+      <KitBar context="solution-bar" about={solution.name.toLowerCase()} />
     </>
   );
 }

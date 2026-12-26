@@ -17,7 +17,8 @@ import {
   type BriefLine,
 } from "@/lib/brief";
 import { whatsAppUrl } from "@/lib/whatsapp";
-import { useBriefStore } from "@/store/brief";
+import { answersFor, LIST, useBriefStore } from "@/store/brief";
+import { useQuoteList } from "@/store/quote-list";
 
 /** Must run inside the click itself, or browsers treat it as a pop-up. */
 function openTab(): Window | null {
@@ -46,14 +47,17 @@ export function useSendBrief() {
 
   async function send({
     subject,
+    of,
     origin,
     answers,
     lines,
   }: {
     subject: string;
+    /** See `sent.of` in the store. */
+    of: string;
     origin: InquiryOrigin;
     answers: BriefAnswers;
-    lines: (BriefLine & { skuId: string })[];
+    lines: (BriefLine & { skuId: string; productId: string })[];
   }) {
     if (busy.current) return;
     busy.current = true;
@@ -66,6 +70,8 @@ export function useSendBrief() {
     try {
       const items: InquiryItemInput[] = lines.map((line) => ({
         skuId: line.skuId,
+        productId: line.productId,
+        name: line.name,
         quantity: line.quantity,
         note: line.note ?? undefined,
       }));
@@ -84,7 +90,7 @@ export function useSendBrief() {
     }
 
     // Before leaving, so the back button from WhatsApp shows the reference.
-    markSent(result);
+    markSent({ ...result, of });
     track("brief_sent", { origin });
     busy.current = false;
     setPending(false);
@@ -94,4 +100,50 @@ export function useSendBrief() {
   }
 
   return { send, pending };
+}
+
+/** Sends the whole quote list, with whatever else was answered. */
+export function useSendList() {
+  const lines = useQuoteList((s) => s.lines);
+  const clear = useQuoteList((s) => s.clear);
+  const store = useBriefStore();
+  const { send, pending } = useSendBrief();
+
+  const answers = answersFor(store, LIST);
+  // Contact details and a purpose alone are not a request.
+  const { useCase, company, name, phone, ...details } = answers;
+  const of = JSON.stringify([
+    [useCase, company, name, phone, details],
+    lines.map((l) => [l.key, l.quantity, l.note]),
+  ]);
+
+  return {
+    lines,
+    hasAnswers: Object.values(details).some((value) => value?.trim()),
+    sent: store.sent?.of === of ? store.sent : null,
+    pending,
+    send: () =>
+      void send({
+        subject: LIST,
+        of,
+        origin: lines.length > 0 ? "CART" : "BRIEF",
+        answers,
+        lines: lines.map((line) => ({
+          skuId: line.skuId,
+          productId: line.productId,
+          name: line.productName,
+          slug: line.productSlug,
+          options: line.optionLabels,
+          optionQuery: line.optionQuery,
+          quantity: line.quantity,
+          unit: line.unit,
+          unitLabel: line.unitLabel,
+          note: line.note,
+        })),
+      }),
+    startAgain: () => {
+      clear();
+      store.startAgain();
+    },
+  };
 }

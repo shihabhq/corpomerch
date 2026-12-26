@@ -14,12 +14,15 @@ export function JobList({
   columns = 3,
   headingLevel: Heading = "h3",
   priority = false,
+  short = false,
 }: {
   jobs: Job[];
   columns?: 2 | 3;
   headingLevel?: "h2" | "h3";
   /** Set where the first photo is the largest thing on the screen. */
   priority?: boolean;
+  /** Photo first, with two lines of text. */
+  short?: boolean;
 }) {
   return (
     <ul
@@ -65,7 +68,12 @@ export function JobList({
               </Link>
             </Heading>
             {job.summary ? (
-              <p className="mt-2 max-w-[38rem] text-base leading-relaxed text-body">
+              <p
+                className={cn(
+                  "mt-2 max-w-[38rem] text-base leading-relaxed text-body",
+                  short && "line-clamp-2",
+                )}
+              >
                 {job.summary}
               </p>
             ) : null}

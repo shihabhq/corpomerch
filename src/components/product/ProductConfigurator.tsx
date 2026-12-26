@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
-import { AlertTriangle, Check, ListPlus } from "lucide-react";
+import { AlertTriangle, Check, ListPlus, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
@@ -10,9 +10,10 @@ import { ProductGallery } from "@/components/product/ProductGallery";
 import { QuantityInput, SqftCalculator } from "@/components/product/QuantityInput";
 import { TierTable } from "@/components/product/TierTable";
 import { VariantSelector } from "@/components/product/VariantSelector";
+import { SentNote } from "@/components/quote/SentNote";
 import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { SolutionLinks } from "@/components/solutions/SolutionLinks";
-import { Button, ButtonLink } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { PRICE_NOTE } from "@/data/company";
 import { solutionLinksFor } from "@/data/solutions";
 import { buildTierRanges, resolvePrice } from "@/lib/pricing";
@@ -20,7 +21,8 @@ import { quantityOptions } from "@/lib/quantity";
 import { useUrlQuery, writeUrlQuery } from "@/lib/url-query";
 import { cn, formatBDT, formatLeadTime, formatQty, unitLabel } from "@/lib/utils";
 import { resolveSelection } from "@/lib/variant-selection";
-import { useBriefStore } from "@/store/brief";
+import { useSendBrief } from "@/lib/use-send-brief";
+import { answersFor, useBriefStore } from "@/store/brief";
 import { useQuoteList } from "@/store/quote-list";
 import type { ProductDetailDTO, SpecRow } from "@/types/catalog";
 
@@ -41,7 +43,8 @@ function brandingMethods(specs: SpecRow[]) {
 export function ProductConfigurator({ product }: { product: ProductDetailDTO }) {
   const router = useRouter();
   const addToList = useQuoteList((s) => s.add);
-  const startFromProduct = useBriefStore((s) => s.startFromProduct);
+  const brief = useBriefStore();
+  const { send, pending } = useSendBrief();
 
   const urlQuery = useUrlQuery();
   /** optionId -> optionValueId */
@@ -204,11 +207,31 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
     });
   }
 
-  const requestHref = activeSku
-    ? `/request-quote?sku=${activeSku.id}${quantity === null ? "" : `&qty=${quantity}`}`
-    : "/request-quote";
+  const requestOf = JSON.stringify([product.id, selection, quantity, note]);
+  const sent = brief.sent?.of === requestOf ? brief.sent : null;
+
+  /** Saves the request and opens WhatsApp with this exact item written out. */
   function handleRequest() {
-    if (activeSku) startFromProduct(activeSku.id, note);
+    void send({
+      subject: product.id,
+      of: requestOf,
+      origin: "PRODUCT",
+      answers: answersFor(brief, product.id),
+      lines: [
+        {
+          skuId: activeSku?.id ?? "",
+          productId: product.id,
+          name: product.name,
+          slug: product.slug,
+          options: optionLabels,
+          optionQuery,
+          quantity: quantity ?? 0,
+          unit: product.unit,
+          unitLabel: product.unitLabel,
+          note,
+        },
+      ],
+    });
   }
 
   const isSqft = product.unit === "SQFT";
@@ -402,14 +425,16 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
 
         {/* Phones have the first button in the bar at the bottom of the screen. */}
         <div className="mt-5 flex gap-3">
-          <ButtonLink
-            href={requestHref}
+          <Button
+            type="button"
             onClick={handleRequest}
+            disabled={pending}
             size="lg"
             className="hidden flex-1 md:inline-flex"
           >
-            Request a quotation
-          </ButtonLink>
+            <MessageCircle className="size-5" aria-hidden />
+            {pending ? "Opening WhatsApp…" : "Request a quotation"}
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -429,6 +454,12 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
             {added ? "Added" : "Add to quote list"}
           </Button>
         </div>
+
+        {sent ? (
+          <div className="mt-4">
+            <SentNote sent={sent} />
+          </div>
+        ) : null}
 
         {!activeSku ? (
           <p className="mt-3 rounded-lg border border-warning/25 bg-warning-tint px-3 py-2.5 text-xs text-warning">
@@ -479,13 +510,22 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
         </section>
       </div>
 
-      <MobileActionBar
-        href={requestHref}
-        onRequest={handleRequest}
-        context="product-bar"
-        about={product.name}
-        path={`/products/${product.slug}${optionQuery}`}
-      />
+      <MobileActionBar>
+        {sent ? (
+          <SentNote sent={sent} />
+        ) : (
+          <Button
+            type="button"
+            onClick={handleRequest}
+            disabled={pending}
+            size="lg"
+            className="flex-1"
+          >
+            <MessageCircle className="size-5" aria-hidden />
+            {pending ? "Opening WhatsApp…" : "Request a quotation"}
+          </Button>
+        )}
+      </MobileActionBar>
     </div>
   );
 }

@@ -7,8 +7,12 @@
 export interface SolutionItem {
   name: string;
   body: string;
-  /** Product page to link to, and the source of its minimum and time. */
+  /** Product page to link to, and the source of its photo and minimum. */
   product?: string;
+  /** Added to the WhatsApp message when the product has another name. */
+  note?: string;
+  /** Job photo, for an item without a product page. */
+  photo?: string;
 }
 
 export interface Solution {
@@ -20,10 +24,15 @@ export interface Solution {
   description: string;
   heading: string;
   intro: string;
+  /** A finished job, for shared links. */
   photo: { path: string; alt: string; caption: string; href: string };
+  /** A plain kit from public/illustrations. Without one, `photo` is shown. */
+  illustration?: { src: string; alt: string };
   itemsTitle: string;
   itemsIntro: string;
   items: SolutionItem[];
+  /** Ready kits in the picker. `items` are names from the list above. */
+  ideas: { name: string; items: string[] }[];
   adviceTitle: string;
   advice: { title: string; body: string }[];
   /** Case study slugs. */
@@ -41,16 +50,19 @@ export const SOLUTIONS: Solution[] = [
       "Branded welcome kits for new joiners: notebook, pen, bottle, mug, ID card and lanyard, packed in one box and delivered to your offices in Bangladesh.",
     heading: "Employee welcome kits, packed for each new joiner.",
     intro:
-      "One box per person, with everything in your company's branding. For HR and admin teams who want the first day to look organised, without managing a separate vendor for each item.",
+      "One box per person, with everything in your company's branding, delivered to your offices anywhere in Bangladesh.",
     photo: {
       path: "portfolio/stacked-ventures-branded-merchandise/04-stacked5.webp",
       alt: "White ceramic mugs printed with the Stacked Ventures logo",
       caption: "Mugs from a five-item set for Stacked Ventures",
       href: "/portfolio/stacked-ventures-branded-merchandise",
     },
-    itemsTitle: "What goes in the box",
-    itemsIntro:
-      "Choose the ones your people will use, and ask us about anything that is not here.",
+    illustration: {
+      src: "/illustrations/welcome-kit.webp",
+      alt: "Plain welcome kit: open box, notebook, pen, mug, bottle and an ID card on a red lanyard",
+    },
+    itemsTitle: "Build your welcome kit",
+    itemsIntro: "Tap what goes in the box, then send it to us on WhatsApp.",
     items: [
       {
         name: "Notebook",
@@ -86,6 +98,22 @@ export const SOLUTIONS: Solution[] = [
         name: "Printed box",
         body: "A rigid box with a fitted tray, so nothing moves in transit. We put the kit together and pack it.",
         product: "gift-box",
+      },
+    ],
+    ideas: [
+      { name: "Desk kit", items: ["Notebook", "Pen", "Mug"] },
+      { name: "ID card set", items: ["ID card", "Lanyard"] },
+      {
+        name: "Full kit in a box",
+        items: [
+          "Notebook",
+          "Pen",
+          "Water bottle",
+          "Mug",
+          "ID card",
+          "Lanyard",
+          "Printed box",
+        ],
       },
     ],
     adviceTitle: "How to plan a welcome kit",
@@ -139,16 +167,20 @@ export const SOLUTIONS: Solution[] = [
       "Delegate kits, badges, lanyards, certificates, tickets and backdrops for conferences and corporate events in Bangladesh, made to one design and one date.",
     heading: "Event and conference kits, planned around your date.",
     intro:
-      "Delegate kits, badges, tickets, certificates and stage backdrops from one team. For event managers and agencies who cannot chase five suppliers in the final week.",
+      "Delegate kits, badges, tickets, certificates and stage backdrops from one team, for one date.",
     photo: {
       path: "portfolio/tedxbup-2026-event-merchandise/04-ted5.webp",
       alt: "TEDxBUP 2026 participant badge in a clear holder, printed with the event artwork",
       caption: "Participant badge for TEDxBUP 2026",
       href: "/portfolio/tedxbup-2026-event-merchandise",
     },
-    itemsTitle: "What we make for events",
+    illustration: {
+      src: "/illustrations/event-kit.webp",
+      alt: "Plain event kit: paper bag, badge on a red lanyard, notebook, tickets, certificate and keyrings",
+    },
+    itemsTitle: "Build your event kit",
     itemsIntro:
-      "Take the whole list or only the part you are missing. Each item has its own minimum and production time.",
+      "Tap the whole list or only the part you are missing, then send it to us on WhatsApp.",
     items: [
       {
         name: "Badges",
@@ -199,6 +231,21 @@ export const SOLUTIONS: Solution[] = [
         name: "Standing banners",
         body: "For the entrance and registration desk. No tools needed.",
         product: "x-banner",
+      },
+    ],
+    ideas: [
+      {
+        name: "Delegate kit",
+        items: ["Badges", "Lanyards", "Delegate notebook", "Delegate bag"],
+      },
+      { name: "Gate and tickets", items: ["Badges", "Lanyards", "Tickets"] },
+      {
+        name: "Stage and entrance",
+        items: ["Stage and photo backdrop", "Standing banners"],
+      },
+      {
+        name: "Speakers",
+        items: ["Speaker gift box", "Certificates"],
       },
     ],
     adviceTitle: "What to settle early, and what can wait",
@@ -255,29 +302,32 @@ export const SOLUTIONS: Solution[] = [
       "Coupons, campaign cards, branded bags, danglers, stickers, booklets and giveaways for brand teams in Bangladesh, counted and bundled before delivery.",
     heading: "Campaign materials, counted and bundled for your team.",
     intro:
-      "Coupons, campaign cards, bags, danglers, stickers, booklets and giveaways for brand and trade marketing teams. They arrive sorted, so your activation team can start handing them out.",
+      "Coupons, cards, bags, danglers, booklets and giveaways. They arrive sorted, so your activation team can start handing them out.",
     photo: {
       path: "portfolio/marico-raze-campaign-coupons/00-raze1.webp",
       alt: "Raze discount vouchers and black campaign cards, banded in counted stacks",
       caption: "Counted coupons and cards for a Raze activation",
       href: "/portfolio/marico-raze-campaign-coupons",
     },
-    itemsTitle: "What we supply for campaigns",
+    itemsTitle: "Build your campaign set",
     itemsIntro:
-      "Items without a product page are priced from your brief. Send the size, the quantity and a photo of something similar if you have one.",
+      "Tap what your team will hand out or put up, then send it to us on WhatsApp.",
     items: [
       {
         name: "Coupons and vouchers",
         body: "Several designs in one order, each with its own offer and validity line. Serial numbers if you need them.",
         product: "event-tickets",
+        note: "For coupons and vouchers",
       },
       {
         name: "Campaign cards",
         body: "Printed cards that carry the product line and are handed out with the offer.",
+        photo: "portfolio/marico-raze-campaign-coupons/00-raze1.webp",
       },
       {
         name: "Bags made for the campaign",
         body: "We find a bag that suits the audience, print it and check it. This is how the RAZE bags were made.",
+        photo: "portfolio/raze-bangladesh-custom-fanny-packs/01-fanny2.webp",
       },
       {
         name: "Danglers and stickers",
@@ -308,6 +358,17 @@ export const SOLUTIONS: Solution[] = [
         body: "A trade gift for retailers, printed on one panel or more.",
         product: "umbrella",
       },
+    ],
+    ideas: [
+      {
+        name: "Campus activation",
+        items: ["Coupons and vouchers", "Campaign cards", "Bags made for the campaign"],
+      },
+      {
+        name: "Shops and retailers",
+        items: ["Danglers and stickers", "Booklets", "Umbrellas"],
+      },
+      { name: "Booth", items: ["Banners", "Pens", "Keyrings"] },
     ],
     adviceTitle: "What we have learned from campaign jobs",
     advice: [
@@ -366,16 +427,20 @@ export const CORPORATE_GIFTS: Solution = {
     "Corporate gift items with your logo: gift boxes, bottles, mugs, pens, notebooks and umbrellas. Sourced, branded, packed and delivered across Bangladesh.",
   heading: "Corporate gifts with your branding, packed and delivered.",
   intro:
-    "Single items or complete gift boxes for clients, partners and staff. For marketing, HR and admin teams who want one supplier to find the items, brand them, pack them and deliver them.",
+    "Single items or complete gift boxes for clients, partners and staff. We find the items, brand them, pack them and deliver them.",
   photo: {
     path: "portfolio/tedxbup-2026-event-merchandise/00-ted1.webp",
     alt: "Open black gift box with a printed mug and card fitted in foam, made for TEDxBUP 2026",
     caption: "Gift box for TEDxBUP 2026",
     href: "/portfolio/tedxbup-2026-event-merchandise",
   },
-  itemsTitle: "Which gift suits whom",
+  illustration: {
+    src: "/illustrations/corporate-gifts.webp",
+    alt: "Plain corporate gifts: ribboned gift box, box with pen and card holder, bottle, zip folder and umbrella",
+  },
+  itemsTitle: "Build your gift set",
   itemsIntro:
-    "Start from the person who receives it. The minimum and the production time are different for each item.",
+    "Tap the gifts you like, then send them to us on WhatsApp for one quotation.",
   items: [
     {
       name: "Gift box",
@@ -417,6 +482,14 @@ export const CORPORATE_GIFTS: Solution = {
       body: "For members, award winners and anniversary events. Made to your own design, 3 cm wide.",
       product: "metal-coatpin-2",
     },
+  ],
+  ideas: [
+    {
+      name: "For key clients",
+      items: ["Gift box", "Card holder", "Premium pen"],
+    },
+    { name: "For all staff", items: ["Water bottle", "Mug"] },
+    { name: "For managers", items: ["A4 zip folder", "Premium pen"] },
   ],
   adviceTitle: "Before you choose the gifts",
   advice: [
@@ -472,12 +545,29 @@ export const CORPORATE_GIFTS: Solution = {
 export const solutionPath = (slug: string) => `/solutions/${slug}`;
 
 /** The four routes by need. Corporate gifts live on their category page. */
-export const SOLUTION_LINKS: { label: string; href: string }[] = [
-  { label: SOLUTIONS[0].name, href: solutionPath(SOLUTIONS[0].slug) },
-  { label: "Corporate gifts", href: "/categories/corporate-gifts" },
+const shownPicture = ({ illustration, photo }: Solution) =>
+  illustration?.src ?? photo.path;
+
+export const SOLUTION_LINKS: {
+  label: string;
+  href: string;
+  /** For assetUrl(). */
+  picture: string;
+}[] = [
+  {
+    label: SOLUTIONS[0].name,
+    href: solutionPath(SOLUTIONS[0].slug),
+    picture: shownPicture(SOLUTIONS[0]),
+  },
+  {
+    label: CORPORATE_GIFTS.name,
+    href: "/categories/corporate-gifts",
+    picture: shownPicture(CORPORATE_GIFTS),
+  },
   ...SOLUTIONS.slice(1).map((s) => ({
     label: s.name,
     href: solutionPath(s.slug),
+    picture: shownPicture(s),
   })),
 ];
 

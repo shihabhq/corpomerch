@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 
-import { JobList } from "@/components/portfolio/JobList";
+import { KitBuilder } from "@/components/quote/KitBuilder";
 import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
-import { Faq } from "@/components/shared/Faq";
+import { Accordion } from "@/components/shared/Faq";
 import {
   Breadcrumb,
-  ButtonLink,
   buttonClasses,
   Container,
   H2,
@@ -14,175 +14,143 @@ import {
 } from "@/components/ui";
 import type { Solution } from "@/data/solutions";
 import { jobPhotoCrop } from "@/lib/job-photo";
-import type { getPortfolioItems, getProductFacts } from "@/lib/queries";
+import { toKitGroup } from "@/lib/picked";
+import type { getPortfolioItems } from "@/lib/queries";
 import { assetUrl } from "@/lib/storage";
-import { cn, CONTAINER, formatLeadTime, formatQty } from "@/lib/utils";
+import { cn, CONTAINER } from "@/lib/utils";
+import type { ProductCardDTO } from "@/types/catalog";
 
 /** Sections shared by the solution pages and the corporate gifts page. */
 
 export function SolutionHero({
   solution,
   crumbs,
-  requestHref,
 }: {
   solution: Solution;
   crumbs: { label: string; href?: string }[];
-  requestHref: string;
 }) {
+  const { illustration, photo } = solution;
   return (
-    <Container className="pb-14 md:pb-20">
+    <Container className="pb-10 md:pb-14">
       <Breadcrumb items={crumbs} />
-      <div className="mt-4 grid gap-10 md:mt-8 lg:grid-cols-12 lg:items-center lg:gap-12">
-        <div className="lg:col-span-6">
+      <div className="mt-2 grid gap-7 md:mt-4 md:grid-cols-2 md:items-center md:gap-10 lg:gap-12">
+        <div>
           <h1 className="text-3xl font-semibold leading-[1.12] tracking-tight text-ink sm:text-4xl lg:text-5xl">
             {solution.heading}
           </h1>
-          <p className="mt-5 max-w-[34rem] text-lg leading-relaxed text-body">
+          <p className="mt-4 max-w-[34rem] text-lg leading-relaxed text-body">
             {solution.intro}
           </p>
-          {/* Phones have both in the bar at the bottom of the screen. */}
-          <div className="mt-8 hidden flex-wrap gap-3 md:flex">
-            <ButtonLink href={requestHref} size="lg">
-              Request a quotation
-            </ButtonLink>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href="#build" className={buttonClasses({ size: "lg" })}>
+              {solution.itemsTitle}
+            </a>
+            {/* Phones have this one in the bar at the bottom of the screen. */}
             <WhatsAppLink
+              quotation
               context="solution"
               about={solution.name.toLowerCase()}
-              className={buttonClasses({ variant: "outline", size: "lg" })}
+              className={buttonClasses({
+                variant: "outline",
+                size: "lg",
+                className: "hidden md:inline-flex",
+              })}
             >
-              WhatsApp us
+              <MessageCircle className="size-5 text-[#1da851]" aria-hidden />
+              Request a quotation
             </WhatsAppLink>
           </div>
         </div>
-        <figure className="lg:col-span-6">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-surface-alt">
-            <Image
-              src={assetUrl(solution.photo.path)!}
-              alt={solution.photo.alt}
-              fill
-              loading="eager"
-              fetchPriority="high"
-              sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 100vw"
-              className={cn("object-cover", jobPhotoCrop(solution.photo.path))}
-            />
-          </div>
-          <figcaption className="mt-3 text-sm text-muted">
-            <Link
-              href={solution.photo.href}
-              className="underline decoration-line-strong underline-offset-4 hover:text-ink"
-            >
-              {solution.photo.caption}
-            </Link>
-          </figcaption>
-        </figure>
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-surface-alt">
+          <Image
+            src={illustration?.src ?? assetUrl(photo.path)!}
+            alt={illustration?.alt ?? photo.alt}
+            fill
+            loading="eager"
+            fetchPriority="high"
+            sizes="(min-width: 1280px) 600px, (min-width: 768px) 48vw, 100vw"
+            className={cn(
+              "object-cover",
+              !illustration && jobPhotoCrop(photo.path)
+            )}
+          />
+        </div>
       </div>
     </Container>
   );
 }
 
-export function SolutionItems({
+export function SolutionBuilder({
   solution,
-  facts,
+  products,
 }: {
   solution: Solution;
-  facts: Awaited<ReturnType<typeof getProductFacts>>;
+  products: ProductCardDTO[];
 }) {
   return (
-    <section aria-labelledby="items-title" className="bg-surface">
-      <div
-        className={cn(
-          CONTAINER,
-          "grid gap-10 py-16 md:py-24 lg:grid-cols-12 lg:gap-12"
-        )}
-      >
-        <div className="lg:col-span-4">
-          <h2 id="items-title" className={H2}>
-            {solution.itemsTitle}
-          </h2>
-          <p className="mt-4 max-w-sm text-base leading-relaxed text-body">
-            {solution.itemsIntro}
-          </p>
-        </div>
-        <ul className="lg:col-span-8">
-          {solution.items.map((item) => {
-            // Missing when the product is no longer published.
-            const product = item.product ? facts.get(item.product) : undefined;
-            const lead = product
-              ? formatLeadTime(product.leadTimeDaysMin, product.leadTimeDaysMax)
-              : null;
-            return (
-              <li
-                key={item.name}
-                className="grid gap-x-8 gap-y-2 border-t border-line-strong py-5 sm:grid-cols-[1fr_13rem]"
-              >
-                <div>
-                  <h3 className="text-lg font-semibold text-ink">
-                    {product ? (
-                      <Link
-                        href={`/products/${product.slug}`}
-                        className="underline decoration-line-strong underline-offset-4 hover:decoration-ink"
-                      >
-                        {item.name}
-                      </Link>
-                    ) : (
-                      item.name
-                    )}
-                  </h3>
-                  <p className="mt-1 text-base leading-relaxed text-body">
-                    {item.body}
-                  </p>
-                </div>
-                <p className="text-sm leading-relaxed tabular-nums text-muted sm:pt-1">
-                  {product?.effectiveMoq ? (
-                    <span className="block">
-                      From{" "}
-                      {formatQty(
-                        product.effectiveMoq,
-                        product.unit,
-                        product.unitLabel
-                      )}
-                    </span>
-                  ) : null}
-                  {lead ? <span className="block">{lead}</span> : null}
-                  {product ? null : "Priced from your brief"}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
+    <section
+      id="build"
+      aria-labelledby="items-title"
+      className="scroll-mt-16 bg-surface lg:scroll-mt-[72px]"
+    >
+      <div className={cn(CONTAINER, "py-12 md:py-16")}>
+        <h2 id="items-title" className={H2}>
+          {solution.itemsTitle}
+        </h2>
+        <p className="mb-6 mt-3 max-w-[40rem] text-base leading-relaxed text-body md:mb-8">
+          {solution.itemsIntro}
+        </p>
+        <KitBuilder groups={[toKitGroup(solution, products)]} />
       </div>
     </section>
   );
 }
 
-export function SolutionAdvice({ solution }: { solution: Solution }) {
+/** Everything worth reading, folded so that the page stays easy to scan. */
+export function SolutionDetails({ solution }: { solution: Solution }) {
   return (
     <section
       aria-labelledby="advice-title"
       className={cn(
         CONTAINER,
-        "grid gap-10 py-16 md:py-24 lg:grid-cols-12 lg:gap-12"
+        "grid gap-12 border-t border-line py-14 md:py-20 lg:grid-cols-2"
       )}
     >
-      <h2 id="advice-title" className={cn(H2, "lg:col-span-4")}>
-        {solution.adviceTitle}
-      </h2>
-      <div className="space-y-10 lg:col-span-8">
-        {solution.advice.map((item) => (
-          <div key={item.title}>
-            <h3 className="text-xl font-semibold tracking-tight text-ink">
-              {item.title}
-            </h3>
-            <p className="mt-2 max-w-[40rem] text-base leading-relaxed text-body">
-              {item.body}
-            </p>
-          </div>
-        ))}
+      <div>
+        <h2
+          id="advice-title"
+          className="mb-5 text-xl font-semibold tracking-tight text-ink sm:text-2xl"
+        >
+          {solution.adviceTitle}
+        </h2>
+        <Accordion items={solution.advice} />
+      </div>
+      <div className="space-y-12">
+        <div>
+          <h2 className="mb-5 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+            About each item
+          </h2>
+          <Accordion
+            items={solution.items.map((i) => ({ title: i.name, body: i.body }))}
+          />
+        </div>
+        <div>
+          <h2 className="mb-5 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+            Common questions
+          </h2>
+          <Accordion
+            items={solution.faqs.map((f) => ({
+              title: f.question,
+              body: f.answer,
+            }))}
+          />
+        </div>
       </div>
     </section>
   );
 }
 
+/** Real photos of finished jobs, one row for each job. */
 export function DeliveredWork({
   jobs,
 }: {
@@ -192,9 +160,9 @@ export function DeliveredWork({
   return (
     <section
       aria-labelledby="jobs-title"
-      className={cn(CONTAINER, "border-t border-line py-16 md:py-24")}
+      className={cn(CONTAINER, "py-14 md:py-20")}
     >
-      <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 md:mb-12">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
         <h2 id="jobs-title" className={H2}>
           Work we have delivered
         </h2>
@@ -202,27 +170,46 @@ export function DeliveredWork({
           All our work
         </Link>
       </div>
-      <JobList jobs={jobs} columns={2} />
-    </section>
-  );
-}
-
-export function SolutionQuestions({ faqs }: { faqs: Solution["faqs"] }) {
-  return (
-    <section aria-labelledby="faq-title" className="bg-surface">
-      <div
-        className={cn(
-          CONTAINER,
-          "grid gap-8 py-16 md:py-24 lg:grid-cols-12 lg:gap-12"
-        )}
-      >
-        <h2 id="faq-title" className={cn(H2, "lg:col-span-4")}>
-          Common questions
-        </h2>
-        <div className="lg:col-span-8">
-          <Faq items={faqs} />
-        </div>
-      </div>
+      <ul className="mt-8 space-y-12 md:mt-10">
+        {jobs.map((job) => (
+          <li key={job.id} className="group relative">
+            <h3 className="text-lg font-semibold text-ink sm:text-xl">
+              <Link
+                href={`/portfolio/${job.slug}`}
+                className="underline-offset-4 after:absolute after:inset-0 group-hover:underline"
+              >
+                {job.client ?? job.title}
+              </Link>
+            </h3>
+            {job.summary ? (
+              <p className="mt-1 line-clamp-2 max-w-[44rem] text-base leading-relaxed text-body">
+                {job.summary}
+              </p>
+            ) : null}
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+              {job.gallery.slice(0, 4).map((photo) => (
+                <div
+                  key={photo.storagePath}
+                  className="relative aspect-[4/3] overflow-hidden rounded-xl bg-surface-alt"
+                >
+                  <Image
+                    src={assetUrl(photo.storagePath)!}
+                    alt={photo.alt}
+                    fill
+                    sizes="(min-width: 1280px) 296px, (min-width: 768px) 23vw, 46vw"
+                    placeholder={photo.blurDataUrl ? "blur" : "empty"}
+                    blurDataURL={photo.blurDataUrl}
+                    className={cn(
+                      "object-cover",
+                      jobPhotoCrop(photo.storagePath)
+                    )}
+                  />
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

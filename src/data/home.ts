@@ -1,14 +1,30 @@
 /**
- * Homepage content. Everything here must stay true: photos are of our own jobs,
- * and the answers match the terms we work to.
+ * Homepage content. Everything here must stay true: photos under portfolio/ are
+ * of our own jobs, pictures under /illustrations show plain items without any
+ * client's name, and the answers match the terms we work to.
  */
 
-export const HERO = {
-  photo: "portfolio/stacked-ventures-branded-merchandise/03-stacked4.webp",
-  alt: "Stack of navy wire-bound notebooks printed with the Stacked Ventures logo",
-  caption: "Notebooks from a five-item set for Stacked Ventures",
-  href: "/portfolio/stacked-ventures-branded-merchandise",
-};
+/**
+ * The items in the hero picture, each a link to its product. Boxes are in
+ * percent of the picture: left, top, width, height.
+ */
+export const HERO_ITEMS: {
+  label: string;
+  slug: string;
+  box: [number, number, number, number];
+}[] = [
+  { label: "Gift boxes", slug: "gift-box", box: [3, 6, 29, 41] },
+  { label: "Notebooks", slug: "notebook-spiral", box: [34, 6, 15, 41] },
+  { label: "Mugs", slug: "ceramic-mug", box: [51, 12, 14, 26] },
+  { label: "Bottles", slug: "thermal-flask", box: [66, 4, 8, 50] },
+  { label: "Pens", slug: "custom-pen", box: [76, 11, 8, 41] },
+  { label: "ID cards and lanyards", slug: "office-id-card-rfid", box: [85, 6, 11, 57] },
+  { label: "Umbrellas", slug: "umbrella", box: [3, 59, 28, 30] },
+  { label: "Paper bags", slug: "goody-bag", box: [32, 48, 19, 45] },
+  { label: "Pins", slug: "metal-coatpin-2", box: [53, 65, 7, 15] },
+  { label: "Keyrings", slug: "custom-keyring", box: [61, 58, 8, 31] },
+  { label: "Event tickets", slug: "event-tickets", box: [72, 65, 22, 25] },
+];
 
 /** Names from CLIENTS whose logos still read in one colour. Companies only. */
 export const HOME_CLIENTS = [
@@ -22,54 +38,45 @@ export const HOME_CLIENTS = [
   "Viewsense",
 ];
 
-export const NEEDS: { title: string; body: string; href: string }[] = [
-  {
-    title: "Employee welcome kits",
-    body: "Notebook, pen, bottle, mug, ID card and lanyard, packed in one box for each new joiner.",
-    href: "/solutions/employee-welcome-kits",
-  },
-  {
-    title: "Corporate gifts",
-    body: "Gift boxes and single items with your branding, for clients, partners and staff.",
-    href: "/categories/corporate-gifts",
-  },
-  {
-    title: "Event and conference kits",
-    body: "Delegate kits, badges, certificates, tickets and backdrops, ready before the date.",
-    href: "/solutions/event-and-conference-kits",
-  },
-  {
-    title: "Campaign materials",
-    body: "Coupons, campaign cards, bags and giveaways, counted and bundled for your activation team.",
-    href: "/solutions/campaign-materials",
-  },
-];
+/** Shown over the solution pictures. Keys are the labels in SOLUTION_LINKS. */
+export const NEED_LINES: Record<string, string> = {
+  "Employee welcome kits": "One box for each new joiner",
+  "Corporate gifts": "For clients, partners and staff",
+  "Event and conference kits": "Badges, bags, tickets and backdrops",
+  "Campaign materials": "Counted and bundled for your team",
+};
 
-export const STEPS: { title: string; body: string; receive: string }[] = [
+export const STEPS: {
+  title: string;
+  body: string;
+  /** The first two steps are drawn in Steps.tsx. */
+  photo?: { path: string; alt: string };
+}[] = [
+  { title: "You send the list", body: "Tap the items or write to us on WhatsApp." },
+  { title: "We quote", body: "One quotation for every item together." },
   {
-    title: "Brief",
-    body: "Tell us what it is for, how many you need and when.",
-    receive: "A reply on WhatsApp from the team that will handle the job",
+    title: "You approve",
+    body: "A digital proof first, and a sample if you ask for one.",
+    photo: {
+      path: "portfolio/tedxbup-2026-event-merchandise/03-ted4.webp",
+      alt: "White mug printed with the TEDxBUP logo",
+    },
   },
   {
-    title: "Quotation",
-    body: "We price every item in the brief together.",
-    receive: "One quotation for the whole list",
+    title: "We make and check",
+    body: "Our supplier network produces. Our team checks and packs.",
+    photo: {
+      path: "portfolio/raze-bangladesh-custom-fanny-packs/00-fanny1.webp",
+      alt: "RAZE waist bag being checked before packing",
+    },
   },
   {
-    title: "Proof or sample",
-    body: "Nothing goes into production until you approve it.",
-    receive: "A digital proof, and a physical sample if you ask for one",
-  },
-  {
-    title: "Production and checking",
-    body: "We produce through our own supplier network, then check and pack the order ourselves.",
-    receive: "Items checked against the proof you approved",
-  },
-  {
-    title: "Delivery",
-    body: "To your office, your venue or several addresses, anywhere in Bangladesh.",
-    receive: "Your order, counted and packed",
+    title: "We deliver",
+    body: "To one address or several, anywhere in Bangladesh.",
+    photo: {
+      path: "portfolio/tedxbup-2026-event-merchandise/06-ted7.webp",
+      alt: "Finished TEDxBUP gift box with the lid closed",
+    },
   },
 ];
 
@@ -87,12 +94,12 @@ export const HOME_FAQS: { question: string; answer: string }[] = [
   {
     question: "Can one order cover several different items?",
     answer:
-      "Yes. Send one brief for everything and you get one quotation, one team to talk to and one delivery plan.",
+      "Yes. Send one list for everything and you get one quotation, one team to talk to and one delivery plan.",
   },
   {
     question: "What is the minimum quantity?",
     answer:
-      "It depends on the item, and each product page shows it. If you need fewer, tell us in the brief and we will say what is possible.",
+      "It depends on the item, and each product page shows it. If you need fewer, tell us and we will say what is possible.",
   },
   {
     question: "Can we see a sample first?",

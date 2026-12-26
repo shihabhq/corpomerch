@@ -130,6 +130,11 @@ body:has(dialog[open]) {
   }
 }
 
+/* KitBar is shown at every width while the list has items. */
+body:has(.kit-bar) {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
 /* ─── Utilities ────────────────────────────────────────────────────────────── */
 
 @utility scrollbar-none {

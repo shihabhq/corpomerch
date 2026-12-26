@@ -102,3 +102,21 @@ export function applyListingFilters(
       return matches;
   }
 }
+
+/** The first `count` products, taking one per category before a second. */
+export function pickVaried(
+  products: ProductCardDTO[],
+  count: number
+): ProductCardDTO[] {
+  const seen = new Map<string, number>();
+  return products
+    .map((product, index) => {
+      const key = product.primaryCategory?.slug ?? "";
+      const round = seen.get(key) ?? 0;
+      seen.set(key, round + 1);
+      return { product, index, round };
+    })
+    .sort((a, b) => a.round - b.round || a.index - b.index)
+    .slice(0, count)
+    .map(({ product }) => product);
+}

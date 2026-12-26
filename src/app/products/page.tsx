@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { ProductListing } from "@/components/product/ProductListing";
+import { KitBar } from "@/components/quote/KitBar";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container } from "@/components/ui";
 import { getCategoryTree, listProducts } from "@/lib/queries";
@@ -56,6 +57,7 @@ export default async function ProductsPage() {
       </Container>
 
       <ProductListing products={products} categories={categories} />
+      <KitBar context="products" />
     </>
   );
 }

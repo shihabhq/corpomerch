@@ -8,7 +8,6 @@ import { prisma } from "@/lib/prisma";
 import { toContactInfo } from "@/lib/contact";
 import { imageUrl } from "@/lib/storage";
 import { slugify } from "@/lib/utils";
-import { describeVariant } from "@/lib/variant-selection";
 import type {
   CategoryTreeDTO,
   ProductCardDTO,
@@ -93,6 +92,13 @@ const productCardSelect = {
     take: 1,
   },
   publishedAt: true,
+  qtyStep: true,
+  skus: {
+    where: { isActive: true, deletedAt: null },
+    orderBy: { isDefault: "desc" },
+    select: { id: true },
+    take: 1,
+  },
   _count: { select: { skus: true, options: true } },
 } satisfies Prisma.ProductSelect;
 
@@ -118,6 +124,8 @@ function toCard(row: ProductCardRow): ProductCardDTO {
     image: row.primaryImage ? toImage(row.primaryImage) : null,
     primaryCategory: primary,
     variantCount: row._count.skus,
+    skuId: row._count.options === 0 ? (row.skus[0]?.id ?? null) : null,
+    qtyStep: row.qtyStep.toNumber(),
     hasOptions: row._count.options > 0,
     publishedAt: row.publishedAt?.toISOString() ?? null,
   };
@@ -221,31 +229,6 @@ export async function getProductFacts(slugs: string[]) {
     rows.map(({ effectiveMoq, ...row }) => [
       row.slug,
       { ...row, effectiveMoq: dec(effectiveMoq) },
-    ])
-  );
-}
-
-/** Names every orderable variant, so the brief can show the one it was opened for. */
-export async function getBriefCatalogue() {
-  const skus = await prisma.sku.findMany({
-    where: { isActive: true, deletedAt: null, product: PUBLISHED },
-    select: {
-      id: true,
-      optionValues: {
-        select: {
-          option: { select: { name: true, position: true } },
-          optionValue: { select: { label: true, valueCode: true } },
-        },
-      },
-      product: {
-        select: { name: true, slug: true, unit: true, unitLabel: true },
-      },
-    },
-  });
-  return Object.fromEntries(
-    skus.map(({ id, product, optionValues }) => [
-      id,
-      { ...product, ...describeVariant(optionValues) },
     ])
   );
 }

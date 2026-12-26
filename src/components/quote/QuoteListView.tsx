@@ -3,15 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
-import { AlertTriangle, ListChecks, Trash2 } from "lucide-react";
+import { AlertTriangle, ListChecks, MessageCircle, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { QuantityInput } from "@/components/product/QuantityInput";
-import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
-import { buttonClasses, ButtonLink, EmptyState } from "@/components/ui";
+import { SentNote } from "@/components/quote/SentNote";
+import { Button, ButtonLink, EmptyState } from "@/components/ui";
 import { money, resolvePrice } from "@/lib/pricing";
 import type { PricingModeLike, UnitKindLike } from "@/lib/pricing";
 import { PLACEHOLDER_IMAGE } from "@/lib/storage";
+import { useSendList } from "@/lib/use-send-brief";
 import { cn, formatBDT, formatQty } from "@/lib/utils";
 import { useQuoteList } from "@/store/quote-list";
 
@@ -41,6 +42,7 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
   const setNote = useQuoteList((s) => s.setNote);
   const remove = useQuoteList((s) => s.remove);
   const clear = useQuoteList((s) => s.clear);
+  const { send, sent, pending } = useSendList();
 
   /**
    * Prices are recomputed here on every render from server-supplied tier data —
@@ -50,8 +52,14 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
   const rows = useMemo(
     () =>
       lines.map((line) => {
-        const entry = pricing[line.skuId];
-        if (!entry) return { line, entry: null, priced: null };
+        const entry = line.skuId
+          ? pricing[line.skuId]
+          : Object.values(pricing).find((e) => e.product.id === line.productId);
+        // Items without a product page are priced by hand.
+        const isGone = !entry && line.productId !== "";
+        // No price until one of the variants is chosen.
+        if (!entry || !line.skuId)
+          return { line, entry: entry ?? null, priced: null, isGone };
 
         const priced = resolvePrice({
           product: {
@@ -69,7 +77,7 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
           quantity: line.quantity,
         });
 
-        return { line, entry, priced };
+        return { line, entry, priced, isGone };
       }),
     [lines, pricing],
   );
@@ -79,7 +87,7 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
     [rows],
   );
   const anyOnRequest = rows.some((r) => r.priced?.isPriceOnRequest ?? true);
-  const staleRows = rows.filter((r) => !r.entry);
+  const staleRows = rows.filter((r) => r.isGone);
 
   // Render nothing product-specific until localStorage has been read, or the
   // server and client markup disagree and React logs a hydration error.
@@ -101,10 +109,10 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
       <EmptyState
         icon={<ListChecks className="size-10" />}
         title="Your quote list is empty"
-        description="Add items as you browse to ask for one quotation for all of them. If you already know what you need, send us a short brief."
+        description="Tap the items you need and send them to us in one WhatsApp message."
         action={
           <div className="flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/request-quote">Request a quotation</ButtonLink>
+            <ButtonLink href="/request-quote">Choose your items</ButtonLink>
             <ButtonLink href="/products" variant="outline">
               Browse the catalogue
             </ButtonLink>
@@ -117,37 +125,38 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
       <div className="space-y-3">
-        {rows.map(({ line, entry, priced }) => (
+        {rows.map(({ line, entry, priced, isGone }) => (
           <article
             key={line.key}
             className={cn(
               "flex gap-4 rounded-xl border border-line bg-white p-4",
-              !entry && "border-warning/30 bg-warning-tint",
+              isGone && "border-warning/30 bg-warning-tint",
             )}
           >
-            <Link
-              href={`/products/${line.productSlug}${line.optionQuery}`}
-              className="relative size-20 shrink-0 overflow-hidden rounded-lg border border-line bg-white sm:size-24"
-            >
+            <div className="relative size-20 shrink-0 overflow-hidden rounded-lg border border-line bg-white sm:size-24">
               <Image
                 src={line.imageUrl ?? PLACEHOLDER_IMAGE}
-                alt={line.productName}
+                alt=""
                 fill
                 sizes="96px"
                 className="object-contain p-1.5"
               />
-            </Link>
+            </div>
 
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="truncate text-sm font-semibold text-ink sm:text-base">
-                    <Link
-                      href={`/products/${line.productSlug}${line.optionQuery}`}
-                      className="hover:text-brand"
-                    >
-                      {line.productName}
-                    </Link>
+                    {line.productSlug ? (
+                      <Link
+                        href={`/products/${line.productSlug}${line.optionQuery}`}
+                        className="hover:text-brand"
+                      >
+                        {line.productName}
+                      </Link>
+                    ) : (
+                      line.productName
+                    )}
                   </h2>
                   {line.optionLabels.length > 0 ? (
                     <p className="mt-0.5 text-xs text-muted">
@@ -168,7 +177,7 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
                 </button>
               </div>
 
-              {!entry ? (
+              {isGone ? (
                 <p className="mt-2 flex items-start gap-1.5 text-xs text-warning">
                   <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                   This item is no longer available.
@@ -176,42 +185,50 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
               ) : (
                 <>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                    <div className="w-44">
+                    <div className="w-52">
                       <QuantityInput
                         value={line.quantity || null}
                         onChange={(q) => setQuantity(line.key, q ?? 0)}
                         allowEmpty
-                        qtyStep={entry.product.qtyStep}
-                        unit={entry.product.unit}
-                        unitLabelOverride={entry.product.unitLabel}
+                        qtyStep={line.qtyStep}
+                        unit={line.unit}
+                        unitLabelOverride={line.unitLabel}
                       />
                     </div>
 
                     <div className="text-right">
-                      {priced?.isPriceOnRequest ? (
+                      {!priced || priced.isPriceOnRequest ? (
                         <p className="text-sm font-semibold text-ink">
                           Price on request
+                          {entry && !line.skuId ? (
+                            <Link
+                              href={`/products/${line.productSlug}`}
+                              className="block text-xs font-normal text-muted underline underline-offset-4 hover:text-ink"
+                            >
+                              Choose options to see it
+                            </Link>
+                          ) : null}
                         </p>
                       ) : (
                         <>
                           <p className="text-base font-semibold tabular-nums text-ink">
-                            {formatBDT(priced?.lineTotal)}
+                            {formatBDT(priced.lineTotal)}
                           </p>
                           <p className="text-xs tabular-nums text-muted">
-                            {formatBDT(priced?.unitPrice)} each
+                            {formatBDT(priced.unitPrice)} each
                           </p>
                         </>
                       )}
                     </div>
                   </div>
 
-                  {priced?.belowMoq ? (
+                  {priced?.belowMoq && line.quantity > 0 ? (
                     <p className="mt-2 text-xs text-warning">
                       Below the{" "}
                       {formatQty(
                         priced.moq,
-                        entry.product.unit,
-                        entry.product.unitLabel,
+                        line.unit,
+                        line.unitLabel,
                       )}{" "}
                       minimum, we&apos;ll confirm when we quote.
                     </p>
@@ -282,21 +299,30 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
           </p>
         ) : null}
 
-        <ButtonLink href="/request-quote" size="lg" fullWidth className="mt-5">
-          Request a quotation
-        </ButtonLink>
-        <WhatsAppLink
-          context="quote-list"
-          about="the items in my quote list"
-          path="/"
-          className={buttonClasses({
-            variant: "outline",
-            fullWidth: true,
-            className: "mt-2",
-          })}
+        <Button
+          type="button"
+          size="lg"
+          fullWidth
+          className="mt-5"
+          disabled={pending}
+          onClick={send}
         >
-          WhatsApp us
-        </WhatsAppLink>
+          <MessageCircle className="size-5" aria-hidden />
+          {pending ? "Opening WhatsApp…" : "Send on WhatsApp"}
+        </Button>
+        {sent ? (
+          <div className="mt-4">
+            <SentNote sent={sent} />
+          </div>
+        ) : null}
+        <p className="mt-3 text-sm text-muted">
+          <Link
+            href="/request-quote"
+            className="underline underline-offset-4 hover:text-ink"
+          >
+            Add more items, a date or a note
+          </Link>
+        </p>
       </aside>
     </div>
   );

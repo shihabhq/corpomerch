@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
 import { PageIntro } from "@/components/shared/PageIntro";
-import { ButtonLink, Container, H2 } from "@/components/ui";
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
+import { buttonClasses, Container, H2 } from "@/components/ui";
 import { COMPANY_CLAIMS } from "@/data/company";
 import { SITE } from "@/data/site";
 import { getContact } from "@/lib/queries";
@@ -61,9 +62,13 @@ export default async function ProcurementPage() {
           team can review us as a vendor before asking for a quotation.
         </p>
         <p>
-          <ButtonLink href="/request-quote" size="lg" className="mt-2">
+          <WhatsAppLink
+            quotation
+            context="procurement"
+            className={buttonClasses({ size: "lg", className: "mt-2" })}
+          >
             Request a quotation
-          </ButtonLink>
+          </WhatsAppLink>
         </p>
       </PageIntro>
 

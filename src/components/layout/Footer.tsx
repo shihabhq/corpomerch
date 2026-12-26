@@ -25,21 +25,22 @@ export function Footer({ contact }: { contact: ContactInfo }) {
               Tell us what you need
             </h2>
             <p className="mt-3 max-w-[34rem] text-base leading-relaxed text-body">
-              Four quick answers and your brief is written out in WhatsApp. We
-              usually reply within a couple of hours on working days.
+              Write to us on WhatsApp, or tap the items you need and send us the
+              list. We usually reply within a couple of hours on working days.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
-            <ButtonLink href="/request-quote" size="lg">
-              Request a quotation
-            </ButtonLink>
             <WhatsAppLink
+              quotation
               context="footer"
-              className={buttonClasses({ variant: "outline", size: "lg" })}
+              className={buttonClasses({ size: "lg" })}
             >
-              <MessageCircle className="size-5 text-[#1da851]" aria-hidden />
-              WhatsApp us
+              <MessageCircle className="size-5" aria-hidden />
+              Request a quotation
             </WhatsAppLink>
+            <ButtonLink href="/request-quote" size="lg" variant="outline">
+              Choose your items
+            </ButtonLink>
           </div>
         </div>
       </div>

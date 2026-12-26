@@ -17,9 +17,11 @@ import type { UnitKindLike } from "@/lib/pricing";
 export interface QuoteLine {
   /** `${productId}:${skuId}` — one line per configured combination. */
   key: string;
+  /** Empty for an item without a product page, such as danglers. */
   productId: string;
   productSlug: string;
   productName: string;
+  /** Empty when tapped on a photo, before choosing between its variants. */
   skuId: string;
   /** Display only; the server re-derives these from skuId. */
   optionLabels: { option: string; value: string }[];
@@ -39,13 +41,41 @@ interface QuoteListState {
   lines: QuoteLine[];
   hydrated: boolean;
   add: (line: Omit<QuoteLine, "key" | "addedAt">) => void;
+  /** Adds the items that are not on the list yet. */
+  pick: (items: PickedItem[]) => void;
+  /** Takes the item off, in every variant. */
+  unpick: (item: PickedItem) => void;
   setQuantity: (key: string, quantity: number) => void;
   setNote: (key: string, note: string) => void;
   remove: (key: string) => void;
   clear: () => void;
 }
 
-export const lineKey = (productId: string, skuId: string) => `${productId}:${skuId}`;
+const lineKey = (line: { productId: string; productName: string; skuId: string }) =>
+  `${line.productId || line.productName}:${line.skuId}`;
+
+/** What a photo tile or product card adds. */
+export type PickedItem = Pick<
+  QuoteLine,
+  | "productId"
+  | "productSlug"
+  | "productName"
+  | "skuId"
+  | "imageUrl"
+  | "unit"
+  | "unitLabel"
+  | "qtyStep"
+  | "note"
+>;
+
+/** A picked photo stands for the product, whichever variant is on the list. */
+export const isSameItem = (
+  line: { productId: string; productName: string },
+  item: { productId: string; productName: string },
+) =>
+  item.productId
+    ? line.productId === item.productId
+    : line.productName === item.productName;
 
 export const useQuoteList = create<QuoteListState>()(
   persist(
@@ -55,7 +85,7 @@ export const useQuoteList = create<QuoteListState>()(
 
       add: (input) =>
         set((state) => {
-          const key = lineKey(input.productId, input.skuId);
+          const key = lineKey(input);
           const existing = state.lines.find((l) => l.key === key);
 
           // Same product + same configuration: add to the quantity rather than
@@ -75,9 +105,37 @@ export const useQuoteList = create<QuoteListState>()(
           }
 
           return {
-            lines: [...state.lines, { ...input, key, addedAt: Date.now() }],
+            lines: [
+              // An exact variant replaces the plain photo pick of that product.
+              ...state.lines.filter(
+                (l) => l.skuId || !input.skuId || !isSameItem(l, input),
+              ),
+              { ...input, key, addedAt: Date.now() },
+            ],
           };
         }),
+
+      pick: (items) =>
+        set((state) => ({
+          lines: [
+            ...state.lines,
+            ...items
+              .filter((item) => !state.lines.some((l) => isSameItem(l, item)))
+              .map((item) => ({
+                ...item,
+                key: lineKey(item),
+                optionLabels: [],
+                optionQuery: "",
+                quantity: 0,
+                addedAt: Date.now(),
+              })),
+          ],
+        })),
+
+      unpick: (item) =>
+        set((state) => ({
+          lines: state.lines.filter((l) => !isSameItem(l, item)),
+        })),
 
       setQuantity: (key, quantity) =>
         set((state) => ({

@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Layers } from "lucide-react";
 
+import { AddToList } from "@/components/quote/AddToList";
+import { toPicked } from "@/lib/picked";
 import { PLACEHOLDER_IMAGE } from "@/lib/storage";
 import { cn, formatBDT, formatQty, unitLabel } from "@/lib/utils";
 import type { ProductCardDTO } from "@/types/catalog";
@@ -64,6 +66,7 @@ export function ProductCard({
             {variantCount} options
           </div>
         ) : null}
+        <AddToList item={toPicked(product)} />
       </div>
 
       <div className="flex flex-1 flex-col border-t border-line p-3.5 sm:p-4">

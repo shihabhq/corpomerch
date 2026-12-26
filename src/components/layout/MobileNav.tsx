@@ -100,20 +100,22 @@ export function MobileNav() {
           </nav>
 
           <div className="shrink-0 space-y-2 border-t border-line p-4">
-            <ButtonLink href="/request-quote" fullWidth>
+            <WhatsAppLink
+              quotation
+              context="menu"
+              className={buttonClasses({ fullWidth: true })}
+            >
+              <MessageCircle className="size-4" aria-hidden />
               Request a quotation
-            </ButtonLink>
+            </WhatsAppLink>
             <div className="grid grid-cols-2 gap-2">
-              <WhatsAppLink
-                context="menu"
-                className={buttonClasses({
-                  variant: "outline",
-                  className: "px-2",
-                })}
+              <ButtonLink
+                href="/request-quote"
+                variant="outline"
+                className="px-2"
               >
-                <MessageCircle className="size-4 text-[#1da851]" aria-hidden />
-                WhatsApp us
-              </WhatsAppLink>
+                Choose items
+              </ButtonLink>
               <a
                 href={contact.phoneHref}
                 className={buttonClasses({

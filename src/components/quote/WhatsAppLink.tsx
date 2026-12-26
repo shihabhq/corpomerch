@@ -17,16 +17,19 @@ export function WhatsAppLink({
   context,
   about,
   path,
+  quotation = false,
   className,
   children,
   "aria-label": ariaLabel,
 }: {
   /** Where the link is, for example "header". Counted, never shown. */
   context: string;
-  /** Completes "I have a question about ...". */
+  /** Completes "I have a question about ..." or "I need a quotation for ...". */
   about?: string;
   /** Page to name, when it is not the current address. */
   path?: string;
+  /** Set on "Request a quotation" buttons. */
+  quotation?: boolean;
   className?: string;
   children: ReactNode;
   "aria-label"?: string;
@@ -44,12 +47,17 @@ export function WhatsAppLink({
 
   return (
     <a
-      href={whatsAppUrl(buildShortMessage(about, page), whatsapp)}
+      href={whatsAppUrl(buildShortMessage(about, page, quotation), whatsapp)}
       target="_blank"
       rel="noopener noreferrer"
       className={className}
       aria-label={ariaLabel}
-      onClick={() => track("whatsapp_click", { context, page: pathname })}
+      onClick={() =>
+        track(quotation ? "quotation_click" : "whatsapp_click", {
+          context,
+          page: pathname,
+        })
+      }
     >
       {children}
     </a>

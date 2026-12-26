@@ -1,3 +1,5 @@
+import { ChevronDown } from "lucide-react";
+
 /** Questions with visible answers. */
 export function Faq({
   items,
@@ -15,5 +17,31 @@ export function Faq({
         </div>
       ))}
     </dl>
+  );
+}
+
+/** One line per entry, opened by a tap. The text is still in the page. */
+export function Accordion({
+  items,
+}: {
+  items: { title: string; body: string }[];
+}) {
+  return (
+    <div className="border-b border-line">
+      {items.map((item) => (
+        <details key={item.title} className="group border-t border-line">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-base font-semibold text-ink hover:text-brand [&::-webkit-details-marker]:hidden">
+            {item.title}
+            <ChevronDown
+              className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180"
+              aria-hidden
+            />
+          </summary>
+          <p className="max-w-[40rem] pb-5 text-base leading-relaxed text-body">
+            {item.body}
+          </p>
+        </details>
+      ))}
+    </div>
   );
 }

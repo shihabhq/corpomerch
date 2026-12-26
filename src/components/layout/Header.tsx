@@ -10,9 +10,10 @@ import { useContact } from "@/components/layout/ContactProvider";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { SearchForm } from "@/components/layout/SearchForm";
 import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
-import { ButtonLink } from "@/components/ui";
+import { buttonClasses } from "@/components/ui";
 import { NAV_LINKS } from "@/data/site";
 import { SOLUTION_LINKS } from "@/data/solutions";
+import { assetUrl } from "@/lib/storage";
 import { cn, CONTAINER } from "@/lib/utils";
 import { useQuoteCount } from "@/store/quote-list";
 
@@ -167,16 +168,19 @@ export function Header({ announcement }: { announcement?: string | null }) {
               </Link>
             ) : null}
 
-            <ButtonLink
-              href="/request-quote"
-              size="sm"
-              className="ml-1 px-3 sm:px-4 lg:h-11"
+            <WhatsAppLink
+              quotation
+              context="header-button"
+              className={buttonClasses({
+                size: "sm",
+                className: "ml-1 px-3 sm:px-4 lg:h-11",
+              })}
               aria-label="Request a quotation"
             >
               {/* The full text does not fit next to the list icon at 360px. */}
               <span className="sm:hidden">Quotation</span>
               <span className="hidden sm:inline">Request a quotation</span>
-            </ButtonLink>
+            </WhatsAppLink>
           </div>
         </div>
 
@@ -193,12 +197,21 @@ export function Header({ announcement }: { announcement?: string | null }) {
               ) : (
                 <ul className="grid grid-cols-4 gap-x-8">
                   {SOLUTION_LINKS.map((link) => (
-                    <li key={link.href} className="border-t border-line-strong">
+                    <li key={link.href}>
                       <Link
                         href={link.href}
                         onClick={() => setOpened(null)}
-                        className="block py-4 text-lg font-semibold text-ink hover:text-brand"
+                        className="block text-lg font-semibold text-ink hover:text-brand"
                       >
+                        <span className="relative mb-3 block aspect-[16/9] overflow-hidden rounded-lg bg-surface-alt">
+                          <Image
+                            src={assetUrl(link.picture)!}
+                            alt=""
+                            fill
+                            sizes="290px"
+                            className="object-cover object-top"
+                          />
+                        </span>
                         {link.label}
                       </Link>
                     </li>

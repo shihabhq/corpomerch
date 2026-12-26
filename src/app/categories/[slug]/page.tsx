@@ -2,19 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
-import { MobileActionBar } from "@/components/layout/MobileActionBar";
 import { ProductListing } from "@/components/product/ProductListing";
+import { KitBar } from "@/components/quote/KitBar";
 import { SolutionLinks } from "@/components/solutions/SolutionLinks";
 import {
   DeliveredWork,
-  SolutionAdvice,
+  SolutionBuilder,
+  SolutionDetails,
   SolutionHero,
-  SolutionItems,
-  SolutionQuestions,
 } from "@/components/solutions/sections";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container } from "@/components/ui";
-import { USE_CASES } from "@/data/brief";
 import { CORPORATE_GIFTS, solutionLinksFor } from "@/data/solutions";
 import { describeOrdering } from "@/lib/category-facts";
 import {
@@ -88,13 +86,12 @@ export default async function CategoryPage(
   ]);
   const productSlugs = products.map((p) => p.slug);
   const guide = findGuide(slug);
-  const [facts, linkedJobs, allJobs] = await Promise.all([
-    getProductFacts([
-      ...productSlugs,
-      ...(guide?.items.flatMap((i) => i.product ?? []) ?? []),
-    ]),
+  const [facts, linkedJobs, allJobs, allProducts] = await Promise.all([
+    getProductFacts(productSlugs),
     getPortfolioItems(products.map((p) => p.id)),
     getPortfolioItems(),
+    // The gift picker also has items from other categories.
+    guide ? listProducts() : [],
   ]);
   const jobs = guide
     ? allJobs.filter((job) => guide.jobs.includes(job.slug))
@@ -105,9 +102,6 @@ export default async function CategoryPage(
   const ordering = describeOrdering(
     productSlugs.flatMap((s) => facts.get(s) ?? [])
   );
-  const requestHref = `/request-quote${
-    USE_CASES.some((u) => u.value === slug) ? `?for=${slug}` : ""
-  }`;
 
   const crumbs = [
     { label: "Home", href: "/" },
@@ -140,14 +134,11 @@ export default async function CategoryPage(
 
       {guide ? (
         <>
-          <SolutionHero
-            solution={guide}
-            crumbs={crumbs}
-            requestHref={requestHref}
-          />
-          <Container className="border-t border-line pt-10">
+          <SolutionHero solution={guide} crumbs={crumbs} />
+          <SolutionBuilder solution={guide} products={allProducts} />
+          <Container className="pt-12 md:pt-16">
             <h2 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-              Corporate gift items
+              All corporate gift items
             </h2>
             <p className="mt-2 max-w-[40rem] text-base leading-relaxed text-body">
               {ordering}
@@ -202,20 +193,10 @@ export default async function CategoryPage(
         emptyTitle={`Nothing in ${category.name} matches those filters`}
       />
 
-      {guide ? (
-        <>
-          <SolutionItems solution={guide} facts={facts} />
-          <SolutionAdvice solution={guide} />
-        </>
-      ) : null}
       <DeliveredWork jobs={jobs} />
-      {guide ? <SolutionQuestions faqs={guide.faqs} /> : null}
+      {guide ? <SolutionDetails solution={guide} /> : null}
 
-      <MobileActionBar
-        href={requestHref}
-        context="category"
-        about={category.name}
-      />
+      <KitBar context="category" about={category.name.toLowerCase()} />
     </>
   );
 }

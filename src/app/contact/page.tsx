@@ -192,7 +192,7 @@ export default async function ContactPage() {
                 fullWidth
                 className="mt-5"
               >
-                Request a quotation
+                Choose your items
               </ButtonLink>
             </div>
           </div>

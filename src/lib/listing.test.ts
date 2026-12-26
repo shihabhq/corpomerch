@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { ProductCardDTO } from "@/types/catalog";
 
-import { applyListingFilters, parseListingFilters } from "./listing.ts";
+import { applyListingFilters, parseListingFilters, pickVaried } from "./listing.ts";
 
 const card = (slug: string, over: Partial<ProductCardDTO>) =>
   ({
@@ -67,4 +67,22 @@ test("filters exclude products with no value to compare", () => {
 
 test("newest puts products with no date last", () => {
   assert.deepEqual(run("?sort=newest"), ["gift-box", "mug", "pen", "banner"]);
+});
+
+test("a short selection takes one product per category first", () => {
+  const inCategory = (slug: string, category: string) =>
+    card(slug, { primaryCategory: { slug: category, name: category } });
+  const picked = pickVaried(
+    [
+      inCategory("mug-1", "drinkware"),
+      inCategory("mug-2", "drinkware"),
+      inCategory("pen", "stationery"),
+      inCategory("bag", "bags"),
+    ],
+    4
+  );
+  assert.deepEqual(
+    picked.map((p) => p.slug),
+    ["mug-1", "pen", "bag", "mug-2"]
+  );
 });

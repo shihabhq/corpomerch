@@ -10,6 +10,7 @@ import {
   cleanBrief,
   cleanText,
   type BriefAnswers,
+  type BriefLine,
 } from "@/lib/brief";
 import { money, resolvePrice } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
@@ -32,7 +33,11 @@ import { whatsAppUrl } from "@/lib/whatsapp";
 export type InquiryOrigin = "PRODUCT" | "CART" | "BRIEF";
 
 export interface InquiryItemInput {
+  /** The exact variant, or empty when only a photo was tapped. */
   skuId: string;
+  productId?: string;
+  /** Used only for an item that is not in the catalogue. */
+  name?: string;
   /** 0 = not given */
   quantity: number;
   note?: string;
@@ -54,70 +59,122 @@ const MAX_QTY = 1_000_000;
 const REF_PATTERN = /^CM-[2-9A-HJ-NP-Z]{4}$/;
 const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-async function resolveItems(items: InquiryItemInput[]) {
+const PRODUCT_FIELDS = {
+  id: true,
+  slug: true,
+  name: true,
+  unit: true,
+  unitLabel: true,
+  qtyStep: true,
+  moq: true,
+  pricingMode: true,
+} satisfies Prisma.ProductSelect;
+
+const PUBLIC = {
+  status: "PUBLISHED",
+  deletedAt: null,
+} satisfies Prisma.ProductWhereInput;
+
+const uuid = (value: unknown) =>
+  UUID_PATTERN.test(String(value)) ? String(value) : null;
+
+type ResolvedItem = BriefLine & {
+  productId: string | null;
+  skuId: string | null;
+  note: string | null;
+  unitPrice: number | null;
+  lineTotal: number | null;
+};
+
+async function resolveItems(
+  items: InquiryItemInput[]
+): Promise<ResolvedItem[]> {
   const inputs = (Array.isArray(items) ? items : [])
-    .filter((i) => UUID_PATTERN.test(String(i?.skuId)))
     .slice(0, MAX_ITEMS)
     .map((i) => ({
-      skuId: i.skuId,
-      quantity: Math.min(MAX_QTY, Math.max(0, Number(i.quantity) || 0)),
-      note: cleanText(i.note, 500),
+      skuId: uuid(i?.skuId),
+      productId: uuid(i?.productId),
+      name: cleanText(i?.name, 120),
+      quantity: Math.min(MAX_QTY, Math.max(0, Number(i?.quantity) || 0)),
+      note: cleanText(i?.note, 500),
     }));
-  if (inputs.length === 0) return [];
+  const skuIds = inputs.flatMap((i) => i.skuId ?? []);
+  const productIds = inputs.flatMap((i) => (i.skuId ? [] : (i.productId ?? [])));
 
-  const skus = await prisma.sku.findMany({
-    where: {
-      id: { in: inputs.map((i) => i.skuId) },
-      deletedAt: null,
-      product: { status: "PUBLISHED", deletedAt: null },
-    },
-    include: {
-      priceTiers: { orderBy: { minQty: "asc" } },
-      optionValues: {
-        include: {
-          option: { select: { name: true, position: true } },
-          optionValue: { select: { label: true, valueCode: true } },
-        },
-      },
-      product: {
-        select: {
-          id: true,
-          slug: true,
-          name: true,
-          unit: true,
-          unitLabel: true,
-          qtyStep: true,
-          moq: true,
-          pricingMode: true,
-        },
-      },
-    },
-  });
+  const [skus, products] = await Promise.all([
+    skuIds.length === 0
+      ? []
+      : prisma.sku.findMany({
+          where: { id: { in: skuIds }, deletedAt: null, product: PUBLIC },
+          include: {
+            priceTiers: { orderBy: { minQty: "asc" } },
+            optionValues: {
+              include: {
+                option: { select: { name: true, position: true } },
+                optionValue: { select: { label: true, valueCode: true } },
+              },
+            },
+            product: { select: PRODUCT_FIELDS },
+          },
+        }),
+    productIds.length === 0
+      ? []
+      : prisma.product.findMany({
+          where: { ...PUBLIC, id: { in: productIds } },
+          select: PRODUCT_FIELDS,
+        }),
+  ]);
   const bySkuId = new Map(skus.map((s) => [s.id, s]));
+  const byProductId = new Map(products.map((p) => [p.id, p]));
 
-  return inputs.flatMap(({ skuId, quantity, note }) => {
-    const sku = bySkuId.get(skuId);
-    if (!sku) return []; // unpublished or deleted since it was chosen
-    const { product } = sku;
+  return inputs.flatMap<ResolvedItem>(
+    ({ skuId, productId, name, quantity, note }) => {
+    const sku = skuId ? bySkuId.get(skuId) : undefined;
+    const product =
+      sku?.product ??
+      (!skuId && productId ? byProductId.get(productId) : undefined);
 
-    const priced = resolvePrice({
-      product: {
-        pricingMode: product.pricingMode,
-        moq: product.moq?.toNumber() ?? null,
-        qtyStep: product.qtyStep.toNumber(),
-        unit: product.unit,
-      },
-      sku: {
-        id: sku.id,
-        priceOnRequest: sku.priceOnRequest,
-        moq: sku.moq?.toNumber() ?? null,
-        priceTiers: sku.priceTiers.map((t) => ({
-          minQty: t.minQty.toNumber(),
-          unitPrice: t.unitPrice.toNumber(),
-        })),
-      },
-      quantity,
-    });
+    if (!product) {
+      // Unpublished or deleted since it was chosen, unless it never had a page.
+      if (skuId || productId || !name) return [];
+      return [
+        {
+          productId: null,
+          skuId: null,
+          name,
+          slug: "",
+          options: [],
+          optionQuery: "",
+          quantity,
+          unit: "PC",
+          unitLabel: null,
+          note,
+          unitPrice: null,
+          lineTotal: null,
+        },
+      ];
+    }
+
+    const priced = sku
+      ? resolvePrice({
+          product: {
+            pricingMode: product.pricingMode,
+            moq: product.moq?.toNumber() ?? null,
+            qtyStep: product.qtyStep.toNumber(),
+            unit: product.unit,
+          },
+          sku: {
+            id: sku.id,
+            priceOnRequest: sku.priceOnRequest,
+            moq: sku.moq?.toNumber() ?? null,
+            priceTiers: sku.priceTiers.map((t) => ({
+              minQty: t.minQty.toNumber(),
+              unitPrice: t.unitPrice.toNumber(),
+            })),
+          },
+          quantity,
+        })
+      : null;
 
     return [
       {
@@ -125,14 +182,14 @@ async function resolveItems(items: InquiryItemInput[]) {
         skuId,
         name: product.name,
         slug: product.slug,
-        ...describeVariant(sku.optionValues),
+        ...describeVariant(sku?.optionValues ?? []),
         quantity,
         unit: product.unit,
         unitLabel: product.unitLabel,
         note,
-        // Without a quantity there is no price band to quote.
-        unitPrice: quantity > 0 ? priced.unitPrice : null,
-        lineTotal: quantity > 0 ? priced.lineTotal : null,
+        // Without a quantity or a variant there is no price band to quote.
+        unitPrice: quantity > 0 ? (priced?.unitPrice ?? null) : null,
+        lineTotal: quantity > 0 ? (priced?.lineTotal ?? null) : null,
       },
     ];
   });

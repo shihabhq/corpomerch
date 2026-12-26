@@ -36,17 +36,16 @@ export default async function PrivacyPolicyPage() {
       </LegalSection>
 
       <LegalSection heading="What we collect">
-        <p>When you send a brief from this site, we record:</p>
+        <p>When you send a product or your quote list from this site, we record:</p>
         <ul>
           <li>
             What the request is for, and the products, options and quantities
             you chose, with the prices shown at the time.
           </li>
           <li>
-            Your name and your company, and anything else you filled in: phone
-            number, date needed, budget, delivery, artwork, notes and how you
-            heard about us. To share none of this, skip the form and message us
-            on WhatsApp instead.
+            Anything you chose to fill in: name, company, phone number, date
+            needed, budget, delivery, artwork, notes and how you heard about
+            us. None of it is required.
           </li>
           <li>
             Basic technical information about the request: your browser&apos;s
@@ -60,7 +59,7 @@ export default async function PrivacyPolicyPage() {
           </li>
         </ul>
         <p>
-          Once the brief opens in WhatsApp, the conversation itself takes place on
+          Once the message opens in WhatsApp, the conversation itself takes place on
           WhatsApp and is subject to their privacy policy, not ours.
         </p>
       </LegalSection>
@@ -88,11 +87,11 @@ export default async function PrivacyPolicyPage() {
         <p>
           We do not use advertising cookies or cross-site trackers. Your own
           browser keeps three things, and they stay on your device until you
-          send a brief:
+          send a request:
         </p>
         <ul>
           <li>Your quote list, until you clear it.</li>
-          <li>The brief you are writing, until you close the tab.</li>
+          <li>The details you are filling in, until you close the tab.</li>
           <li>How you first reached us, for up to 90 days.</li>
         </ul>
         <p>

@@ -9,7 +9,7 @@ import type { ListPricing } from "@/components/quote/QuoteListView";
 export const metadata: Metadata = buildMetadata({
   title: "Your Quote List",
   description:
-    "Check the items you have chosen, then request one quotation for all of them.",
+    "Check the items you have chosen, then send them on WhatsApp for one quotation.",
   path: "/quote-list",
   noIndex: true,
 });
@@ -96,7 +96,7 @@ export default async function QuoteListPage() {
           Your quote list
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Set the quantities, then request one quotation for everything here.
+          Set the quantities if you know them, then send the list on WhatsApp.
         </p>
 
         <div className="mt-8">

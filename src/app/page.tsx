@@ -1,17 +1,24 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { ClientLogos } from "@/components/home/ClientLogos";
 import { Hero } from "@/components/home/Hero";
 import { JobList } from "@/components/portfolio/JobList";
-import { Faq } from "@/components/shared/Faq";
+import { KitBar } from "@/components/quote/KitBar";
+import { Accordion } from "@/components/shared/Faq";
+import { ProductCard } from "@/components/shared/ProductCard";
 import { Steps } from "@/components/shared/Steps";
-import { H2, textLink } from "@/components/ui";
-import { HOME_FAQS, NEEDS, PROCUREMENT_FACTS } from "@/data/home";
-import { getCategoryTree, getPortfolioItems } from "@/lib/queries";
+import { buttonClasses, H2, textLink } from "@/components/ui";
+import { HOME_FAQS, NEED_LINES, PROCUREMENT_FACTS } from "@/data/home";
+import { SOLUTION_LINKS } from "@/data/solutions";
+import { pickVaried } from "@/lib/listing";
+import { getCategoryTree, getPortfolioItems, listProducts } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
+import { assetUrl, PLACEHOLDER_IMAGE } from "@/lib/storage";
 import { cn, CONTAINER } from "@/lib/utils";
+import type { CategoryTreeDTO, ProductCardDTO } from "@/types/catalog";
 
 export const revalidate = 3600;
 
@@ -28,12 +35,25 @@ export const metadata: Metadata = {
   title: { absolute: `${TITLE} | CorpoMerch` },
 };
 
-const SECTION = cn(CONTAINER, "py-16 md:py-24");
+const SECTION = cn(CONTAINER, "py-14 md:py-20");
+
+/** A photo for a category: its first product, or the plain gift picture. */
+function categoryPicture(category: CategoryTreeDTO, products: ProductCardDTO[]) {
+  const slugs = [category.slug, ...category.children.map((c) => c.slug)];
+  const product = products.find(
+    (p) => p.image && slugs.includes(p.primaryCategory?.slug ?? "")
+  );
+  if (product?.image) return { src: product.image.url, isProduct: true };
+  return category.slug === "corporate-gifts"
+    ? { src: "/illustrations/corporate-gifts.webp", isProduct: false }
+    : { src: PLACEHOLDER_IMAGE, isProduct: true };
+}
 
 export default async function HomePage() {
-  const [categories, portfolio] = await Promise.all([
+  const [categories, portfolio, products] = await Promise.all([
     getCategoryTree(),
     getPortfolioItems(),
+    listProducts(),
   ]);
   // Those marked for the homepage in the admin first, then the usual order.
   const jobs = [...portfolio]
@@ -42,7 +62,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero />
+      <Hero slugs={new Set(products.map((p) => p.slug))} />
       <ClientLogos />
 
       <section aria-labelledby="needs-title" className="bg-surface">
@@ -50,87 +70,122 @@ export default async function HomePage() {
           <h2 id="needs-title" className={H2}>
             What do you need it for?
           </h2>
-          <ul className="mt-8 border-t border-line-strong md:mt-12">
-            {NEEDS.map((need) => (
-              <li key={need.title} className="border-b border-line-strong">
-                <Link
-                  href={need.href}
-                  className="group grid gap-x-8 gap-y-2 py-6 md:grid-cols-[5fr_6fr_auto] md:items-baseline md:py-7"
-                >
-                  <span className="flex items-baseline justify-between gap-4 text-xl font-semibold tracking-tight text-ink group-hover:text-brand md:text-2xl">
-                    {need.title}
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:mt-10 md:gap-6">
+            {SOLUTION_LINKS.map((need) => (
+              <li key={need.href} className="group relative">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-surface-alt md:aspect-[16/9]">
+                  <Image
+                    src={assetUrl(need.picture)!}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1280px) 604px, 48vw"
+                    className={cn(
+                      "object-cover transition-transform duration-300 group-hover:scale-[1.02]",
+                      !need.picture.startsWith("/") && "object-top"
+                    )}
+                  />
+                </div>
+                <h3 className="mt-3 text-base font-semibold leading-snug tracking-tight text-ink sm:text-xl md:text-2xl">
+                  <Link
+                    href={need.href}
+                    className="after:absolute after:inset-0 group-hover:text-brand"
+                  >
+                    {need.label}
                     <ArrowRight
-                      className="size-5 shrink-0 self-center md:hidden"
+                      className="ml-1.5 inline size-4 transition-transform group-hover:translate-x-1 md:size-5"
                       aria-hidden
                     />
-                  </span>
-                  <span className="max-w-[34rem] text-base leading-relaxed text-body">
-                    {need.body}
-                  </span>
-                  <ArrowRight
-                    className="hidden size-6 self-center text-ink transition-transform group-hover:translate-x-1 group-hover:text-brand md:block"
-                    aria-hidden
-                  />
-                </Link>
+                  </Link>
+                </h3>
+                <p className="mt-1 text-sm text-body sm:text-base">
+                  {NEED_LINES[need.label]}
+                </p>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
+      <section aria-labelledby="products-title" className={SECTION}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
+          <h2 id="products-title" className={H2}>
+            Our products
+          </h2>
+          <Link href="/products" className={textLink}>
+            See all {products.length} products
+          </Link>
+        </div>
+        <p className="mt-3 text-base text-body">
+          Tap + on everything you need, then send the whole list on WhatsApp.
+        </p>
+
+        <ul className="mt-6 grid grid-cols-4 gap-x-3 gap-y-5 md:mt-8 lg:grid-cols-8">
+          {categories.map((category) => {
+            const picture = categoryPicture(category, products);
+            return (
+              <li key={category.id}>
+                <Link
+                  href={`/categories/${category.slug}`}
+                  className="group block text-center"
+                >
+                  <span className="relative block aspect-square overflow-hidden rounded-full border border-line bg-white transition-colors group-hover:border-ink">
+                    <Image
+                      src={picture.src}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 136px, 22vw"
+                      className={
+                        picture.isProduct ? "object-contain p-3" : "object-cover"
+                      }
+                    />
+                  </span>
+                  <span className="mt-2 block text-xs font-medium leading-snug text-ink group-hover:text-brand sm:text-sm">
+                    {category.name}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:mt-10 md:grid-cols-4">
+          {pickVaried(products, 12).map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              sizes="(min-width: 1280px) 296px, (min-width: 768px) 23vw, 46vw"
+            />
+          ))}
+        </div>
+        <p className="mt-8 text-center">
+          <Link
+            href="/products"
+            className={buttonClasses({ variant: "outline", size: "lg" })}
+          >
+            See all {products.length} products
+          </Link>
+        </p>
+      </section>
+
       {jobs.length > 0 ? (
-        <section aria-labelledby="work-title" className={SECTION}>
-          <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 md:mb-12">
-            <h2 id="work-title" className={H2}>
-              Recent work
-            </h2>
-            <Link href="/portfolio" className={textLink}>
-              All our work
-            </Link>
+        <section aria-labelledby="work-title" className="bg-surface">
+          <div className={SECTION}>
+            <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 md:mb-10">
+              <h2 id="work-title" className={H2}>
+                Recent work
+              </h2>
+              <Link href="/portfolio" className={textLink}>
+                All our work
+              </Link>
+            </div>
+            <JobList jobs={jobs} short />
           </div>
-          <JobList jobs={jobs} />
         </section>
       ) : null}
 
       <Steps />
 
-      <section aria-labelledby="supply-title" className={SECTION}>
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-4">
-            <h2 id="supply-title" className={H2}>
-              What we supply
-            </h2>
-            <p className="mt-4 max-w-sm text-base leading-relaxed text-body">
-              If it can carry your logo and is not listed, ask us. We source
-              items to order.
-            </p>
-            <p className="mt-5">
-              <Link href="/products" className={textLink}>
-                Browse all products
-              </Link>
-            </p>
-          </div>
-          <ul className="grid gap-x-8 sm:grid-cols-2 lg:col-span-8">
-            {categories.map((category) => (
-              <li key={category.id} className="border-t border-line py-4">
-                <Link
-                  href={`/categories/${category.slug}`}
-                  className="text-lg font-medium text-ink underline-offset-4 hover:text-brand hover:underline"
-                >
-                  {category.name}
-                </Link>
-                {category.children.length > 0 ? (
-                  <p className="mt-0.5 text-sm text-muted">
-                    {category.children.map((c) => c.name).join(", ")}
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section aria-labelledby="procurement-title" className="bg-surface">
+      <section aria-labelledby="procurement-title">
         <div className={cn(CONTAINER, "py-12 md:py-16")}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
             <h2
@@ -159,8 +214,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="faq-title" className={SECTION}>
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+      <section aria-labelledby="faq-title" className="border-t border-line">
+        <div className={cn(SECTION, "grid gap-8 lg:grid-cols-12 lg:gap-12")}>
           <div className="lg:col-span-4">
             <h2 id="faq-title" className={H2}>
               Common questions
@@ -172,12 +227,18 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="lg:col-span-8">
-            <Faq items={HOME_FAQS} />
+            <Accordion
+              items={HOME_FAQS.map((f) => ({
+                title: f.question,
+                body: f.answer,
+              }))}
+            />
           </div>
         </div>
       </section>
 
       {/* The closing call to action is the band above the footer. */}
+      <KitBar context="home-bar" />
     </>
   );
 }

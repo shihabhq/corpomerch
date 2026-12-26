@@ -30,6 +30,7 @@ export interface BriefAnswers {
 /** One product line, for showing and for the message. */
 export interface BriefLine {
   name: string;
+  /** Empty for an item without a product page. */
   slug: string;
   options: { option: string; value: string }[];
   /** Reproduces the exact variant, for example "?material=wood". */
@@ -85,13 +86,6 @@ export function cleanBrief(answers: BriefAnswers) {
   };
 }
 
-/** The band a quantity falls in. */
-export function bandForQuantity(quantity: number): string | undefined {
-  return [...QUANTITY_BANDS]
-    .reverse()
-    .find((b) => b.min !== undefined && quantity >= b.min)?.value;
-}
-
 /** "2027-01-12" becomes "12 Jan 2027". */
 export function formatDay(day: string): string {
   return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", {
@@ -139,7 +133,9 @@ export function buildBriefMessage(
         : "";
     return [
       `${i + 1}. ${line.name}${variant}${quantity}`,
-      `   ${absoluteUrl(`/products/${line.slug}${line.optionQuery}`)}`,
+      ...(line.slug
+        ? [`   ${absoluteUrl(`/products/${line.slug}${line.optionQuery}`)}`]
+        : []),
       ...(line.note ? [`   Note: ${line.note}`] : []),
     ];
   });

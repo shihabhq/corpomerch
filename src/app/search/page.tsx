@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { ProductListing } from "@/components/product/ProductListing";
+import { KitBar } from "@/components/quote/KitBar";
 import { Breadcrumb, Container } from "@/components/ui";
 import { getCategoryTree, listProducts } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
@@ -64,6 +65,7 @@ export default async function SearchPage(props: PageProps<"/search">) {
         emptyTitle={q ? `Nothing found for “${q}”` : "Start typing to search"}
         emptyDescription="Try a shorter or more general term, such as “card”, “banner” or “bottle”. We also supply plenty that is not listed on the site, so it is always worth asking."
       />
+      <KitBar context="search" />
     </>
   );
 }

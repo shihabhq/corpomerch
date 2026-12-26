@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { bandForQuantity, buildBriefMessage, cleanBrief } from "./brief.ts";
+import { buildBriefMessage, cleanBrief } from "./brief.ts";
 import { quantityOptions } from "./quantity.ts";
 
 const line = {
@@ -68,12 +68,25 @@ test("unknown codes, bad dates and wrong types are dropped", () => {
   assert.equal(cleanBrief({}).artworkReady, null);
 });
 
-test("quantities fall in the right band", () => {
-  assert.equal(bandForQuantity(0), undefined);
-  assert.equal(bandForQuantity(20), "under-50");
-  assert.equal(bandForQuantity(99), "50-99");
-  assert.equal(bandForQuantity(100), "100-499");
-  assert.equal(bandForQuantity(5000), "1000-plus");
+test("an item without a product page has a name and no link", () => {
+  const message = buildBriefMessage(
+    cleanBrief({}),
+    [
+      {
+        ...line,
+        name: "Danglers and stickers",
+        slug: "",
+        options: [],
+        optionQuery: "",
+        quantity: 0,
+      },
+    ],
+    "CM-7Q2K"
+  );
+  assert.equal(
+    message,
+    "Hello CorpoMerch, I need a quotation.\n\n1. Danglers and stickers\n\nRef: #CM-7Q2K"
+  );
 });
 
 test("quantity choices start at the price bands, never below the minimum", () => {
