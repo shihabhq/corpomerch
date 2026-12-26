@@ -69,7 +69,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero slugs={new Set(products.map((p) => p.slug))} />
+      <Hero />
       <ClientLogos />
 
       <section aria-labelledby="products-title" className={SECTION}>

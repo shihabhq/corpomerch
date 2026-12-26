@@ -121,7 +121,7 @@ Google treats those as doorway pages.
 
 1. **Hero.** One column: eyebrow, H1, one sentence, two buttons (`Request a quotation` opens WhatsApp,
    `Choose your items` opens the picker). Under it one wide picture of the whole range, where each
-   item links to its product.
+   item opens a search for its name. On phones a moving hand shows that the picture slides.
 2. **Client strip.** Approved company logos only, 16 in two rows of 8 on computers, one colour. Phones: one line running right to left.
 3. **Our products.** Category photos, then 12 product cards from different categories, with prices.
 4. **What do you need it for?** Four picture tiles: welcome kits, corporate gifts, event kits, campaign materials.

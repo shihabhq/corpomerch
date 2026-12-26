@@ -6,6 +6,7 @@ import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { toContactInfo } from "@/lib/contact";
+import { matchByWords } from "@/lib/search";
 import { imageUrl } from "@/lib/storage";
 import { slugify } from "@/lib/utils";
 import type {
@@ -184,10 +185,37 @@ function buildWhere(params: ProductListParams): Prisma.ProductWhereInput {
 export async function listProducts(
   params: ProductListParams = {}
 ): Promise<ProductCardDTO[]> {
+  const orderBy: Prisma.ProductOrderByWithRelationInput[] = [
+    { isFeatured: "desc" },
+    { sortOrder: "asc" },
+    { name: "asc" },
+  ];
+
+  // Whole words in the name, subtitle or tags come first. Descriptions mention
+  // other items, so they only count when nothing else matches.
+  if (params.query) {
+    const named = matchByWords(
+      await prisma.product.findMany({
+        where: buildWhere({ ...params, query: undefined }),
+        select: { id: true, name: true, subtitle: true, tags: true },
+        orderBy,
+      }),
+      params.query
+    );
+    if (named.length > 0) {
+      const found = await prisma.product.findMany({
+        where: { id: { in: named.map((p) => p.id) } },
+        select: productCardSelect,
+      });
+      const byId = new Map(found.map((row) => [row.id, row]));
+      return named.flatMap(({ id }) => byId.get(id) ?? []).map(toCard);
+    }
+  }
+
   const rows = await prisma.product.findMany({
     where: buildWhere(params),
     select: productCardSelect,
-    orderBy: [{ isFeatured: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
+    orderBy,
   });
   return rows.map(toCard);
 }

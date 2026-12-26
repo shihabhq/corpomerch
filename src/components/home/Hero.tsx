@@ -2,12 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { LayoutGrid, MessageCircle } from "lucide-react";
 
+import { SwipeArea } from "@/components/home/SwipeArea";
 import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { ButtonLink, buttonClasses } from "@/components/ui";
 import { HERO_ITEMS } from "@/data/home";
 import { cn, CONTAINER } from "@/lib/utils";
 
-export function Hero({ slugs }: { slugs: Set<string> }) {
+export function Hero() {
   return (
     <section className={cn(CONTAINER, "pb-12 pt-10 md:pb-16 md:pt-16")}>
       <div className="mx-auto max-w-4xl text-center">
@@ -44,7 +45,7 @@ export function Hero({ slugs }: { slugs: Set<string> }) {
 
       {/* Under 800px the picture keeps its size and slides sideways, so the
           items stay large enough to see and tap. */}
-      <div className="scrollbar-none -mx-4 mt-9 overflow-x-auto overscroll-x-contain bg-surface-alt sm:mx-0 sm:rounded-xl md:mt-12">
+      <SwipeArea className="-mx-4 mt-9 bg-surface-alt sm:mx-0 sm:rounded-xl md:mt-12">
         <div className="relative aspect-[2/1] min-w-[800px]">
           <Image
             src="/illustrations/range-set.webp"
@@ -59,14 +60,9 @@ export function Hero({ slugs }: { slugs: Set<string> }) {
             {HERO_ITEMS.map((item) => {
               const [left, top, width, height] = item.box;
               return (
-                <li key={item.slug}>
+                <li key={item.label}>
                   <Link
-                    // An item without a product page yet opens the picker.
-                    href={
-                      slugs.has(item.slug)
-                        ? `/products/${item.slug}`
-                        : "/request-quote"
-                    }
+                    href={`/search?q=${encodeURIComponent(item.label)}`}
                     // This many pages at once would slow down the picture.
                     prefetch={false}
                     aria-label={item.label}
@@ -93,9 +89,9 @@ export function Hero({ slugs }: { slugs: Set<string> }) {
             })}
           </ul>
         </div>
-      </div>
+      </SwipeArea>
       <p className="mt-3 text-center text-sm text-muted md:hidden">
-        Swipe to see more. Tap an item to open it.
+        Swipe to see more. Tap an item to see the products.
       </p>
     </section>
   );
