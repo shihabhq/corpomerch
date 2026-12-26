@@ -33,7 +33,7 @@ export function MobileNav() {
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="-ml-2.5 flex size-11 items-center justify-center rounded-lg text-ink lg:hidden"
+        className="-ml-2.5 flex size-11 shrink-0 items-center justify-center rounded-lg text-ink lg:hidden"
         aria-label="Open menu"
       >
         <Menu className="size-6" aria-hidden />

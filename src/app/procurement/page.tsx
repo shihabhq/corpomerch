@@ -33,7 +33,7 @@ export default async function ProcurementPage() {
     ],
     [
       "Phone and WhatsApp",
-      <a key="phone" href={contact.phoneHref} className="hover:underline">
+      <a key="phone" href={contact.phoneHref} className="py-2.5 hover:underline">
         {contact.phoneDisplay}
       </a>,
     ],
@@ -42,7 +42,7 @@ export default async function ProcurementPage() {
       <a
         key="email"
         href={`mailto:${contact.email}`}
-        className="break-all hover:underline"
+        className="break-all py-2.5 hover:underline"
       >
         {contact.email}
       </a>,

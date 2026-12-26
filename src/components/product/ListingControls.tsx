@@ -57,7 +57,7 @@ export function SortSelect() {
         aria-label="Sort products"
         value={current}
         onChange={(e) => write({ sort: e.target.value })}
-        className="h-10 w-full min-w-0 rounded-lg border border-line bg-white px-3 pr-8 text-sm font-medium text-ink outline-none transition-colors hover:border-line-strong focus:border-brand/40 focus:ring-2 focus:ring-brand/15"
+        className="h-11 w-full min-w-0 rounded-lg border border-line bg-white px-3 pr-8 text-sm font-medium text-ink outline-none transition-colors hover:border-line-strong focus:border-brand/40 focus:ring-2 focus:ring-brand/15"
       >
         {SORTS.map((s) => (
           <option key={s.value} value={s.value}>
@@ -102,7 +102,7 @@ function RadioRow({
       type="button"
       onClick={onSelect}
       className={cn(
-        "flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition-colors",
+        "flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-left text-sm lg:py-1.5 transition-colors",
         checked ? "bg-brand-tint font-medium text-brand" : "text-body hover:bg-surface",
       )}
     >
@@ -152,7 +152,7 @@ export function FilterPanel({
             onClick={() =>
               write({ unit: null, price: null, moq: null, variants: null })
             }
-            className="text-xs font-medium text-brand hover:underline"
+            className="-my-3 py-3 text-sm font-medium text-brand hover:underline"
           >
             Clear all
           </button>
@@ -166,7 +166,7 @@ export function FilterPanel({
               <li key={cat.id}>
                 <Link
                   href={`/categories/${cat.slug}`}
-                  className="flex items-center justify-between rounded-lg px-2 py-1.5 text-sm text-body transition-colors hover:bg-surface hover:text-ink"
+                  className="flex items-center justify-between rounded-lg px-2 py-2.5 text-sm lg:py-1.5 text-body transition-colors hover:bg-surface hover:text-ink"
                 >
                   {cat.name}
                   <span className="text-xs tabular-nums text-muted">
@@ -234,7 +234,7 @@ export function FilterPanel({
       </FilterGroup>
 
       <FilterGroup title="Options">
-        <label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-body transition-colors hover:bg-surface">
+        <label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2.5 text-sm lg:py-1.5 text-body transition-colors hover:bg-surface">
           <input
             type="checkbox"
             checked={variants === "1"}
@@ -265,27 +265,27 @@ export function MobileFilters({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-white px-3.5 text-sm font-medium text-ink transition-colors hover:border-line-strong lg:hidden"
+        className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-white px-3.5 text-sm font-medium text-ink transition-colors hover:border-line-strong lg:hidden"
       >
         <SlidersHorizontal className="size-4" aria-hidden />
         Filters
       </button>
 
       {open ? (
-        <div className="fixed inset-0 z-[70] lg:hidden">
+        <div data-sheet className="fixed inset-0 z-[70] lg:hidden">
           <button
             type="button"
             className="absolute inset-0 animate-fade-in bg-black/40"
             onClick={() => setOpen(false)}
             aria-label="Close filters"
           />
-          <div className="absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-2xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-line px-5 py-2">
               <h2 className="text-base font-semibold text-ink">Filters</h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-lg p-2 text-ink hover:bg-surface"
+                className="-mr-2.5 flex size-11 items-center justify-center rounded-lg text-ink hover:bg-surface"
                 aria-label="Close filters"
               >
                 <X className="size-5" />

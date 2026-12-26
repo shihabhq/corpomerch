@@ -148,7 +148,7 @@ export default async function HomePage() {
           })}
         </ul>
 
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:mt-10 md:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 max-md:[&>*:nth-child(n+9)]:hidden sm:gap-4 md:mt-10 md:grid-cols-4">
           {pickVaried(products, 12).map((product) => (
             <ProductCard
               key={product.id}

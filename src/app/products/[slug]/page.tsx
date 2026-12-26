@@ -257,7 +257,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
             <SectionHeader
               title={usedIn.length > 0 ? "Jobs that used it" : "Work we have delivered"}
             />
-            <JobList jobs={jobs} />
+            <JobList jobs={jobs} short />
           </Container>
         </Section>
       ) : null}

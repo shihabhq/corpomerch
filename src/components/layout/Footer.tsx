@@ -17,7 +17,7 @@ export function Footer({ contact }: { contact: ContactInfo }) {
         <div
           className={cn(
             CONTAINER,
-            "flex flex-col gap-7 py-14 md:flex-row md:items-end md:justify-between md:py-20",
+            "flex flex-col gap-7 py-14 md:py-20 lg:flex-row lg:items-end lg:justify-between",
           )}
         >
           <div>
@@ -29,7 +29,7 @@ export function Footer({ contact }: { contact: ContactInfo }) {
               list. We usually reply within a couple of hours on working days.
             </p>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
+          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
             <WhatsAppLink
               quotation
               context="footer"
@@ -64,7 +64,7 @@ export function Footer({ contact }: { contact: ContactInfo }) {
               One vendor for all of your company&apos;s branded merchandise,
               delivered anywhere in Bangladesh.
             </p>
-            <address className="mt-6 space-y-2 not-italic">
+            <address className="mt-6 space-y-3.5 not-italic lg:space-y-2">
               <p>
                 <a
                   href={contact.mapUrl}
@@ -78,12 +78,15 @@ export function Footer({ contact }: { contact: ContactInfo }) {
                 </a>
               </p>
               <p>
-                <a href={contact.phoneHref} className={LINK}>
+                <a href={contact.phoneHref} className={cn(LINK, "py-2")}>
                   {contact.phoneDisplay}
                 </a>
               </p>
               <p>
-                <a href={`mailto:${contact.email}`} className={LINK}>
+                <a
+                  href={`mailto:${contact.email}`}
+                  className={cn(LINK, "py-2")}
+                >
                   {contact.email}
                 </a>
               </p>
@@ -97,10 +100,13 @@ export function Footer({ contact }: { contact: ContactInfo }) {
                 <h3 className="text-[15px] font-semibold text-white">
                   {section.title}
                 </h3>
-                <ul className="mt-3 space-y-2">
+                <ul className="mt-2 lg:mt-3 lg:space-y-2">
                   {section.links.map((link) => (
                     <li key={link.href}>
-                      <Link href={link.href} className={LINK}>
+                      <Link
+                        href={link.href}
+                        className={cn(LINK, "block py-2 lg:inline lg:py-0")}
+                      >
                         {link.label}
                       </Link>
                     </li>
@@ -128,7 +134,7 @@ export function Footer({ contact }: { contact: ContactInfo }) {
                     href={social.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={LINK}
+                    className={cn(LINK, "py-3")}
                   >
                     {social.label}
                   </a>

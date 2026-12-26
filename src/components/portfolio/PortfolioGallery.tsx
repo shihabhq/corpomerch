@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 
 import { jobPhotoCrop } from "@/lib/job-photo";
 import { assetUrl } from "@/lib/storage";
+import { useSwipe } from "@/lib/use-swipe";
 import { cn } from "@/lib/utils";
 import type { PortfolioImage } from "@/lib/queries";
 
@@ -37,6 +38,8 @@ export function PortfolioGallery({
     [images.length],
   );
 
+  const swipe = useSwipe(prev, next);
+
   useEffect(() => {
     if (!lightbox) return;
     const onKey = (e: KeyboardEvent) => {
@@ -58,7 +61,9 @@ export function PortfolioGallery({
 
   return (
     <div>
-      <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface-alt">
+      <div
+        {...swipe}
+        className="group relative touch-pan-y touch-pinch-zoom aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface-alt">
         {currentUrl ? (
           <Image
             key={current.storagePath}
@@ -81,7 +86,7 @@ export function PortfolioGallery({
         <button
           type="button"
           onClick={() => setLightbox(true)}
-          className="absolute right-3 top-3 rounded-lg bg-white/90 p-2 text-ink opacity-0 shadow-sm backdrop-blur-sm transition-opacity hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
+          className="absolute right-3 top-3 rounded-lg bg-white/90 p-2 text-ink opacity-0 pointer-coarse:p-3 pointer-coarse:opacity-100 shadow-sm backdrop-blur-sm transition-opacity hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
           aria-label="View full size"
         >
           <Expand className="size-4" />
@@ -92,7 +97,7 @@ export function PortfolioGallery({
             <button
               type="button"
               onClick={prev}
-              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-ink opacity-0 shadow-sm backdrop-blur-sm transition-opacity hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
+              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-ink opacity-0 pointer-coarse:p-3 pointer-coarse:opacity-100 shadow-sm backdrop-blur-sm transition-opacity hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
               aria-label="Previous photo"
             >
               <ChevronLeft className="size-4" />
@@ -100,13 +105,13 @@ export function PortfolioGallery({
             <button
               type="button"
               onClick={next}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-ink opacity-0 shadow-sm backdrop-blur-sm transition-opacity hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-ink opacity-0 pointer-coarse:p-3 pointer-coarse:opacity-100 shadow-sm backdrop-blur-sm transition-opacity hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
               aria-label="Next photo"
             >
               <ChevronRight className="size-4" />
             </button>
 
-            <div className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium tabular-nums text-white backdrop-blur-sm">
+            <div className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium tabular-nums text-white backdrop-blur-sm">
               {safeIndex + 1} / {images.length}
             </div>
           </>
@@ -156,14 +161,14 @@ export function PortfolioGallery({
             <button
               type="button"
               onClick={() => setLightbox(false)}
-              className="rounded-lg p-2 transition-colors hover:bg-white/10"
+              className="-mr-2 rounded-lg p-3 transition-colors hover:bg-white/10"
               aria-label="Close"
             >
               <X className="size-5" />
             </button>
           </div>
 
-          <div className="relative flex-1">
+          <div className="relative flex-1 touch-pan-y touch-pinch-zoom" {...swipe}>
             {currentUrl ? (
               <Image
                 src={currentUrl}

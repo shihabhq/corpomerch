@@ -76,11 +76,11 @@ export default async function ContactPage() {
 
       <Section className="pt-6">
         <Container>
-          <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_1fr]">
             <div className="space-y-3">
               {getChannels(contact).map((channel) => {
                 const className =
-                  "group flex items-start gap-4 rounded-xl border border-line bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg active:scale-[0.99]";
+                  "group flex items-start gap-4 rounded-xl border border-line bg-white p-4 shadow-sm transition-all sm:p-5 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg active:scale-[0.99]";
                 const body = (
                   <>
                     <span
@@ -96,7 +96,7 @@ export default async function ContactPage() {
                       <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
                         {channel.label}
                       </p>
-                      <p className="mt-0.5 truncate text-base font-semibold text-ink transition-colors group-hover:text-brand">
+                      <p className="mt-0.5 text-base [overflow-wrap:anywhere] font-semibold text-ink transition-colors group-hover:text-brand">
                         {channel.value}
                       </p>
                       <p className="mt-0.5 text-xs text-muted">
@@ -141,7 +141,7 @@ export default async function ContactPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-line bg-white p-6 shadow-sm">
+            <div className="rounded-xl border border-line bg-white p-5 shadow-sm sm:p-6">
               <span className="flex size-11 items-center justify-center rounded-lg bg-brand-tint text-brand">
                 <MapPin className="size-5" aria-hidden />
               </span>
@@ -158,7 +158,7 @@ export default async function ContactPage() {
                 href={contact.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg border border-line-strong bg-white px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-surface"
+                className="mt-4 inline-flex h-11 items-center gap-2 rounded-lg border border-line-strong bg-white px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-surface"
               >
                 <MapPin className="size-4 text-brand" aria-hidden />
                 Open in Google Maps

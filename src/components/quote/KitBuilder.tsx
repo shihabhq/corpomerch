@@ -108,11 +108,12 @@ export function KitBuilder({ groups }: { groups: KitGroup[] }) {
         {group.items.map((item) => (
           <KitTile key={item.label} item={item} onPick={notePurpose} />
         ))}
-        <li>
+        {/* Fills the row when it would stand alone in it on a phone. */}
+        <li className="max-sm:odd:col-span-2">
           <WhatsAppLink
             context="kit-other"
             about="an item that is not on your website"
-            className="flex h-full min-h-44 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line-strong p-4 text-center hover:border-ink"
+            className="flex h-full min-h-40 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line-strong p-4 text-center hover:border-ink"
           >
             <MessageCircle className="size-8 text-[#1da851]" aria-hidden />
             <span className="text-sm font-semibold text-ink sm:text-base">
@@ -204,7 +205,7 @@ function KitTile({ item, onPick }: { item: KitItem; onPick: () => void }) {
       {item.productSlug ? (
         <Link
           href={`/products/${item.productSlug}`}
-          className="mt-1 inline-flex min-h-8 items-center self-start text-sm text-muted underline decoration-line-strong underline-offset-4 hover:text-ink"
+          className="mt-0.5 inline-flex min-h-10 items-center self-start text-sm text-muted underline decoration-line-strong underline-offset-4 hover:text-ink"
           aria-label={`${item.label}: options and price`}
         >
           Options and price

@@ -10,7 +10,7 @@ export { ChoiceGroup, FieldError } from "./Choice";
 export const H2 =
   "text-2xl font-semibold tracking-tight text-ink sm:text-3xl lg:text-4xl";
 export const textLink =
-  "text-base font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink";
+  "-my-2 py-2 text-base font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink";
 
 // ─── Layout ──────────────────────────────────────────────────────────────────
 
@@ -101,7 +101,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide",
+        "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide",
         tones[tone],
         className,
       )}
@@ -173,7 +173,7 @@ export interface Crumb {
 export function Breadcrumb({ items }: { items: Crumb[] }) {
   return (
     <nav aria-label="Breadcrumb" className="py-4">
-      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted sm:text-sm">
+      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[13px] text-muted sm:text-sm">
         {items.map((item, i) => {
           const last = i === items.length - 1;
           return (
@@ -181,7 +181,7 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
               {item.href && !last ? (
                 <Link
                   href={item.href}
-                  className="transition-colors hover:text-brand"
+                  className="-my-3 py-3 transition-colors hover:text-brand"
                 >
                   {item.label}
                 </Link>

@@ -21,7 +21,7 @@ export function JobList({
   headingLevel?: "h2" | "h3";
   /** Set where the first photo is the largest thing on the screen. */
   priority?: boolean;
-  /** Photo first, with two lines of text. */
+  /** Photo first, with two lines of text. Phones swipe through them sideways. */
   short?: boolean;
 }) {
   return (
@@ -29,6 +29,8 @@ export function JobList({
       className={cn(
         "grid gap-x-8 gap-y-12",
         columns === 3 ? "md:grid-cols-3" : "md:grid-cols-2 md:gap-y-16",
+        short &&
+          "scrollbar-none max-md:-mx-4 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:gap-x-4 max-md:overflow-x-auto max-md:overscroll-x-contain max-md:px-4 sm:max-md:-mx-6 sm:max-md:scroll-px-6 sm:max-md:px-6",
       )}
     >
       {jobs.map((job, i) => {
@@ -39,7 +41,13 @@ export function JobList({
         ].filter(([, value]) => value);
 
         return (
-          <li key={job.id} className="group relative">
+          <li
+            key={job.id}
+            className={cn(
+              "group relative",
+              short && "max-md:w-[82%] max-md:max-w-96 max-md:shrink-0 max-md:snap-start",
+            )}
+          >
             <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-surface-alt">
               {cover ? (
                 <Image

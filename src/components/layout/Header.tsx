@@ -70,7 +70,8 @@ export function Header({ announcement }: { announcement?: string | null }) {
 
       <header
         ref={header}
-        className="sticky top-0 z-50 border-b border-line bg-white"
+        // A phone held sideways has no height to spare for it.
+        className="sticky top-0 z-50 border-b border-line bg-white [@media(max-height:480px)]:relative"
       >
         <div
           className={cn(
@@ -87,7 +88,7 @@ export function Header({ announcement }: { announcement?: string | null }) {
               width={256}
               height={144}
               loading="eager"
-              className="h-11 w-auto lg:h-[52px]"
+              className="h-9 w-auto min-[390px]:h-11 lg:h-[52px]"
             />
           </Link>
 
@@ -172,7 +173,11 @@ export function Header({ announcement }: { announcement?: string | null }) {
               context="header-button"
               className={buttonClasses({
                 size: "sm",
-                className: "ml-1 px-3 sm:px-4 lg:h-11",
+                // The smallest phones have no room for it beside the list icon.
+                className: cn(
+                  "ml-1 px-3 sm:px-4 lg:h-11",
+                  quoteCount > 0 && "max-[359px]:hidden",
+                ),
               })}
               aria-label="Request a quotation"
             >

@@ -123,17 +123,17 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
       <div className="space-y-3">
         {rows.map(({ line, entry, priced, isGone }) => (
           <article
             key={line.key}
             className={cn(
-              "flex gap-4 rounded-xl border border-line bg-white p-4",
+              "flex gap-3 rounded-xl border border-line bg-white p-3 sm:gap-4 sm:p-4",
               isGone && "border-warning/30 bg-warning-tint",
             )}
           >
-            <div className="relative size-20 shrink-0 overflow-hidden rounded-lg border border-line bg-white sm:size-24">
+            <div className="relative size-16 shrink-0 overflow-hidden rounded-lg border border-line bg-white sm:size-24">
               <Image
                 src={line.imageUrl ?? PLACEHOLDER_IMAGE}
                 alt=""
@@ -146,7 +146,7 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="truncate text-sm font-semibold text-ink sm:text-base">
+                  <h2 className="line-clamp-2 text-sm font-semibold text-ink sm:text-base">
                     {line.productSlug ? (
                       <Link
                         href={`/products/${line.productSlug}${line.optionQuery}`}
@@ -170,7 +170,7 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
                 <button
                   type="button"
                   onClick={() => remove(line.key)}
-                  className="shrink-0 rounded-lg p-1.5 text-faint transition-colors hover:bg-surface hover:text-brand"
+                  className="-mr-1.5 -mt-2.5 flex size-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-brand"
                   aria-label={`Remove ${line.productName}`}
                 >
                   <Trash2 className="size-4" />
@@ -185,7 +185,7 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
               ) : (
                 <>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                    <div className="w-52">
+                    <div className="w-full max-w-52">
                       <QuantityInput
                         value={line.quantity || null}
                         onChange={(q) => setQuantity(line.key, q ?? 0)}
@@ -238,8 +238,8 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
                     type="text"
                     value={line.note ?? ""}
                     onChange={(e) => setNote(line.key, e.target.value)}
-                    placeholder="Add a note for this item (optional)"
-                    className="mt-2.5 w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink outline-none transition-colors placeholder:text-faint focus:border-brand/40 focus:bg-white focus:ring-2 focus:ring-brand/15"
+                    placeholder="Add a note (optional)"
+                    className="mt-2.5 w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-faint focus:border-brand/40 focus:bg-white focus:ring-2 focus:ring-brand/15"
                   />
                 </>
               )}
@@ -257,7 +257,7 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
               clear();
               toast.success("List cleared");
             }}
-            className="text-xs font-medium text-muted transition-colors hover:text-brand"
+            className="min-h-11 px-3 text-sm font-medium text-muted transition-colors hover:text-brand"
           >
             Clear list
           </button>
@@ -318,7 +318,7 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
         <p className="mt-3 text-sm text-muted">
           <Link
             href="/request-quote"
-            className="underline underline-offset-4 hover:text-ink"
+            className="py-2 underline underline-offset-4 hover:text-ink"
           >
             Add more items, a date or a note
           </Link>

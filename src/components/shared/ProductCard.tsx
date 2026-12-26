@@ -61,7 +61,7 @@ export function ProductCard({
         />
 
         {variantCount > 1 ? (
-          <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[11px] font-medium text-body shadow-sm backdrop-blur-sm">
+          <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-xs font-medium text-body shadow-sm backdrop-blur-sm">
             <Layers className="size-3" aria-hidden />
             {variantCount} options
           </div>
@@ -77,34 +77,30 @@ export function ProductCard({
         </h3>
 
         {shortDescription ? (
-          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
+          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted max-sm:hidden">
             {shortDescription}
           </p>
         ) : null}
 
-        <div className="mt-auto flex items-end justify-between gap-2 pt-3">
-          <div className="min-w-0">
+        <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 pt-3">
+          <div>
             {onRequest ? (
               <p className="text-sm font-semibold text-ink">Price on request</p>
             ) : (
-              <>
-                <p className="flex items-baseline gap-1">
-                  <span className="text-[10px] font-medium uppercase tracking-wide text-muted">
-                    From
-                  </span>
-                  <span className="text-base font-semibold tabular-nums text-ink sm:text-lg">
-                    {formatBDT(minUnitPrice)}
-                  </span>
-                </p>
-                <p className="text-[11px] text-muted">
+              <p className="flex items-baseline gap-1 text-xs text-muted">
+                From
+                <span className="text-base font-semibold tabular-nums text-ink sm:text-lg">
+                  {formatBDT(minUnitPrice)}
+                </span>
+                <span className="whitespace-nowrap">
                   / {unitLabel(unit, 1, unitOverride)}
-                </p>
-              </>
+                </span>
+              </p>
             )}
           </div>
 
           {effectiveMoq ? (
-            <span className="shrink-0 text-[11px] text-muted">
+            <span className="text-xs text-muted">
               MOQ {formatQty(effectiveMoq, unit, unitOverride)}
             </span>
           ) : null}

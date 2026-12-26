@@ -62,25 +62,25 @@ export function QuantityInput({
       </button>
 
       <div className="flex min-w-0 flex-1 items-baseline justify-center gap-1.5 px-2">
-        <input
-          id={id}
-          type="text"
-          inputMode="decimal"
-          value={text}
-          placeholder={allowEmpty ? "Quantity" : undefined}
-          onChange={(e) => type(e.target.value)}
-          onBlur={() => {
-            if (typed !== null) commit(typed);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              commit(text);
-            }
-          }}
-          aria-label="Quantity"
-          className="w-full min-w-0 bg-transparent py-2.5 text-center text-base font-semibold tabular-nums text-ink outline-none placeholder:font-normal placeholder:text-muted"
-        />
+          <input
+            id={id}
+            type="text"
+            inputMode="decimal"
+            value={text}
+            placeholder={allowEmpty ? "Quantity" : undefined}
+            onChange={(e) => type(e.target.value)}
+            onBlur={() => {
+              if (typed !== null) commit(typed);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                commit(text);
+              }
+            }}
+            aria-label="Quantity"
+            className="w-full min-w-0 bg-transparent py-2.5 text-center text-base font-semibold tabular-nums text-ink outline-none placeholder:font-normal placeholder:text-muted"
+          />
         <span className="shrink-0 text-xs text-muted">
           {unitLabel(unit, value ?? 2, unitLabelOverride)}
         </span>
@@ -128,41 +128,46 @@ export function SqftCalculator({
         Enter the size in feet and we&apos;ll work out the square footage.
       </p>
 
-      <div className="mt-3 grid grid-cols-[1fr_auto_1fr_auto_5rem] items-center gap-2">
-        <label className="sr-only" htmlFor="sqft-w">Width in feet</label>
-        <input
-          id="sqft-w"
-          type="number"
-          min="0"
-          step="0.5"
-          value={width}
-          onChange={(e) => setWidth(e.target.value)}
-          placeholder="Width"
-          className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm tabular-nums outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/15"
-        />
-        <span className="text-sm text-faint" aria-hidden>×</span>
-        <label className="sr-only" htmlFor="sqft-h">Height in feet</label>
-        <input
-          id="sqft-h"
-          type="number"
-          min="0"
-          step="0.5"
-          value={height}
-          onChange={(e) => setHeight(e.target.value)}
-          placeholder="Height"
-          className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm tabular-nums outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/15"
-        />
-        <span className="text-xs text-faint" aria-hidden>ft ×</span>
-        <label className="sr-only" htmlFor="sqft-n">Number of pieces</label>
-        <input
-          id="sqft-n"
-          type="number"
-          min="1"
-          step="1"
-          value={pieces}
-          onChange={(e) => setPieces(e.target.value)}
-          className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm tabular-nums outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/15"
-        />
+      <div className="mt-3 grid grid-cols-3 gap-2 text-xs font-medium text-body">
+        <div>
+          <label htmlFor="sqft-w">Width (ft)</label>
+          <input
+            id="sqft-w"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="0.5"
+            value={width}
+            onChange={(e) => setWidth(e.target.value)}
+            className="mt-1 h-11 w-full rounded-lg border border-line-strong bg-white px-3 text-sm tabular-nums text-ink outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/15"
+          />
+        </div>
+        <div>
+          <label htmlFor="sqft-h">Height (ft)</label>
+          <input
+            id="sqft-h"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="0.5"
+            value={height}
+            onChange={(e) => setHeight(e.target.value)}
+            className="mt-1 h-11 w-full rounded-lg border border-line-strong bg-white px-3 text-sm tabular-nums text-ink outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/15"
+          />
+        </div>
+        <div>
+          <label htmlFor="sqft-n">Pieces</label>
+          <input
+            id="sqft-n"
+            type="number"
+            inputMode="numeric"
+            min="1"
+            step="1"
+            value={pieces}
+            onChange={(e) => setPieces(e.target.value)}
+            className="mt-1 h-11 w-full rounded-lg border border-line-strong bg-white px-3 text-sm tabular-nums text-ink outline-none focus:border-brand/40 focus:ring-2 focus:ring-brand/15"
+          />
+        </div>
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-3">
@@ -183,7 +188,7 @@ export function SqftCalculator({
             )
           }
           className={cn(
-            "rounded-lg px-4 py-2 text-xs font-semibold transition-all active:scale-[0.98]",
+            "min-h-11 rounded-lg px-4 text-sm font-semibold transition-all active:scale-[0.98]",
             valid
               ? "bg-ink text-white hover:bg-black"
               : "cursor-not-allowed bg-surface-alt text-faint",

@@ -105,8 +105,9 @@
   }
 }
 
-/* The page behind an open mobile menu must not scroll. */
-body:has(dialog[open]) {
+/* The page behind an open mobile menu or filter sheet must not scroll. */
+body:has(dialog[open]),
+body:has([data-sheet]) {
   overflow: hidden;
 }
 
@@ -120,6 +121,16 @@ body:has(dialog[open]) {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* iPhones zoom into the page when a field has text under 16px. Outside the
+   layers on purpose, so it wins over the text size utilities. */
+@media (width < 64rem) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
   }
 }
 

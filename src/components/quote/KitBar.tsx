@@ -119,7 +119,7 @@ export function KitBar({
               {pending ? (
                 <Loader2 className="size-5 animate-spin" aria-hidden />
               ) : (
-                <MessageCircle className="size-5" aria-hidden />
+                <MessageCircle className="size-5 max-[359px]:hidden" aria-hidden />
               )}
               {pending ? "Opening…" : "Send on WhatsApp"}
             </Button>

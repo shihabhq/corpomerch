@@ -23,7 +23,7 @@ export function ClientLogos() {
         </h2>
         <Link
           href="/clients"
-          className="shrink-0 text-sm font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+          className="-my-3 shrink-0 py-3 text-sm font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
         >
           All clients
         </Link>

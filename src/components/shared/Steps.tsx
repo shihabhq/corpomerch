@@ -57,7 +57,7 @@ export function Steps() {
         <h2 id="steps-title" className={cn(H2, "text-white")}>
           How we work
         </h2>
-        <ol className="mt-8 grid gap-x-5 gap-y-6 md:mt-10 md:grid-cols-3 lg:grid-cols-5">
+        <ol className="mt-8 grid gap-x-5 gap-y-6 md:mt-10 md:grid-cols-5 md:gap-x-4 lg:gap-x-5">
           {STEPS.map((step, i) => (
             <li
               key={step.title}
@@ -69,27 +69,27 @@ export function Steps() {
                     src={assetUrl(step.photo.path)!}
                     alt={step.photo.alt}
                     fill
-                    sizes="(min-width: 1024px) 240px, (min-width: 768px) 31vw, 136px"
+                    sizes="(min-width: 1024px) 240px, (min-width: 768px) 18vw, 136px"
                     // Scaled from the top to leave out the printed watermark.
                     className="origin-top scale-125 object-cover object-top"
                   />
                 ) : (
                   <div
                     aria-hidden
-                    className="h-[143%] w-[143%] origin-top-left scale-[0.7] md:h-full md:w-full md:scale-100"
+                    className="h-[143%] w-[143%] origin-top-left scale-[0.7] lg:h-full lg:w-full lg:scale-100"
                   >
                     {i === 0 ? <ListPicture /> : <QuotationPicture />}
                   </div>
                 )}
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-white md:mt-4">
+                <h3 className="text-lg font-semibold leading-snug text-white md:mt-4 md:text-base lg:text-lg">
                   <span className="mr-2 tabular-nums text-white/60">
                     {i + 1}
                   </span>
                   {step.title}
                 </h3>
-                <p className="mt-1 text-[15px] leading-relaxed text-white/75">
+                <p className="mt-1 text-[15px] leading-relaxed text-white/75 md:text-sm lg:text-[15px]">
                   {step.body}
                 </p>
               </div>
