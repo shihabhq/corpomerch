@@ -66,7 +66,8 @@ export function PortfolioGallery({
             alt={current.alt || title}
             fill
             sizes="(min-width: 1280px) 830px, (min-width: 1024px) 65vw, 100vw"
-            priority
+            loading="eager"
+            fetchPriority="high"
             quality={90}
             placeholder={current.blurDataUrl ? "blur" : "empty"}
             blurDataURL={current.blurDataUrl}

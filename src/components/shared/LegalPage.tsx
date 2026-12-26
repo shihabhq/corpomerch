@@ -42,7 +42,7 @@ export function LegalPage({
             {intro}
           </p>
         ) : null}
-        <p className="mt-3 text-xs text-faint">Last updated {updated}</p>
+        <p className="mt-3 text-xs text-muted">Last updated {updated}</p>
       </Container>
 
       <Section className="pt-6">

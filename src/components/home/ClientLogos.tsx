@@ -36,7 +36,7 @@ export function ClientLogos() {
               alt={client.name}
               width={client.width}
               height={client.height}
-              sizes="160px"
+              sizes={`${Math.round((logoHeight(client.width, client.height) * client.width) / client.height)}px`}
               style={{ height: logoHeight(client.width, client.height) }}
               className="w-auto max-w-full object-contain opacity-80 brightness-0"
             />

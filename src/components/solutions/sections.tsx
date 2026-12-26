@@ -60,7 +60,8 @@ export function SolutionHero({
               src={assetUrl(solution.photo.path)!}
               alt={solution.photo.alt}
               fill
-              priority
+              loading="eager"
+              fetchPriority="high"
               sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 100vw"
               className={cn("object-cover", jobPhotoCrop(solution.photo.path))}
             />

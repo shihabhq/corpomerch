@@ -65,7 +65,7 @@ export function TierTable({
                 </td>
                 <td className="px-4 py-3 text-right">
                   {tier.compareAtPrice ? (
-                    <span className="mr-1.5 text-xs text-faint line-through tabular-nums">
+                    <span className="mr-1.5 text-xs text-muted line-through tabular-nums">
                       {formatBDT(tier.compareAtPrice)}
                     </span>
                   ) : null}

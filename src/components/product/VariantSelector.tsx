@@ -51,7 +51,7 @@ export function VariantSelector({
             </legend>
 
             {option.helpText ? (
-              <p className="-mt-1.5 mb-2.5 text-xs text-faint">{option.helpText}</p>
+              <p className="-mt-1.5 mb-2.5 text-xs text-muted">{option.helpText}</p>
             ) : null}
 
             {isImageRow ? (
@@ -91,7 +91,7 @@ export function VariantSelector({
                             style={{ backgroundColor: value.swatchHex }}
                           />
                         ) : (
-                          <span className="flex size-full items-center justify-center text-[10px] font-medium text-faint">
+                          <span className="flex size-full items-center justify-center text-[10px] font-medium text-muted">
                             No image
                           </span>
                         )}

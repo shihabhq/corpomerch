@@ -99,7 +99,7 @@ export default async function ContactPage() {
                       <p className="mt-0.5 truncate text-base font-semibold text-ink transition-colors group-hover:text-brand">
                         {channel.value}
                       </p>
-                      <p className="mt-0.5 text-xs text-faint">
+                      <p className="mt-0.5 text-xs text-muted">
                         {channel.hint}
                       </p>
                     </div>
@@ -134,7 +134,7 @@ export default async function ContactPage() {
                 <p className="mt-0.5 text-sm font-medium text-ink">
                   {contact.hours}
                 </p>
-                <p className="mt-1 text-xs text-faint">
+                <p className="mt-1 text-xs text-muted">
                   Friday closed. Urgent event deadlines: message on WhatsApp any
                   time and we will pick it up.
                 </p>

@@ -72,7 +72,8 @@ export function ProductGallery({
           alt={current?.alt ?? productName}
           fill
           sizes="(min-width: 1024px) 45vw, 100vw"
-          priority
+          loading="eager"
+          fetchPriority="high"
           quality={90}
           placeholder={current?.blurDataUrl ? "blur" : "empty"}
           blurDataURL={current?.blurDataUrl ?? undefined}

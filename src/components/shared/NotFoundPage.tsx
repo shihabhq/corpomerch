@@ -46,7 +46,7 @@ export async function NotFoundPage({
         )}
       </div>
 
-      <p className="mt-6 text-xs text-faint">
+      <p className="mt-6 text-xs text-muted">
         Or WhatsApp us on{" "}
         <WhatsAppLink
           context="not-found"

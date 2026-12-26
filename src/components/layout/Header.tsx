@@ -98,7 +98,7 @@ export function Header({ announcement }: { announcement?: string | null }) {
               alt="CorpoMerch"
               width={256}
               height={144}
-              priority
+              loading="eager"
               className="h-11 w-auto lg:h-[52px]"
             />
           </Link>

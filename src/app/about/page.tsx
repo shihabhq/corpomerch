@@ -68,6 +68,8 @@ export default async function AboutPage() {
               }
               alt="A black RAZE bag held up during checking, with more bags being sorted behind it"
               fill
+              loading="eager"
+              fetchPriority="high"
               sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 100vw"
               className="object-cover object-top"
             />

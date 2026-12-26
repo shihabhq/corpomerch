@@ -260,7 +260,7 @@ export function QuoteListView({ pricing }: { pricing: ListPricing }) {
             <dt className="text-muted">
               Estimated total
               {anyOnRequest ? (
-                <span className="block text-xs text-faint">priced items only</span>
+                <span className="block text-xs text-muted">priced items only</span>
               ) : null}
             </dt>
             <dd className="text-lg font-semibold tabular-nums text-brand">

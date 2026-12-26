@@ -124,7 +124,7 @@ export function SqftCalculator({
         <Calculator className="size-3.5 text-brand" aria-hidden />
         Size calculator
       </p>
-      <p className="mt-1 text-xs text-faint">
+      <p className="mt-1 text-xs text-muted">
         Enter the size in feet and we&apos;ll work out the square footage.
       </p>
 

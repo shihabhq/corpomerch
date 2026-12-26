@@ -43,7 +43,8 @@ export function Hero() {
             src={assetUrl(HERO.photo)!}
             alt={HERO.alt}
             fill
-            priority
+            loading="eager"
+            fetchPriority="high"
             sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 100vw"
             className="object-cover object-top"
           />

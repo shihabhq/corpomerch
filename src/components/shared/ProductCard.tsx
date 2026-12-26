@@ -51,7 +51,8 @@ export function ProductCard({
           alt={image?.alt ?? name}
           fill
           sizes={sizes}
-          priority={priority}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
           placeholder={image?.blurDataUrl ? "blur" : "empty"}
           blurDataURL={image?.blurDataUrl ?? undefined}
           className="object-contain p-2 sm:p-3"
@@ -85,7 +86,7 @@ export function ProductCard({
             ) : (
               <>
                 <p className="flex items-baseline gap-1">
-                  <span className="text-[10px] font-medium uppercase tracking-wide text-faint">
+                  <span className="text-[10px] font-medium uppercase tracking-wide text-muted">
                     From
                   </span>
                   <span className="text-base font-semibold tabular-nums text-ink sm:text-lg">

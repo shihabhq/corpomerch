@@ -43,7 +43,8 @@ export function JobList({
                   src={cover}
                   alt={job.gallery[0]?.alt ?? ""}
                   fill
-                  priority={priority && i === 0}
+                  loading={priority && i === 0 ? "eager" : "lazy"}
+                  fetchPriority={priority && i === 0 ? "high" : "auto"}
                   sizes={
                     columns === 3
                       ? "(min-width: 1280px) 390px, (min-width: 768px) 31vw, 100vw"

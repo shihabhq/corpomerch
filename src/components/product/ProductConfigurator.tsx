@@ -388,7 +388,7 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
             htmlFor="line-note"
             className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted"
           >
-            Anything we should know? <span className="font-normal normal-case tracking-normal text-faint">(optional)</span>
+            Anything we should know? <span className="font-normal normal-case tracking-normal text-muted">(optional)</span>
           </label>
           <textarea
             id="line-note"
