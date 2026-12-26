@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ArrowRight, Building2, CalendarDays, Tag } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 
 import { PortfolioGallery } from "@/components/portfolio/PortfolioGallery";
-import { ProductCard, ProductGrid } from "@/components/shared/ProductCard";
+import { KitBar } from "@/components/quote/KitBar";
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { JsonLd } from "@/components/shared/JsonLd";
 import {
   Breadcrumb,
-  ButtonLink,
+  buttonClasses,
   Container,
-  Section,
-  SectionHeader,
+  textLink,
 } from "@/components/ui";
-import { CONTACT, SITE } from "@/data/site";
 import { getAllPortfolioSlugs, getPortfolioItem } from "@/lib/queries";
-import { absoluteUrl, breadcrumbSchema, buildMetadata } from "@/lib/seo";
+import { getRedirectTarget } from "@/lib/redirects";
+import { breadcrumbSchema, buildMetadata, notFoundMetadata } from "@/lib/seo";
 import { assetUrl } from "@/lib/storage";
+import { absoluteUrl } from "@/lib/url";
 import { toPlainText, truncate } from "@/lib/utils";
 
 export const revalidate = 3600;
@@ -33,9 +35,7 @@ export async function generateMetadata(
   const { slug } = await props.params;
   const item = await getPortfolioItem(slug);
 
-  if (!item) {
-    return { title: "Case study not found", robots: { index: false, follow: true } };
-  }
+  if (!item) return notFoundMetadata("Case study not found");
 
   const images = item.gallery
     .slice(0, 4)
@@ -43,7 +43,7 @@ export async function generateMetadata(
     .filter((url): url is string => Boolean(url));
 
   return buildMetadata({
-    title: item.seoTitle ?? `${item.title} — CorpoMerch Portfolio`,
+    title: item.seoTitle ?? `${item.title}: Case Study`,
     description:
       item.seoDescription ??
       truncate(toPlainText(item.summary ?? item.description ?? item.title), 158),
@@ -57,11 +57,15 @@ export default async function PortfolioItemPage(
 ) {
   const { slug } = await props.params;
   const item = await getPortfolioItem(slug);
-  if (!item) notFound();
+  if (!item) {
+    const target = await getRedirectTarget(`/portfolio/${slug}`);
+    if (target) permanentRedirect(target);
+    notFound();
+  }
 
   const crumbs = [
     { label: "Home", href: "/" },
-    { label: "Portfolio", href: "/portfolio" },
+    { label: "Our work", href: "/portfolio" },
     { label: item.title },
   ];
 
@@ -74,11 +78,13 @@ export default async function PortfolioItemPage(
     : null;
 
   const facts = [
-    { icon: Building2, label: "Client", value: item.client },
-    { icon: Tag, label: "Type", value: item.eventType },
-    ...(eventDate
-      ? [{ icon: CalendarDays, label: "Delivered", value: eventDate }]
-      : []),
+    { label: "Client", value: item.client },
+    { label: "Industry", value: item.industry },
+    { label: "Type of work", value: item.eventType },
+    { label: "Services", value: item.services.join(", ") },
+    { label: "Quantity", value: item.quantityNote },
+    { label: "Time taken", value: item.leadTimeNote },
+    { label: "Delivered", value: eventDate },
   ].filter((f) => f.value);
 
   return (
@@ -87,24 +93,19 @@ export default async function PortfolioItemPage(
         data={[
           {
             "@context": "https://schema.org",
-            "@type": "CreativeWork",
+            "@type": "Article",
             "@id": absoluteUrl(`/portfolio/${item.slug}#work`),
-            name: item.title,
             headline: item.title,
             description: toPlainText(item.summary ?? item.description ?? item.title),
             ...(cover ? { image: cover } : {}),
-            ...(item.eventDate
-              ? { dateCreated: item.eventDate.toISOString().slice(0, 10) }
-              : {}),
-            creator: { "@id": absoluteUrl("/#organization") },
+            // No Product nodes: without an offer Google reports each as invalid.
+            // The page links to the products instead.
+            dateModified: item.updatedAt.toISOString(),
+            author: { "@id": absoluteUrl("/#organization") },
+            publisher: { "@id": absoluteUrl("/#organization") },
             ...(item.client
-              ? { sourceOrganization: { "@type": "Organization", name: item.client } }
+              ? { about: { "@type": "Organization", name: item.client } }
               : {}),
-            about: item.products.map((p) => ({
-              "@type": "Product",
-              name: p.name,
-              url: absoluteUrl(`/products/${p.slug}`),
-            })),
           },
           breadcrumbSchema(crumbs.map((c) => ({ name: c.label, url: c.href }))),
         ]}
@@ -114,104 +115,75 @@ export default async function PortfolioItemPage(
         <Breadcrumb items={crumbs} />
       </Container>
 
-      <Container className="pb-2">
-        <div className="max-w-3xl">
-          {item.eventType ? (
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">
-              {item.eventType}
-            </p>
-          ) : null}
-          <h1 className="mt-2 text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl lg:text-4xl">
-            {item.title}
-          </h1>
-          {item.summary ? (
-            <p className="mt-4 text-lg leading-relaxed text-body sm:text-xl">
-              {item.summary}
-            </p>
-          ) : null}
-        </div>
-
-        {facts.length > 0 ? (
-          <dl className="mt-7 flex flex-wrap gap-x-10 gap-y-4 border-t border-line pt-6">
-            {facts.map((fact) => (
-              <div key={fact.label}>
-                <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-                  <fact.icon className="size-3.5 text-brand" aria-hidden />
-                  {fact.label}
-                </dt>
-                <dd className="mt-1 text-sm font-medium text-ink">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
+      <Container className="pb-10 md:pb-14">
+        <h1 className="mt-4 max-w-4xl text-3xl font-semibold leading-[1.12] tracking-tight text-ink sm:text-4xl md:mt-8 lg:text-5xl">
+          {item.title}
+        </h1>
+        {item.summary ? (
+          <p className="mt-5 max-w-[42rem] text-lg leading-relaxed text-body">
+            {item.summary}
+          </p>
         ) : null}
       </Container>
 
-      {item.gallery.length > 0 ? (
-        <Container className="pt-8">
+      <Container className="grid gap-12 pb-16 md:pb-24 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-8">
           <PortfolioGallery images={item.gallery} title={item.title} />
-        </Container>
-      ) : null}
-
-      {item.description ? (
-        <Section>
-          <Container>
-            <div className="cm-prose max-w-3xl text-base sm:text-lg">
+          {item.description ? (
+            <div className="cm-prose mt-10 max-w-[42rem] text-base md:mt-14">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
                 {item.description}
               </ReactMarkdown>
             </div>
-          </Container>
-        </Section>
-      ) : null}
+          ) : null}
+        </div>
 
-      {item.products.length > 0 ? (
-        <Section muted>
-          <Container>
-            <SectionHeader
-              eyebrow="What we supplied"
-              title="Order the same thing"
-              description="Everything used on this job, with live bulk pricing."
-            />
-            <ProductGrid>
-              {item.products.map((product) => (
-                <ProductCard key={product.id} product={product} />
+        <aside className="lg:col-span-4">
+          <div className="lg:sticky lg:top-28">
+            <dl>
+              {facts.map((fact) => (
+                <div key={fact.label} className="border-t border-line py-3.5">
+                  <dt className="text-sm text-muted">{fact.label}</dt>
+                  <dd className="mt-0.5 text-base font-medium text-ink">
+                    {fact.value}
+                  </dd>
+                </div>
               ))}
-            </ProductGrid>
-          </Container>
-        </Section>
-      ) : null}
-
-      <Section>
-        <Container>
-          <div className="flex flex-col items-start gap-5 rounded-xl border border-brand/20 bg-brand-tint p-6 md:flex-row md:items-center md:justify-between md:p-8">
-            <div className="max-w-xl">
-              <h2 className="text-lg font-semibold tracking-tight text-ink sm:text-xl">
-                Running something similar?
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-body">
-                Tell us the quantity and your event date. We will come back with a
-                firm quote, usually the same working day.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <a
-                href={`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(
-                  `Hello ${SITE.name}! I saw your ${item.title} work and would like a quote for something similar.`,
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-white transition-all hover:bg-brand-dark active:scale-[0.98]"
+            </dl>
+            {item.products.length > 0 ? (
+              <div className="border-t border-line pt-4">
+                <h2 className="text-sm font-normal text-muted">
+                  Products used on this job
+                </h2>
+                <ul className="mt-2 space-y-1.5">
+                  {item.products.map((product) => (
+                    <li key={product.id}>
+                      <Link
+                        href={`/products/${product.slug}`}
+                        className={textLink}
+                      >
+                        {product.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            <p className="mt-8">
+              <WhatsAppLink
+                context="portfolio"
+                about={`something similar to ${item.title}`}
+                className={buttonClasses({ variant: "outline" })}
               >
-                Get a quote
-                <ArrowRight className="size-4" aria-hidden />
-              </a>
-              <ButtonLink href="/portfolio" variant="outline">
-                More work
-              </ButtonLink>
-            </div>
+                <MessageCircle className="size-4 text-[#1da851]" aria-hidden />
+                Ask about a similar job
+              </WhatsAppLink>
+            </p>
           </div>
-        </Container>
-      </Section>
+        </aside>
+      </Container>
+
+      <KitBar context="job" />
     </>
   );
 }

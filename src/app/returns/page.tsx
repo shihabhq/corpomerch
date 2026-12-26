@@ -1,21 +1,27 @@
 import type { Metadata } from "next";
 
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { LegalPage, LegalSection } from "@/components/shared/LegalPage";
-import { CONTACT } from "@/data/site";
+import { getContact } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = buildMetadata({
-  title: "Returns & Reprints",
+  title: "Returns and Reprints Policy",
   description:
-    "What happens if a CorpoMerch order arrives faulty, short or wrong: our reprint policy, timelines and how to report a problem.",
+    "What we do if your CorpoMerch order arrives faulty, short or different from the approved proof: free reprints, time limits and how to report it.",
   path: "/returns",
 });
 
 const UPDATED = "9 August 2026";
 
-export default function ReturnsPage() {
+export default async function ReturnsPage() {
+  const contact = await getContact();
+
   return (
     <LegalPage
+      path="/returns"
       title="Returns & Reprints"
       intro="Everything we make is personalised, so this is a reprint policy rather than a returns policy."
       updated={UPDATED}
@@ -90,13 +96,9 @@ export default function ReturnsPage() {
       <LegalSection heading="How to report a problem">
         <p>
           Message us on WhatsApp at{" "}
-          <a
-            href={`https://wa.me/${CONTACT.whatsapp}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {CONTACT.phoneDisplay}
-          </a>{" "}
+          <WhatsAppLink context="returns" about="a problem with an order">
+            {contact.phoneDisplay}
+          </WhatsAppLink>{" "}
           with your inquiry reference (the <code>#CM-XXXX</code> code from your
           original message), a photo of the problem, and the quantity affected.
           Photographs of the actual goods next to the approved proof resolve

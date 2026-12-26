@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-import type { UnitKindLike } from "./pricing";
+import type { UnitKindLike } from "./pricing.ts";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -61,7 +61,7 @@ export function formatQty(
   return `${n} ${unitLabel(unit, qty, override)}`;
 }
 
-/** "50 – 99 pcs" / "1,000+ pcs" for a tier row. */
+/** "50 to 99 pcs" / "1,000+ pcs" for a tier row. */
 export function formatTierRange(
   minQty: number,
   maxQty: number | null,
@@ -75,7 +75,16 @@ export function formatTierRange(
     });
   return maxQty === null
     ? `${fmt(minQty)}+ ${label}`
-    : `${fmt(minQty)} – ${fmt(maxQty)} ${label}`;
+    : `${fmt(minQty)} to ${fmt(maxQty)} ${label}`;
+}
+
+/** "4 to 7 working days", or null when no time is set. */
+export function formatLeadTime(
+  min: number | null,
+  max: number | null,
+): string | null {
+  if (!min || !max) return null;
+  return min === max ? `${min} working days` : `${min} to ${max} working days`;
 }
 
 // ─── Text ────────────────────────────────────────────────────────────────────

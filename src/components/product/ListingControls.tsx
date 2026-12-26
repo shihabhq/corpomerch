@@ -1,24 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 
+import { useUrlQuery, writeUrlQuery } from "@/lib/url-query";
 import { cn } from "@/lib/utils";
 import type { CategoryTreeDTO } from "@/types/catalog";
 
 /**
- * All listing state lives in the URL, so a filtered view is shareable,
- * back-button-correct and indexable. Nothing here holds filter state in React
- * beyond the mobile sheet's open/closed flag.
+ * All listing state lives in the URL, so a filtered view is shareable and
+ * back-button-correct. Nothing here holds filter state in React beyond the
+ * mobile sheet's open/closed flag.
  */
 
 const SORTS = [
   { value: "featured", label: "Featured" },
   { value: "price-asc", label: "Price: low to high" },
   { value: "price-desc", label: "Price: high to low" },
-  { value: "name", label: "Name A–Z" },
+  { value: "name", label: "Name: A to Z" },
   { value: "newest", label: "Newest" },
 ] as const;
 
@@ -30,8 +30,8 @@ const UNITS = [
 
 const PRICE_BANDS = [
   { value: "0-25", label: "Under ৳25" },
-  { value: "25-100", label: "৳25 – ৳100" },
-  { value: "100-300", label: "৳100 – ৳300" },
+  { value: "25-100", label: "৳25 to ৳100" },
+  { value: "100-300", label: "৳100 to ৳300" },
   { value: "300-", label: "৳300 and up" },
 ] as const;
 
@@ -41,39 +41,23 @@ const MOQ_BANDS = [
   { value: "100", label: "100 or fewer" },
 ] as const;
 
-function useParamWriter() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+const useFilterParams = () => new URLSearchParams(useUrlQuery());
 
-  return useCallback(
-    (updates: Record<string, string | null>) => {
-      const params = new URLSearchParams(searchParams.toString());
-      for (const [key, value] of Object.entries(updates)) {
-        if (value === null || value === "") params.delete(key);
-        else params.set(key, value);
-      }
-      // Any filter change invalidates the current page number.
-      if (!("page" in updates)) params.delete("page");
-      const qs = params.toString();
-      router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-    },
-    [router, pathname, searchParams],
-  );
-}
+const write = (updates: Record<string, string | null>) =>
+  writeUrlQuery(updates, "push");
 
 export function SortSelect() {
-  const searchParams = useSearchParams();
-  const write = useParamWriter();
+  const searchParams = useFilterParams();
   const current = searchParams.get("sort") ?? "featured";
 
   return (
-    <label className="flex items-center gap-2 text-sm">
+    <label className="flex min-w-0 items-center gap-2 text-sm">
       <span className="hidden text-muted sm:inline">Sort</span>
       <select
+        aria-label="Sort products"
         value={current}
         onChange={(e) => write({ sort: e.target.value })}
-        className="h-10 rounded-lg border border-line bg-white px-3 pr-8 text-sm font-medium text-ink outline-none transition-colors hover:border-line-strong focus:border-brand/40 focus:ring-2 focus:ring-brand/15"
+        className="h-11 w-full min-w-0 rounded-lg border border-line bg-white px-3 pr-8 text-sm font-medium text-ink outline-none transition-colors hover:border-line-strong focus:border-brand/40 focus:ring-2 focus:ring-brand/15"
       >
         {SORTS.map((s) => (
           <option key={s.value} value={s.value}>
@@ -118,7 +102,7 @@ function RadioRow({
       type="button"
       onClick={onSelect}
       className={cn(
-        "flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition-colors",
+        "flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-left text-sm lg:py-1.5 transition-colors",
         checked ? "bg-brand-tint font-medium text-brand" : "text-body hover:bg-surface",
       )}
     >
@@ -133,7 +117,7 @@ function RadioRow({
       </span>
       <span className="flex-1">{label}</span>
       {count !== undefined ? (
-        <span className="text-xs tabular-nums text-faint">{count}</span>
+        <span className="text-xs tabular-nums text-muted">{count}</span>
       ) : null}
     </button>
   );
@@ -147,8 +131,7 @@ export function FilterPanel({
   /** Set on a category page — that facet is fixed and hidden. */
   lockedCategory?: string;
 }) {
-  const searchParams = useSearchParams();
-  const write = useParamWriter();
+  const searchParams = useFilterParams();
 
   const unit = searchParams.get("unit");
   const price = searchParams.get("price");
@@ -169,7 +152,7 @@ export function FilterPanel({
             onClick={() =>
               write({ unit: null, price: null, moq: null, variants: null })
             }
-            className="text-xs font-medium text-brand hover:underline"
+            className="-my-3 py-3 text-sm font-medium text-brand hover:underline"
           >
             Clear all
           </button>
@@ -183,10 +166,10 @@ export function FilterPanel({
               <li key={cat.id}>
                 <Link
                   href={`/categories/${cat.slug}`}
-                  className="flex items-center justify-between rounded-lg px-2 py-1.5 text-sm text-body transition-colors hover:bg-surface hover:text-ink"
+                  className="flex items-center justify-between rounded-lg px-2 py-2.5 text-sm lg:py-1.5 text-body transition-colors hover:bg-surface hover:text-ink"
                 >
                   {cat.name}
-                  <span className="text-xs tabular-nums text-faint">
+                  <span className="text-xs tabular-nums text-muted">
                     {cat.productCount}
                   </span>
                 </Link>
@@ -251,7 +234,7 @@ export function FilterPanel({
       </FilterGroup>
 
       <FilterGroup title="Options">
-        <label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-body transition-colors hover:bg-surface">
+        <label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2.5 text-sm lg:py-1.5 text-body transition-colors hover:bg-surface">
           <input
             type="checkbox"
             checked={variants === "1"}
@@ -282,27 +265,27 @@ export function MobileFilters({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-white px-3.5 text-sm font-medium text-ink transition-colors hover:border-line-strong lg:hidden"
+        className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-white px-3.5 text-sm font-medium text-ink transition-colors hover:border-line-strong lg:hidden"
       >
         <SlidersHorizontal className="size-4" aria-hidden />
         Filters
       </button>
 
       {open ? (
-        <div className="fixed inset-0 z-[70] lg:hidden">
+        <div data-sheet className="fixed inset-0 z-[70] lg:hidden">
           <button
             type="button"
             className="absolute inset-0 animate-fade-in bg-black/40"
             onClick={() => setOpen(false)}
             aria-label="Close filters"
           />
-          <div className="absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-2xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-line px-5 py-2">
               <h2 className="text-base font-semibold text-ink">Filters</h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-lg p-2 text-ink hover:bg-surface"
+                className="-mr-2.5 flex size-11 items-center justify-center rounded-lg text-ink hover:bg-surface"
                 aria-label="Close filters"
               >
                 <X className="size-5" />

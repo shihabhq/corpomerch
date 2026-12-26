@@ -1,6 +1,9 @@
 import { Compass } from "lucide-react";
 
 import { NotFoundPage } from "@/components/shared/NotFoundPage";
+import { notFoundMetadata } from "@/lib/seo";
+
+export const metadata = notFoundMetadata("Page not found");
 
 export default function NotFound() {
   return (

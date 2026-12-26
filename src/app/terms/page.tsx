@@ -1,21 +1,27 @@
 import type { Metadata } from "next";
 
 import { LegalPage, LegalSection } from "@/components/shared/LegalPage";
-import { CONTACT, SITE } from "@/data/site";
+import { SITE } from "@/data/site";
+import { getContact } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = buildMetadata({
-  title: "Terms & Conditions",
+  title: "Terms and Conditions of Supply",
   description:
-    "Terms covering quotations, artwork approval, production tolerances, lead times, delivery and payment for CorpoMerch orders.",
+    "The terms for CorpoMerch orders: quotations, artwork approval, colour and quantity tolerance, production time, delivery, payment and liability.",
   path: "/terms",
 });
 
 const UPDATED = "9 August 2026";
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const contact = await getContact();
+
   return (
     <LegalPage
+      path="/terms"
       title="Terms & Conditions"
       intro={`The terms on which ${SITE.name} quotes, produces and delivers work.`}
       updated={UPDATED}
@@ -24,7 +30,7 @@ export default function TermsPage() {
         <p>
           Prices shown here are indicative bulk rates published in good faith.
           They are not an offer capable of acceptance, and no contract is formed
-          by adding items to an inquiry list or sending an inquiry. A binding
+          by adding items to a quote list or sending a request. A binding
           agreement exists only once we issue a written quotation and you confirm
           it.
         </p>
@@ -134,13 +140,12 @@ export default function TermsPage() {
 
       <LegalSection heading="Contact">
         <p>
-          {SITE.legalName}
+          {SITE.name}
           <br />
-          {CONTACT.addressLine}, {CONTACT.addressCity}{" "}
-          {CONTACT.addressPostcode}
+          {contact.addressLine}, {contact.addressCity}
           <br />
-          <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> ·{" "}
-          {CONTACT.phoneDisplay}
+          <a href={`mailto:${contact.email}`}>{contact.email}</a> ·{" "}
+          {contact.phoneDisplay}
         </p>
       </LegalSection>
     </LegalPage>

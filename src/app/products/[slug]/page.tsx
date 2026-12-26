@@ -1,21 +1,30 @@
 import { Fragment } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { ProductConfigurator } from "@/components/product/ProductConfigurator";
+import { JobList } from "@/components/portfolio/JobList";
 import { ProductCard, ProductGrid } from "@/components/shared/ProductCard";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container, Section, SectionHeader } from "@/components/ui";
 import {
   getAllProductSlugs,
+  getPortfolioItems,
   getProductDetail,
   getRelatedProducts,
 } from "@/lib/queries";
-import { breadcrumbSchema, buildMetadata, productSchema } from "@/lib/seo";
+import { getRedirectTarget } from "@/lib/redirects";
+import {
+  breadcrumbSchema,
+  buildMetadata,
+  notFoundMetadata,
+  productSchema,
+} from "@/lib/seo";
+import { fillPriceToken } from "@/lib/seo-text";
 import { formatBDT, formatQty, toPlainText, truncate, unitLabel } from "@/lib/utils";
-import type { ProductDetailDTO, SpecRow } from "@/types/catalog";
+import type { SpecRow } from "@/types/catalog";
 
 export const revalidate = 3600;
 
@@ -24,21 +33,12 @@ export async function generateStaticParams() {
   return slugs.map(({ slug }) => ({ slug }));
 }
 
-/** Both metadata and the page need this; Next dedupes the call within a render. */
-async function load(slugParam: string) {
-  const slug = slugParam.toLowerCase();
-  return { slug, product: await getProductDetail(slug) };
-}
-
 export async function generateMetadata(
   props: PageProps<"/products/[slug]">,
 ): Promise<Metadata> {
   const { slug } = await props.params;
-  const { product } = await load(slug);
-
-  if (!product) {
-    return { title: "Product not found", robots: { index: false, follow: true } };
-  }
+  const product = await getProductDetail(slug);
+  if (!product) return notFoundMetadata("Product not found");
 
   const priceLine =
     product.minUnitPrice !== null
@@ -48,8 +48,14 @@ export async function generateMetadata(
     ? ` MOQ ${formatQty(product.effectiveMoq, product.unit, product.unitLabel)}.`
     : "";
 
+  // Same test as the page: a product quoted on request shows no price.
+  const price =
+    product.pricingMode !== "ON_REQUEST" && product.minUnitPrice !== null
+      ? formatBDT(product.minUnitPrice)
+      : null;
+
   const description =
-    product.seoDescription ??
+    fillPriceToken(product.seoDescription, price) ??
     truncate(
       `${toPlainText(product.shortDescription ?? product.description ?? product.name)}${priceLine ? ` Available${priceLine}.` : ""}${moqLine}`,
       158,
@@ -64,7 +70,9 @@ export async function generateMetadata(
 
   return {
     ...buildMetadata({
-      title: product.seoTitle ?? `${product.name}: Custom Printing & Bulk Pricing`,
+      title:
+        fillPriceToken(product.seoTitle, price) ??
+        `${product.name}: Custom Printing & Bulk Pricing`,
       description,
       path: `/products/${product.slug}`,
       images,
@@ -84,34 +92,6 @@ export async function generateMetadata(
         : {}),
     },
   };
-}
-
-/**
- * Map ?material=wood&width=20mm onto { optionId: optionValueId }, falling back
- * to each axis's default value. Rendering the selected variant server-side is
- * what makes a configured link crawlable.
- */
-function resolveSelection(
-  product: ProductDetailDTO,
-  searchParams: Record<string, string | string[] | undefined>,
-): Record<string, string> {
-  const selection: Record<string, string> = {};
-
-  for (const option of product.options) {
-    const raw = searchParams[option.paramKey];
-    const code = Array.isArray(raw) ? raw[0] : raw;
-
-    const match = code
-      ? option.values.find((v) => v.valueCode.toLowerCase() === code.toLowerCase())
-      : undefined;
-
-    const chosen =
-      match ?? option.values.find((v) => v.isDefault) ?? option.values[0];
-
-    if (chosen) selection[option.id] = chosen.id;
-  }
-
-  return selection;
 }
 
 function SpecTable({ specs }: { specs: SpecRow[] }) {
@@ -165,23 +145,29 @@ function SpecTable({ specs }: { specs: SpecRow[] }) {
 }
 
 export default async function ProductPage(props: PageProps<"/products/[slug]">) {
-  const { slug: rawSlug } = await props.params;
-  const searchParams = await props.searchParams;
+  // Never read searchParams here: it would render the page on every request.
+  // The configurator applies ?material=wood in the browser. Slug casing is
+  // canonicalised by src/proxy.ts.
+  const { slug } = await props.params;
 
-  // Slug casing is canonicalised to lowercase by src/proxy.ts, which can
-  // issue a real 308 — a redirect thrown from here would arrive after the
-  // streamed 200 shell and crawlers would index both casings.
-
-  const { product } = await load(rawSlug);
-  if (!product) notFound();
+  const product = await getProductDetail(slug);
+  if (!product) {
+    const target = await getRedirectTarget(`/products/${slug}`);
+    if (target) permanentRedirect(target);
+    notFound();
+  }
 
   const primary = product.categories.find((c) => c.isPrimary) ?? product.categories[0];
-  const related = await getRelatedProducts(
-    product.id,
-    product.categories.map((c) => c.slug),
-  );
+  const [related, usedIn, allJobs] = await Promise.all([
+    getRelatedProducts(
+      product.id,
+      product.categories.map((c) => c.slug),
+    ),
+    getPortfolioItems([product.id]),
+    getPortfolioItems(),
+  ]);
 
-  const selection = resolveSelection(product, searchParams);
+  const jobs = (usedIn.length > 0 ? usedIn : allJobs).slice(0, 3);
 
   const allImages = [
     ...product.sharedImages,
@@ -198,11 +184,13 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
     { label: product.name },
   ];
 
+  const schema = productSchema(product, allImages);
+
   return (
     <>
       <JsonLd
         data={[
-          productSchema(product, allImages),
+          ...(schema ? [schema] : []),
           breadcrumbSchema(
             crumbs.map((c) => ({ name: c.label, url: c.href })),
           ),
@@ -214,7 +202,10 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
       </Container>
 
       <Container className="pb-12">
-        <ProductConfigurator product={product} initialSelection={selection} />
+        {/* The SEO text is only for the metadata, so keep it out of the page data. */}
+        <ProductConfigurator
+          product={{ ...product, seoTitle: null, seoDescription: null }}
+        />
       </Container>
 
       {(product.specs.length > 0 || product.description) ? (
@@ -247,13 +238,11 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
             {product.tags.length > 0 ? (
               <ul className="mt-8 flex flex-wrap gap-2">
                 {product.tags.map((tag) => (
-                  <li key={tag}>
-                    <a
-                      href={`/search?q=${encodeURIComponent(tag)}`}
-                      className="inline-block rounded-full border border-line bg-white px-3 py-1 text-xs text-muted transition-colors hover:border-brand/30 hover:text-brand"
-                    >
-                      {tag}
-                    </a>
+                  <li
+                    key={tag}
+                    className="rounded-full border border-line bg-white px-3 py-1 text-xs text-muted"
+                  >
+                    {tag}
                   </li>
                 ))}
               </ul>
@@ -262,14 +251,21 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
         </Section>
       ) : null}
 
-      {related.length > 0 ? (
+      {jobs.length > 0 ? (
         <Section>
           <Container>
             <SectionHeader
-              eyebrow="You might also need"
-              title="Goes well with this"
-              description={`Other items event teams order alongside ${product.name.toLowerCase()}.`}
+              title={usedIn.length > 0 ? "Jobs that used it" : "Work we have delivered"}
             />
+            <JobList jobs={jobs} short />
+          </Container>
+        </Section>
+      ) : null}
+
+      {related.length > 0 ? (
+        <Section className={jobs.length > 0 ? "border-t border-line" : undefined}>
+          <Container>
+            <SectionHeader title="More products" />
             <ProductGrid>
               {related.map((item) => (
                 <ProductCard key={item.id} product={item} />

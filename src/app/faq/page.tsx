@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 
+import { KitBar } from "@/components/quote/KitBar";
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container, Section } from "@/components/ui";
-import { CONTACT } from "@/data/site";
-import { getFaqs } from "@/lib/queries";
-import { buildMetadata, faqSchema } from "@/lib/seo";
+import { getContact, getFaqs } from "@/lib/queries";
+import { breadcrumbSchema, buildMetadata, faqSchema } from "@/lib/seo";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildMetadata({
-  title: "FAQ: Ordering, Artwork, Turnaround & Delivery",
+  title: "Questions on Ordering, Artwork, Time and Delivery",
   description:
-    "Answers on minimum order quantities, bulk pricing, artwork formats, proofing, production turnaround, nationwide delivery and payment terms at CorpoMerch.",
+    "Answers on minimum quantities, bulk prices, artwork files, proofs, production time, delivery across Bangladesh and payment terms at CorpoMerch.",
   path: "/faq",
 });
 
@@ -23,7 +24,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export default async function FaqPage() {
-  const faqs = await getFaqs();
+  const [faqs, contact] = await Promise.all([getFaqs(), getContact()]);
 
   const grouped = faqs.reduce<Record<string, typeof faqs>>((acc, faq) => {
     const key = faq.category ?? "other";
@@ -33,7 +34,15 @@ export default async function FaqPage() {
 
   return (
     <>
-      <JsonLd data={faqSchema(faqs)} />
+      <JsonLd
+        data={[
+          faqSchema(faqs),
+          breadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Questions", url: "/faq" },
+          ]),
+        ]}
+      />
 
       <Container>
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "FAQ" }]} />
@@ -90,26 +99,26 @@ export default async function FaqPage() {
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-body">
               Message us on WhatsApp at{" "}
-              <a
-                href={`https://wa.me/${CONTACT.whatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <WhatsAppLink
+                context="faq"
                 className="font-medium text-brand hover:underline"
               >
-                {CONTACT.phoneDisplay}
-              </a>{" "}
+                {contact.phoneDisplay}
+              </WhatsAppLink>{" "}
               or email{" "}
               <a
-                href={`mailto:${CONTACT.email}`}
+                href={`mailto:${contact.email}`}
                 className="font-medium text-brand hover:underline"
               >
-                {CONTACT.email}
+                {contact.email}
               </a>
               .
             </p>
           </div>
         </Container>
       </Section>
+
+      <KitBar context="faq" />
     </>
   );
 }

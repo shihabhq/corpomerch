@@ -1,0 +1,125 @@
+"use client";
+
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+
+import type { BriefAnswers } from "@/lib/brief";
+import { inquiryRef } from "@/lib/utils";
+
+/** The subject of a request made from the quote list. */
+export const LIST = "list";
+
+/**
+ * The brief being written, kept for this browser tab only so that a reload or
+ * the back button from WhatsApp does not lose it.
+ *
+ * `subject` is what the request is about: a product or LIST. Sending
+ * the same subject again updates the same inquiry. A different subject is a new
+ * request and gets its own key.
+ */
+interface BriefState {
+  subject: string;
+  answers: BriefAnswers;
+  /** `at` is when it was last sent. */
+  request: { clientKey: string; ref: string; at: number } | null;
+  /** `of` describes what was sent, so a changed list can be sent again. */
+  sent: { ref: string; url: string; of: string } | null;
+
+  setAnswer: (subject: string, key: keyof BriefAnswers, value: string) => void;
+  /** The key and reference to send with, made on first use. */
+  openRequest: (subject: string) => { clientKey: string; ref: string };
+  markSent: (sent: { ref: string; url: string; of: string }) => void;
+  startAgain: () => void;
+}
+
+/** After this long, sending again is a new request. */
+const SAME_REQUEST_MS = 30 * 60 * 1000;
+
+/** Who they are stays. What they need does not. */
+const contactOnly = ({ company, name, phone }: BriefAnswers): BriefAnswers => ({
+  company,
+  name,
+  phone,
+});
+
+function newKey(): string {
+  // randomUUID is missing on plain http and in some older in-app browsers.
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const hex = [...crypto.getRandomValues(new Uint8Array(16))]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+}
+
+const isOver = (request: BriefState["request"]) =>
+  request !== null && Date.now() - request.at > SAME_REQUEST_MS;
+
+const forSubject = (state: BriefState, subject: string) =>
+  state.subject === subject
+    ? { answers: state.answers, request: state.request }
+    : { answers: contactOnly(state.answers), request: null };
+
+export const useBriefStore = create<BriefState>()(
+  persist(
+    (set, get) => ({
+      subject: LIST,
+      answers: {},
+      request: null,
+      sent: null,
+
+      setAnswer: (subject, key, value) =>
+        set((state) => {
+          const current = forSubject(state, subject);
+          return {
+            ...current,
+            subject,
+            answers: { ...current.answers, [key]: value },
+          };
+        }),
+
+      openRequest: (subject) => {
+        const current = forSubject(get(), subject);
+        const request = {
+          ...(current.request && !isOver(current.request)
+            ? current.request
+            : { clientKey: newKey(), ref: inquiryRef() }),
+          at: Date.now(),
+        };
+        set({ ...current, subject, request });
+        return request;
+      },
+
+      markSent: (sent) => set({ sent }),
+
+      startAgain: () =>
+        set((state) => ({
+          answers: contactOnly(state.answers),
+          request: null,
+          sent: null,
+        })),
+    }),
+    {
+      name: "corpomerch-brief",
+      version: 2,
+      migrate: () => ({}) as BriefState,
+      storage: createJSONStorage(() => sessionStorage),
+      partialize: ({ subject, answers, request, sent }) => ({
+        subject,
+        answers,
+        request,
+        sent,
+      }),
+      onRehydrateStorage: () => (state) => {
+        if (state && isOver(state.request)) state.startAgain();
+      },
+    }
+  )
+);
+
+/** What was answered for this subject, with only the contact kept from another. */
+export function answersFor(
+  state: Pick<BriefState, "subject" | "answers">,
+  subject: string
+): BriefAnswers {
+  return state.subject === subject ? state.answers : contactOnly(state.answers);
+}

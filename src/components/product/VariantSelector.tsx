@@ -51,7 +51,7 @@ export function VariantSelector({
             </legend>
 
             {option.helpText ? (
-              <p className="-mt-1.5 mb-2.5 text-xs text-faint">{option.helpText}</p>
+              <p className="-mt-1.5 mb-2.5 text-xs text-muted">{option.helpText}</p>
             ) : null}
 
             {isImageRow ? (
@@ -91,14 +91,14 @@ export function VariantSelector({
                             style={{ backgroundColor: value.swatchHex }}
                           />
                         ) : (
-                          <span className="flex size-full items-center justify-center text-[10px] font-medium text-faint">
+                          <span className="flex size-full items-center justify-center text-xs font-medium text-muted">
                             No image
                           </span>
                         )}
                       </span>
                       <span
                         className={cn(
-                          "line-clamp-2 px-0.5 pb-0.5 text-center text-[11px] font-medium leading-tight",
+                          "line-clamp-2 px-0.5 pb-0.5 text-center text-xs font-medium leading-tight",
                           selected ? "text-brand" : "text-body",
                         )}
                       >
@@ -127,7 +127,7 @@ export function VariantSelector({
                       aria-pressed={selected}
                       title={value.description ?? undefined}
                       className={cn(
-                        "inline-flex items-center gap-2 rounded-lg border-2 bg-white px-3.5 py-2 text-sm font-medium transition-all active:scale-[0.97]",
+                        "inline-flex min-h-11 items-center gap-2 rounded-lg border-2 bg-white px-3.5 py-2 text-sm font-medium transition-all active:scale-[0.97]",
                         selected
                           ? "border-brand bg-brand-tint text-brand"
                           : "border-line text-body hover:border-line-strong hover:text-ink",

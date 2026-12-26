@@ -1,224 +1,300 @@
 "use server";
 
+import { Prisma } from "@prisma/client";
 import { headers } from "next/headers";
 
-import { prisma } from "@/lib/prisma";
+import { CONTACT } from "@/data/site";
+import { cleanAttribution, deriveChannel } from "@/lib/attribution";
+import {
+  buildBriefMessage,
+  cleanBrief,
+  cleanText,
+  type BriefAnswers,
+  type BriefLine,
+} from "@/lib/brief";
 import { money, resolvePrice } from "@/lib/pricing";
+import { prisma } from "@/lib/prisma";
+import { getContact } from "@/lib/queries";
 import { inquiryRef } from "@/lib/utils";
-import { buildInquiryMessage, whatsAppUrl, type WhatsAppLine } from "@/lib/whatsapp";
+import { describeVariant } from "@/lib/variant-selection";
+import { whatsAppUrl } from "@/lib/whatsapp";
 
 /**
- * The only write path a storefront visitor has.
+ * The only write path a visitor has.
  *
- * The client sends product ids, sku ids and quantities — nothing else is
- * trusted. Every price is re-resolved here from the database, so a tampered
- * localStorage cart or a hand-crafted request cannot change what we quote.
+ * The browser sends SKU ids and quantities, and nothing else about a product is
+ * trusted: names, options and prices are read again from the database here.
  *
- * Logging must never block the redirect: if the insert fails we still return a
- * usable WhatsApp URL built from the same server-resolved data. A lost
- * analytics row is acceptable; a lost customer is not.
+ * Saving must never stop the customer. If it fails, the WhatsApp link is still
+ * returned. A lost row is acceptable, a lost customer is not.
  */
 
+/** Where the visitor started: a product page, the quote list, or neither. */
+export type InquiryOrigin = "PRODUCT" | "CART" | "BRIEF";
+
 export interface InquiryItemInput {
-  productId: string;
+  /** The exact variant, or empty when only a photo was tapped. */
   skuId: string;
+  productId?: string;
+  /** Used only for an item that is not in the catalogue. */
+  name?: string;
+  /** 0 = not given */
   quantity: number;
   note?: string;
 }
 
-export interface InquiryContactInput {
-  name?: string;
-  company?: string;
-  phone?: string;
-  email?: string;
-  message?: string;
-}
-
-export interface InquiryResult {
+export interface InquirySubmission {
+  origin: InquiryOrigin;
+  answers: BriefAnswers;
+  items: InquiryItemInput[];
+  attribution: unknown;
+  /** One per request, so sending it again updates the same inquiry. */
+  clientKey: string;
+  /** Shown to the customer. Replaced if another inquiry already has it. */
   ref: string;
-  whatsappUrl: string;
-  /** False when the row could not be written — the WhatsApp link still works. */
-  logged: boolean;
 }
 
 const MAX_ITEMS = 50;
 const MAX_QTY = 1_000_000;
+const REF_PATTERN = /^CM-[2-9A-HJ-NP-Z]{4}$/;
+const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-export async function sendInquiry({
-  source,
-  items,
-  contact,
-}: {
-  source: "PRODUCT" | "CART" | "CONTACT";
-  items: InquiryItemInput[];
-  contact?: InquiryContactInput;
-}): Promise<InquiryResult> {
-  const ref = inquiryRef();
+const PRODUCT_FIELDS = {
+  id: true,
+  slug: true,
+  name: true,
+  unit: true,
+  unitLabel: true,
+  qtyStep: true,
+  moq: true,
+  pricingMode: true,
+} satisfies Prisma.ProductSelect;
 
-  const safeItems = items
-    .filter((i) => i.productId && i.skuId)
+const PUBLIC = {
+  status: "PUBLISHED",
+  deletedAt: null,
+} satisfies Prisma.ProductWhereInput;
+
+const uuid = (value: unknown) =>
+  UUID_PATTERN.test(String(value)) ? String(value) : null;
+
+type ResolvedItem = BriefLine & {
+  productId: string | null;
+  skuId: string | null;
+  note: string | null;
+  unitPrice: number | null;
+  lineTotal: number | null;
+};
+
+async function resolveItems(
+  items: InquiryItemInput[]
+): Promise<ResolvedItem[]> {
+  const inputs = (Array.isArray(items) ? items : [])
     .slice(0, MAX_ITEMS)
     .map((i) => ({
-      ...i,
-      quantity: Math.min(MAX_QTY, Math.max(0, Number(i.quantity) || 0)),
-      note: i.note?.slice(0, 500),
+      skuId: uuid(i?.skuId),
+      productId: uuid(i?.productId),
+      name: cleanText(i?.name, 120),
+      quantity: Math.min(MAX_QTY, Math.max(0, Number(i?.quantity) || 0)),
+      note: cleanText(i?.note, 500),
     }));
+  const skuIds = inputs.flatMap((i) => i.skuId ?? []);
+  const productIds = inputs.flatMap((i) => (i.skuId ? [] : (i.productId ?? [])));
 
-  // ── Re-resolve everything from the database ──
-  const skus = await prisma.sku.findMany({
-    where: {
-      id: { in: safeItems.map((i) => i.skuId) },
-      deletedAt: null,
-      product: { status: "PUBLISHED", deletedAt: null },
-    },
-    include: {
-      priceTiers: { orderBy: { minQty: "asc" } },
-      optionValues: {
-        include: {
-          option: { select: { name: true, position: true } },
-          optionValue: { select: { label: true, valueCode: true } },
-        },
-      },
-      product: {
-        select: {
-          id: true,
-          slug: true,
-          name: true,
-          unit: true,
-          unitLabel: true,
-          qtyStep: true,
-          moq: true,
-          pricingMode: true,
-        },
-      },
-    },
-  });
-
+  const [skus, products] = await Promise.all([
+    skuIds.length === 0
+      ? []
+      : prisma.sku.findMany({
+          where: { id: { in: skuIds }, deletedAt: null, product: PUBLIC },
+          include: {
+            priceTiers: { orderBy: { minQty: "asc" } },
+            optionValues: {
+              include: {
+                option: { select: { name: true, position: true } },
+                optionValue: { select: { label: true, valueCode: true } },
+              },
+            },
+            product: { select: PRODUCT_FIELDS },
+          },
+        }),
+    productIds.length === 0
+      ? []
+      : prisma.product.findMany({
+          where: { ...PUBLIC, id: { in: productIds } },
+          select: PRODUCT_FIELDS,
+        }),
+  ]);
   const bySkuId = new Map(skus.map((s) => [s.id, s]));
+  const byProductId = new Map(products.map((p) => [p.id, p]));
 
-  const resolved: {
-    input: (typeof safeItems)[number];
-    sku: (typeof skus)[number];
-    unitPrice: number | null;
-    lineTotal: number | null;
-    options: { option: string; value: string }[];
-    optionQuery: string;
-  }[] = [];
+  return inputs.flatMap<ResolvedItem>(
+    ({ skuId, productId, name, quantity, note }) => {
+    const sku = skuId ? bySkuId.get(skuId) : undefined;
+    const product =
+      sku?.product ??
+      (!skuId && productId ? byProductId.get(productId) : undefined);
 
-  for (const item of safeItems) {
-    const sku = bySkuId.get(item.skuId);
-    if (!sku) continue; // unpublished or deleted since it was added to the cart
+    if (!product) {
+      // Unpublished or deleted since it was chosen, unless it never had a page.
+      if (skuId || productId || !name) return [];
+      return [
+        {
+          productId: null,
+          skuId: null,
+          name,
+          slug: "",
+          options: [],
+          optionQuery: "",
+          quantity,
+          unit: "PC",
+          unitLabel: null,
+          note,
+          unitPrice: null,
+          lineTotal: null,
+        },
+      ];
+    }
 
-    const product = sku.product;
-    const priced = resolvePrice({
-      product: {
-        pricingMode: product.pricingMode,
-        moq: product.moq?.toNumber() ?? null,
-        qtyStep: product.qtyStep.toNumber(),
+    const priced = sku
+      ? resolvePrice({
+          product: {
+            pricingMode: product.pricingMode,
+            moq: product.moq?.toNumber() ?? null,
+            qtyStep: product.qtyStep.toNumber(),
+            unit: product.unit,
+          },
+          sku: {
+            id: sku.id,
+            priceOnRequest: sku.priceOnRequest,
+            moq: sku.moq?.toNumber() ?? null,
+            priceTiers: sku.priceTiers.map((t) => ({
+              minQty: t.minQty.toNumber(),
+              unitPrice: t.unitPrice.toNumber(),
+            })),
+          },
+          quantity,
+        })
+      : null;
+
+    return [
+      {
+        productId: product.id,
+        skuId,
+        name: product.name,
+        slug: product.slug,
+        ...describeVariant(sku?.optionValues ?? []),
+        quantity,
         unit: product.unit,
+        unitLabel: product.unitLabel,
+        note,
+        // Without a quantity or a variant there is no price band to quote.
+        unitPrice: quantity > 0 ? (priced?.unitPrice ?? null) : null,
+        lineTotal: quantity > 0 ? (priced?.lineTotal ?? null) : null,
       },
-      sku: {
-        id: sku.id,
-        priceOnRequest: sku.priceOnRequest,
-        moq: sku.moq?.toNumber() ?? null,
-        priceTiers: sku.priceTiers.map((t) => ({
-          minQty: t.minQty.toNumber(),
-          unitPrice: t.unitPrice.toNumber(),
-        })),
-      },
-      quantity: item.quantity,
-    });
-
-    const options = [...sku.optionValues]
-      .sort((a, b) => a.option.position - b.option.position)
-      .map((ov) => ({
-        option: ov.option.name,
-        value: ov.optionValue.label,
-        code: ov.optionValue.valueCode,
-      }));
-
-    const query = options.length
-      ? `?${options
-          .map(
-            (o) =>
-              `${encodeURIComponent(
-                o.option.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-              )}=${encodeURIComponent(o.code)}`,
-          )
-          .join("&")}`
-      : "";
-
-    resolved.push({
-      input: item,
-      sku,
-      unitPrice: priced.unitPrice,
-      lineTotal: priced.lineTotal,
-      options: options.map(({ option, value }) => ({ option, value })),
-      optionQuery: query,
-    });
-  }
-
-  const total = resolved.reduce((sum, r) => sum + (r.lineTotal ?? 0), 0);
-  const totalOrNull = total > 0 ? money(total) : null;
-
-  const waLines: WhatsAppLine[] = resolved.map((r) => ({
-    productName: r.sku.product.name,
-    productSlug: r.sku.product.slug,
-    optionQuery: r.optionQuery,
-    options: r.options,
-    quantity: r.input.quantity,
-    unit: r.sku.product.unit,
-    unitLabel: r.sku.product.unitLabel,
-    unitPrice: r.unitPrice,
-    lineTotal: r.lineTotal,
-    note: r.input.note,
-  }));
-
-  const message = buildInquiryMessage({
-    lines: waLines,
-    total: totalOrNull,
-    ref,
-    contact,
+    ];
   });
-  const url = whatsAppUrl(message);
+}
 
-  // ── Log it. Never let a failure here break the flow. ──
-  let logged = false;
+/** Creates the inquiry, or updates it when `clientKey` was sent before. */
+async function saveInquiry(
+  clientKey: string | null,
+  firstRef: string,
+  create: Omit<
+    Prisma.InquiryUncheckedCreateInput,
+    "ref" | "clientKey" | "items"
+  >,
+  items: Prisma.InquiryItemUncheckedCreateWithoutInquiryInput[]
+): Promise<string> {
+  let ref = firstRef;
+
+  for (let attempt = 0; ; attempt++) {
+    const existing = clientKey
+      ? await prisma.inquiry.findUnique({
+          where: { clientKey },
+          select: { id: true, ref: true, status: true },
+        })
+      : null;
+
+    if (existing) {
+      // Once the team has started on it, the record stays as they saw it. The
+      // WhatsApp message still carries what the customer changed.
+      if (existing.status === "NEW") {
+        await prisma.inquiry.update({
+          where: { id: existing.id },
+          data: { ...create, items: { deleteMany: {}, create: items } },
+        });
+      }
+      return existing.ref;
+    }
+
+    try {
+      await prisma.inquiry.create({
+        data: { ...create, ref, clientKey, items: { create: items } },
+      });
+      return ref;
+    } catch (error) {
+      // Either a second tap won the race, and the next pass updates its row, or
+      // another customer already has this four-character reference.
+      const taken =
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002";
+      if (!taken || attempt >= 3) throw error;
+      ref = inquiryRef();
+    }
+  }
+}
+
+export async function sendInquiry(
+  submission: InquirySubmission
+): Promise<{ ref: string; whatsappUrl: string }> {
+  const brief = cleanBrief(submission.answers ?? {});
+  const items = await resolveItems(submission.items);
+  const attribution = cleanAttribution(submission.attribution);
+  let ref = REF_PATTERN.test(submission.ref) ? submission.ref : inquiryRef();
+
   try {
     const headerList = await headers();
+    const total = money(items.reduce((sum, i) => sum + (i.lineTotal ?? 0), 0));
 
-    await prisma.inquiry.create({
-      data: {
-        ref,
-        source,
-        name: contact?.name?.slice(0, 120),
-        company: contact?.company?.slice(0, 160),
-        phone: contact?.phone?.slice(0, 40),
-        email: contact?.email?.slice(0, 160),
-        message: contact?.message?.slice(0, 2000),
-        totalEstimate: totalOrNull,
+    ref = await saveInquiry(
+      UUID_PATTERN.test(submission.clientKey) ? submission.clientKey : null,
+      ref,
+      {
+        source:
+          (["PRODUCT", "CART"] as const).find((o) => o === submission.origin) ??
+          "BRIEF",
+        ...brief,
+        neededBy: brief.neededBy
+          ? new Date(`${brief.neededBy}T00:00:00Z`)
+          : null,
+        totalEstimate: total > 0 ? total : null,
+        channel: deriveChannel(attribution),
+        landingPath: attribution.landingPath,
+        firstReferrer: attribution.firstReferrer,
+        utm: attribution.utm ?? Prisma.DbNull,
         userAgent: headerList.get("user-agent")?.slice(0, 400),
         referer: headerList.get("referer")?.slice(0, 400),
-        items: {
-          create: resolved.map((r) => ({
-            productId: r.sku.product.id,
-            skuId: r.sku.id,
-            quantity: r.input.quantity,
-            unitPrice: r.unitPrice,
-            lineTotal: r.lineTotal,
-            note: r.input.note,
-            productNameSnapshot: r.sku.product.name,
-            productSlugSnapshot: r.sku.product.slug,
-            optionsSnapshot: r.options,
-            unitSnapshot: r.sku.product.unit,
-          })),
-        },
       },
-    });
-    logged = true;
+      items.map((i) => ({
+        productId: i.productId,
+        skuId: i.skuId,
+        quantity: i.quantity,
+        unitPrice: i.unitPrice,
+        lineTotal: i.lineTotal,
+        note: i.note,
+        productNameSnapshot: i.name,
+        productSlugSnapshot: i.slug,
+        optionsSnapshot: i.options,
+        unitSnapshot: i.unit,
+      }))
+    );
   } catch (error) {
-    console.error("[inquiry] failed to log", ref, error);
+    console.error("[inquiry] could not be saved", ref, error);
   }
 
-  return { ref, whatsappUrl: url, logged };
+  const { whatsapp } = await getContact().catch(() => CONTACT);
+  return {
+    ref,
+    whatsappUrl: whatsAppUrl(buildBriefMessage(brief, items, ref), whatsapp),
+  };
 }

@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { ButtonLink, Container } from "@/components/ui";
-import { CONTACT } from "@/data/site";
+import { getContact } from "@/lib/queries";
 
-export function NotFoundPage({
+export async function NotFoundPage({
   icon,
   eyebrow = "404",
   title,
@@ -16,6 +17,8 @@ export function NotFoundPage({
   description: string;
   actions?: ReactNode;
 }) {
+  const contact = await getContact();
+
   return (
     <Container className="flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
       <span className="flex size-14 items-center justify-center rounded-xl bg-brand-tint text-brand">
@@ -43,16 +46,15 @@ export function NotFoundPage({
         )}
       </div>
 
-      <p className="mt-6 text-xs text-faint">
+      <p className="mt-6 text-xs text-muted">
         Or WhatsApp us on{" "}
-        <a
-          href={`https://wa.me/${CONTACT.whatsapp}`}
-          target="_blank"
-          rel="noopener noreferrer"
+        <WhatsAppLink
+          context="not-found"
+          about="a page I could not find"
           className="font-medium text-brand hover:underline"
         >
-          {CONTACT.phoneDisplay}
-        </a>
+          {contact.phoneDisplay}
+        </WhatsAppLink>
       </p>
     </Container>
   );

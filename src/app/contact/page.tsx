@@ -2,43 +2,51 @@ import type { Metadata } from "next";
 import { Clock4, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
 import { JsonLd } from "@/components/shared/JsonLd";
-import { Breadcrumb, Container, Section } from "@/components/ui";
-import { CONTACT } from "@/data/site";
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
+import { Breadcrumb, ButtonLink, Container, Section } from "@/components/ui";
+import type { ContactInfo } from "@/data/site";
+import { getContact } from "@/lib/queries";
 import { breadcrumbSchema, buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Contact CorpoMerch, Panthapath, Dhaka",
-  description: `Get a quote for custom corporate merchandise and print. WhatsApp ${CONTACT.phoneDisplay}, email ${CONTACT.email}, or visit us at Concept Tower, Greenroad, Panthapath, Dhaka 1205.`,
-  path: "/contact",
-});
+export const revalidate = 3600;
 
-const CHANNELS = [
+export async function generateMetadata(): Promise<Metadata> {
+  const contact = await getContact();
+  return buildMetadata({
+    title: "Contact CorpoMerch in Panthapath, Dhaka",
+    description: `Ask CorpoMerch for a quotation. WhatsApp or call ${contact.phoneDisplay}, or visit our office at Concept Tower, Panthapath, Dhaka. Open Saturday to Thursday.`,
+    path: "/contact",
+  });
+}
+
+const getChannels = (contact: ContactInfo) => [
   {
     icon: MessageCircle,
     label: "WhatsApp",
-    value: CONTACT.phoneDisplay,
-    href: `https://wa.me/${CONTACT.whatsapp}`,
+    value: contact.phoneDisplay,
+    // No address of its own: WhatsAppLink makes it.
+    href: null,
     hint: "Fastest, usually answered within a couple of hours",
-    external: true,
-    accent: true,
   },
   {
     icon: Phone,
     label: "Phone",
-    value: CONTACT.phoneDisplay,
-    href: CONTACT.phoneHref,
+    value: contact.phoneDisplay,
+    href: contact.phoneHref,
     hint: "During business hours",
   },
   {
     icon: Mail,
     label: "Email",
-    value: CONTACT.email,
-    href: `mailto:${CONTACT.email}`,
+    value: contact.email,
+    href: `mailto:${contact.email}`,
     hint: "For purchase orders and formal quotes",
   },
 ];
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const contact = await getContact();
+
   return (
     <>
       <JsonLd
@@ -49,7 +57,9 @@ export default function ContactPage() {
       />
 
       <Container>
-        <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Contact" }]} />
+        <Breadcrumb
+          items={[{ label: "Home", href: "/" }, { label: "Contact" }]}
+        />
       </Container>
 
       <Container className="pb-4">
@@ -66,37 +76,53 @@ export default function ContactPage() {
 
       <Section className="pt-6">
         <Container>
-          <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_1fr]">
             <div className="space-y-3">
-              {CHANNELS.map((channel) => (
-                <a
-                  key={channel.label}
-                  href={channel.href}
-                  {...(channel.external
-                    ? { target: "_blank", rel: "noopener noreferrer" }
-                    : {})}
-                  className="group flex items-start gap-4 rounded-xl border border-line bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg active:scale-[0.99]"
-                >
-                  <span
-                    className={
-                      channel.accent
-                        ? "flex size-11 shrink-0 items-center justify-center rounded-lg bg-[#25D366]/10 text-[#1da851]"
-                        : "flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-tint text-brand"
-                    }
+              {getChannels(contact).map((channel) => {
+                const className =
+                  "group flex items-start gap-4 rounded-xl border border-line bg-white p-4 shadow-sm transition-all sm:p-5 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg active:scale-[0.99]";
+                const body = (
+                  <>
+                    <span
+                      className={
+                        channel.href === null
+                          ? "flex size-11 shrink-0 items-center justify-center rounded-lg bg-[#25D366]/10 text-[#1da851]"
+                          : "flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-tint text-brand"
+                      }
+                    >
+                      <channel.icon className="size-5" aria-hidden />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                        {channel.label}
+                      </p>
+                      <p className="mt-0.5 text-base [overflow-wrap:anywhere] font-semibold text-ink transition-colors group-hover:text-brand">
+                        {channel.value}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted">
+                        {channel.hint}
+                      </p>
+                    </div>
+                  </>
+                );
+                return channel.href === null ? (
+                  <WhatsAppLink
+                    key={channel.label}
+                    context="contact"
+                    className={className}
                   >
-                    <channel.icon className="size-5" aria-hidden />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-                      {channel.label}
-                    </p>
-                    <p className="mt-0.5 truncate text-base font-semibold text-ink transition-colors group-hover:text-brand">
-                      {channel.value}
-                    </p>
-                    <p className="mt-0.5 text-xs text-faint">{channel.hint}</p>
-                  </div>
-                </a>
-              ))}
+                    {body}
+                  </WhatsAppLink>
+                ) : (
+                  <a
+                    key={channel.label}
+                    href={channel.href}
+                    className={className}
+                  >
+                    {body}
+                  </a>
+                );
+              })}
 
               <div className="rounded-xl border border-line bg-white p-5 shadow-sm">
                 <span className="flex size-11 items-center justify-center rounded-lg bg-brand-tint text-brand">
@@ -106,16 +132,16 @@ export default function ContactPage() {
                   Business hours
                 </p>
                 <p className="mt-0.5 text-sm font-medium text-ink">
-                  {CONTACT.hours}
+                  {contact.hours}
                 </p>
-                <p className="mt-1 text-xs text-faint">
+                <p className="mt-1 text-xs text-muted">
                   Friday closed. Urgent event deadlines: message on WhatsApp any
                   time and we will pick it up.
                 </p>
               </div>
             </div>
 
-            <div className="rounded-xl border border-line bg-white p-6 shadow-sm">
+            <div className="rounded-xl border border-line bg-white p-5 shadow-sm sm:p-6">
               <span className="flex size-11 items-center justify-center rounded-lg bg-brand-tint text-brand">
                 <MapPin className="size-5" aria-hidden />
               </span>
@@ -123,17 +149,16 @@ export default function ContactPage() {
                 Visit the office
               </h2>
               <address className="mt-2 text-sm not-italic leading-relaxed text-body">
-                {CONTACT.addressLine}
+                {contact.addressLine}
                 <br />
-                {CONTACT.addressCity} {CONTACT.addressPostcode},{" "}
-                {CONTACT.addressCountry}
+                {contact.addressCity}
               </address>
 
               <a
-                href={CONTACT.mapUrl}
+                href={contact.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg border border-line-strong bg-white px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-surface"
+                className="mt-4 inline-flex h-11 items-center gap-2 rounded-lg border border-line-strong bg-white px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-surface"
               >
                 <MapPin className="size-4 text-brand" aria-hidden />
                 Open in Google Maps
@@ -161,15 +186,14 @@ export default function ContactPage() {
                 </ul>
               </div>
 
-              <a
-                href={`https://wa.me/${CONTACT.whatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-lg bg-[#25D366] text-sm font-semibold text-white transition-all hover:bg-[#1da851] active:scale-[0.98]"
+              <ButtonLink
+                href="/request-quote"
+                size="lg"
+                fullWidth
+                className="mt-5"
               >
-                <MessageCircle className="size-5" aria-hidden />
-                Start a WhatsApp chat
-              </a>
+                Choose your items
+              </ButtonLink>
             </div>
           </div>
         </Container>

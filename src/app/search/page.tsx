@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 
-import {
-  parseListingParams,
-  ProductListing,
-} from "@/components/product/ProductListing";
+import { ProductListing } from "@/components/product/ProductListing";
+import { KitBar } from "@/components/quote/KitBar";
 import { Breadcrumb, Container } from "@/components/ui";
 import { getCategoryTree, listProducts } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
 
+async function readQuery(props: PageProps<"/search">): Promise<string> {
+  const raw = (await props.searchParams).q;
+  return (Array.isArray(raw) ? raw[0] : raw)?.trim() ?? "";
+}
+
 export async function generateMetadata(
   props: PageProps<"/search">,
 ): Promise<Metadata> {
-  const params = await props.searchParams;
-  const raw = params.q;
-  const q = (Array.isArray(raw) ? raw[0] : raw)?.trim();
+  const q = await readQuery(props);
 
   return buildMetadata({
     title: q ? `Search results for “${q}”` : "Search",
@@ -21,19 +22,17 @@ export async function generateMetadata(
       ? `Products matching “${q}” at CorpoMerch: customised corporate merchandise and print in Bangladesh.`
       : "Search the CorpoMerch catalogue of customised corporate merchandise and print.",
     path: q ? `/search?q=${encodeURIComponent(q)}` : "/search",
-    // A bare search page is a thin, near-duplicate page — keep it out of the
-    // index. Result pages for a real query are useful and stay indexable.
-    noIndex: !q,
+    // Every query repeats products that have a page of their own. robots.txt
+    // must keep allowing /search, or Google never sees this noindex.
+    noIndex: true,
   });
 }
 
 export default async function SearchPage(props: PageProps<"/search">) {
-  const searchParams = await props.searchParams;
-  const params = parseListingParams(searchParams);
-  const q = params.query?.trim() ?? "";
+  const q = await readQuery(props);
 
-  const [result, categories] = await Promise.all([
-    q ? listProducts(params) : Promise.resolve({ products: [], total: 0, page: 1, perPage: 24, pageCount: 1 }),
+  const [products, categories] = await Promise.all([
+    q ? listProducts({ query: q }) : [],
     getCategoryTree(),
   ]);
 
@@ -61,16 +60,12 @@ export default async function SearchPage(props: PageProps<"/search">) {
       </Container>
 
       <ProductListing
-        products={result.products}
-        total={result.total}
-        page={result.page}
-        pageCount={result.pageCount}
+        products={products}
         categories={categories}
-        basePath="/search"
-        searchParams={searchParams}
         emptyTitle={q ? `Nothing found for “${q}”` : "Start typing to search"}
         emptyDescription="Try a shorter or more general term, such as “card”, “banner” or “bottle”. We also supply plenty that is not listed on the site, so it is always worth asking."
       />
+      <KitBar context="search" />
     </>
   );
 }

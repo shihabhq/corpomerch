@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
+import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container, Section } from "@/components/ui";
+import { breadcrumbSchema } from "@/lib/seo";
 
 /**
  * Shared shell for the three legal pages so they cannot drift into three
@@ -8,17 +10,25 @@ import { Breadcrumb, Container, Section } from "@/components/ui";
  */
 export function LegalPage({
   title,
+  path,
   intro,
   updated,
   children,
 }: {
   title: string;
+  path: string;
   intro?: string;
   updated: string;
   children: ReactNode;
 }) {
   return (
     <>
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", url: "/" },
+          { name: title, url: path },
+        ])}
+      />
       <Container>
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: title }]} />
       </Container>
@@ -32,7 +42,7 @@ export function LegalPage({
             {intro}
           </p>
         ) : null}
-        <p className="mt-3 text-xs text-faint">Last updated {updated}</p>
+        <p className="mt-3 text-xs text-muted">Last updated {updated}</p>
       </Container>
 
       <Section className="pt-6">

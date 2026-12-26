@@ -79,10 +79,15 @@ export interface ProductCardDTO {
   effectiveMoq: number | null;
   pricingMode: PricingModeLike;
   isFeatured: boolean;
-  badgeText: string | null;
   image: ProductImageDTO | null;
   primaryCategory: { slug: string; name: string } | null;
   variantCount: number;
+  /** The only variant. null when the visitor has something to choose. */
+  skuId: string | null;
+  qtyStep: number;
+  /** True when the visitor has something to choose, such as size or material. */
+  hasOptions: boolean;
+  publishedAt: string | null;
 }
 
 /** The full product detail payload. */
@@ -105,7 +110,6 @@ export interface ProductDetailDTO {
 
   leadTimeDaysMin: number | null;
   leadTimeDaysMax: number | null;
-  badgeText: string | null;
 
   minUnitPrice: number | null;
   maxUnitPrice: number | null;
@@ -137,14 +141,3 @@ export interface CategoryTreeDTO {
   children: CategoryTreeDTO[];
 }
 
-/** A top-level category plus one representative product photo, for the
- * homepage carousel. Falls back to `iconKey` when no product in the
- * category (or its children) has a photo yet. */
-export interface CategoryShowcaseDTO {
-  id: string;
-  slug: string;
-  name: string;
-  iconKey: string | null;
-  productCount: number;
-  image: ProductImageDTO | null;
-}

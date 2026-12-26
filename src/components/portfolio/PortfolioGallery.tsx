@@ -4,7 +4,9 @@ import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 
+import { jobPhotoCrop } from "@/lib/job-photo";
 import { assetUrl } from "@/lib/storage";
+import { useSwipe } from "@/lib/use-swipe";
 import { cn } from "@/lib/utils";
 import type { PortfolioImage } from "@/lib/queries";
 
@@ -12,9 +14,7 @@ import type { PortfolioImage } from "@/lib/queries";
  * Case-study photo gallery: a large lead image with a thumbnail strip, and a
  * lightbox for the full shot.
  *
- * Unlike the product gallery these are photographs, so they use `object-cover`
- * on a dark pad — letterboxing a photo onto white looks like a mistake, whereas
- * letterboxing a cut-out product shot is correct.
+ * Unlike the product gallery these are photographs, so they fill the frame.
  */
 export function PortfolioGallery({
   images,
@@ -38,6 +38,8 @@ export function PortfolioGallery({
     [images.length],
   );
 
+  const swipe = useSwipe(prev, next);
+
   useEffect(() => {
     if (!lightbox) return;
     const onKey = (e: KeyboardEvent) => {
@@ -59,26 +61,32 @@ export function PortfolioGallery({
 
   return (
     <div>
-      <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-line bg-ink sm:aspect-[16/9]">
+      <div
+        {...swipe}
+        className="group relative touch-pan-y touch-pinch-zoom aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface-alt">
         {currentUrl ? (
           <Image
             key={current.storagePath}
             src={currentUrl}
             alt={current.alt || title}
             fill
-            sizes="(min-width: 1280px) 1280px, 100vw"
-            priority
+            sizes="(min-width: 1280px) 830px, (min-width: 1024px) 65vw, 100vw"
+            loading="eager"
+            fetchPriority="high"
             quality={90}
             placeholder={current.blurDataUrl ? "blur" : "empty"}
             blurDataURL={current.blurDataUrl}
-            className="animate-fade-in object-contain"
+            className={cn(
+              "animate-fade-in object-cover",
+              jobPhotoCrop(current.storagePath),
+            )}
           />
         ) : null}
 
         <button
           type="button"
           onClick={() => setLightbox(true)}
-          className="absolute right-3 top-3 rounded-lg bg-white/90 p-2 text-ink opacity-0 shadow-sm backdrop-blur-sm transition-opacity hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
+          className="absolute right-3 top-3 rounded-lg bg-white/90 p-2 text-ink opacity-0 pointer-coarse:p-3 pointer-coarse:opacity-100 shadow-sm backdrop-blur-sm transition-opacity hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
           aria-label="View full size"
         >
           <Expand className="size-4" />
@@ -89,7 +97,7 @@ export function PortfolioGallery({
             <button
               type="button"
               onClick={prev}
-              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-ink opacity-0 shadow-sm backdrop-blur-sm transition-opacity hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
+              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-ink opacity-0 pointer-coarse:p-3 pointer-coarse:opacity-100 shadow-sm backdrop-blur-sm transition-opacity hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
               aria-label="Previous photo"
             >
               <ChevronLeft className="size-4" />
@@ -97,13 +105,13 @@ export function PortfolioGallery({
             <button
               type="button"
               onClick={next}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-ink opacity-0 shadow-sm backdrop-blur-sm transition-opacity hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-ink opacity-0 pointer-coarse:p-3 pointer-coarse:opacity-100 shadow-sm backdrop-blur-sm transition-opacity hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
               aria-label="Next photo"
             >
               <ChevronRight className="size-4" />
             </button>
 
-            <div className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium tabular-nums text-white backdrop-blur-sm">
+            <div className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium tabular-nums text-white backdrop-blur-sm">
               {safeIndex + 1} / {images.length}
             </div>
           </>
@@ -122,7 +130,7 @@ export function PortfolioGallery({
                   aria-label={`View photo ${i + 1}`}
                   aria-current={i === safeIndex}
                   className={cn(
-                    "relative aspect-square w-full overflow-hidden rounded-lg border-2 bg-surface transition-all",
+                    "relative aspect-[4/3] w-full overflow-hidden rounded-lg border-2 bg-surface transition-all",
                     i === safeIndex
                       ? "border-brand"
                       : "border-line hover:border-line-strong",
@@ -134,7 +142,7 @@ export function PortfolioGallery({
                       alt=""
                       fill
                       sizes="160px"
-                      className="object-cover"
+                      className={cn("object-cover", jobPhotoCrop(img.storagePath))}
                     />
                   ) : null}
                 </button>
@@ -153,14 +161,14 @@ export function PortfolioGallery({
             <button
               type="button"
               onClick={() => setLightbox(false)}
-              className="rounded-lg p-2 transition-colors hover:bg-white/10"
+              className="-mr-2 rounded-lg p-3 transition-colors hover:bg-white/10"
               aria-label="Close"
             >
               <X className="size-5" />
             </button>
           </div>
 
-          <div className="relative flex-1">
+          <div className="relative flex-1 touch-pan-y touch-pinch-zoom" {...swipe}>
             {currentUrl ? (
               <Image
                 src={currentUrl}

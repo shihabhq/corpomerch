@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { SITE } from "@/data/site";
+import { absoluteUrl, SITE_ORIGIN } from "@/lib/url";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -8,11 +8,12 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // /cart is per-visitor and has nothing to index; /api is machine-only.
-        disallow: ["/api/", "/cart"],
+        // Pages that must stay out of search say noindex, and Google has to be
+        // able to open them to see that.
+        disallow: ["/api/"],
       },
     ],
-    sitemap: `${SITE.url}/sitemap.xml`,
-    host: SITE.url,
+    sitemap: absoluteUrl("/sitemap.xml"),
+    host: SITE_ORIGIN,
   };
 }

@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { RETIRED_PATHS } from "./src/data/retired-paths";
+
 const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
   : "hdmonhqhsaomwskzktdm.supabase.co";
@@ -46,6 +48,14 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      { source: "/cart", destination: "/quote-list", permanent: true },
+      { source: "/partners", destination: "/clients", permanent: true },
+      // Straight to the live page, or the rule below would add a second hop.
+      ...Object.entries(RETIRED_PATHS).map(([from, to]) => ({
+        source: from.replace("/products/", "/product/"),
+        destination: to,
+        permanent: true,
+      })),
       // /product/... was never shipped, but the reference site used it and the
       // sales team hands out links by hand. Cheap insurance.
       { source: "/product/:slug", destination: "/products/:slug", permanent: true },

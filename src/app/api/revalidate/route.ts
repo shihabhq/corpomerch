@@ -22,15 +22,25 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
 
-  let body: { paths?: string[] } = {};
+  let body: { paths?: unknown; everything?: boolean } = {};
   try {
     body = await request.json();
   } catch {
     // An empty body means "revalidate the defaults".
   }
 
-  const paths =
-    body.paths?.length ? body.paths : ["/", "/products", "/sitemap.xml"];
+  // The header and footer are on every page, so a category or settings change
+  // has to refresh all of them.
+  if (body.everything) {
+    revalidatePath("/", "layout");
+    revalidatePath("/sitemap.xml");
+    return NextResponse.json({ ok: true, revalidated: "everything", at: Date.now() });
+  }
+
+  const sent = Array.isArray(body.paths)
+    ? body.paths.filter((p): p is string => typeof p === "string" && p.startsWith("/"))
+    : [];
+  const paths = sent.length ? sent : ["/", "/products", "/sitemap.xml"];
 
   for (const path of paths) {
     revalidatePath(path);

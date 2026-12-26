@@ -1,43 +1,43 @@
 import type { Metadata } from "next";
 
-import {
-  parseListingParams,
-  ProductListing,
-} from "@/components/product/ProductListing";
+import { ProductListing } from "@/components/product/ProductListing";
+import { KitBar } from "@/components/quote/KitBar";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container } from "@/components/ui";
 import { getCategoryTree, listProducts } from "@/lib/queries";
-import { buildMetadata, itemListSchema } from "@/lib/seo";
+import { breadcrumbSchema, buildMetadata, itemListSchema } from "@/lib/seo";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildMetadata({
-  title: "All Products: Corporate Merchandise & Print",
+  title: "All Products: Branded Merchandise and Print",
   description:
-    "The full CorpoMerch catalogue: ID cards, lanyards, keyrings, pens, drinkware, bags, certificates, magazines, banners and backdrops. Bulk pricing and MOQs shown on every product.",
+    "Every item we brand and print: ID cards, lanyards, pens, bottles, bags, certificates, magazines and banners, with minimums and indicative bulk prices.",
   path: "/products",
 });
 
-export default async function ProductsPage(props: PageProps<"/products">) {
-  const searchParams = await props.searchParams;
-  const params = parseListingParams(searchParams);
-
-  const [result, categories] = await Promise.all([
-    listProducts(params),
+export default async function ProductsPage() {
+  // Filters are applied in the browser, so this page can be cached.
+  const [products, categories] = await Promise.all([
+    listProducts(),
     getCategoryTree(),
   ]);
 
   return (
     <>
       <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "CollectionPage",
-          name: "All Products",
-          description:
-            "The full CorpoMerch catalogue of customised corporate merchandise and print.",
-          mainEntity: itemListSchema(result.products, "All Products"),
-        }}
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "All products",
+            mainEntity: itemListSchema(products, "All products"),
+          },
+          breadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Products", url: "/products" },
+          ]),
+        ]}
       />
 
       <Container>
@@ -48,21 +48,16 @@ export default async function ProductsPage(props: PageProps<"/products">) {
         <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
           All products
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Everything we brand and print, with live quantity-break pricing. Type
-          your quantity on any product page to see the exact rate.
+        <p className="mt-3 max-w-[40rem] text-base leading-relaxed text-body">
+          Everything we brand and print for companies, events and institutions
+          in Bangladesh. Each product page shows its minimum quantity, production
+          time and indicative bulk price. If an item is not here, send us a photo
+          and we will look for it.
         </p>
       </Container>
 
-      <ProductListing
-        products={result.products}
-        total={result.total}
-        page={result.page}
-        pageCount={result.pageCount}
-        categories={categories}
-        basePath="/products"
-        searchParams={searchParams}
-      />
+      <ProductListing products={products} categories={categories} />
+      <KitBar context="products" />
     </>
   );
 }

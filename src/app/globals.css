@@ -105,13 +105,10 @@
   }
 }
 
-/* The footer sits on solid brand red, so the site-wide red-highlight/white-text
-   selection above would nearly disappear there. Left unlayered (see the note
-   on @layer base up top), this always wins over the layered rule regardless
-   of specificity, so a plain `.selection:*` utility does not have to fight it. */
-.footer-red ::selection {
-  background-color: #ffffff;
-  color: var(--color-brand);
+/* The page behind an open mobile menu or filter sheet must not scroll. */
+body:has(dialog[open]),
+body:has([data-sheet]) {
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -125,6 +122,28 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* iPhones zoom into the page when a field has text under 16px. Outside the
+   layers on purpose, so it wins over the text size utilities. */
+@media (width < 64rem) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
+/* Room for MobileActionBar, so it never covers the end of the page. */
+@media (width < 48rem) {
+  body:has(.mobile-action-bar) {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* KitBar is shown at every width while the list has items. */
+body:has(.kit-bar) {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
 }
 
 /* ─── Utilities ────────────────────────────────────────────────────────────── */
@@ -187,8 +206,9 @@
   animation: cm-rise 0.4s var(--ease-out-soft) both;
 }
 
+/* Runs from right to left. The content must be there twice, for no gap. */
 @utility animate-marquee {
-  animation: cm-marquee 40s linear infinite;
+  animation: cm-marquee 45s linear infinite;
 }
 
 /* ─── Long-form product descriptions ───────────────────────────────────────── */

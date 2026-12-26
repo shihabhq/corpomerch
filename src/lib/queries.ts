@@ -1,12 +1,14 @@
 import "server-only";
 
+import { cache } from "react";
+
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { toContactInfo } from "@/lib/contact";
 import { imageUrl } from "@/lib/storage";
 import { slugify } from "@/lib/utils";
 import type {
-  CategoryShowcaseDTO,
   CategoryTreeDTO,
   ProductCardDTO,
   ProductDetailDTO,
@@ -72,7 +74,6 @@ const productCardSelect = {
   effectiveMoq: true,
   pricingMode: true,
   isFeatured: true,
-  badgeText: true,
   primaryImage: {
     select: {
       id: true,
@@ -90,10 +91,20 @@ const productCardSelect = {
     select: { category: { select: { slug: true, name: true } } },
     take: 1,
   },
-  _count: { select: { skus: true } },
+  publishedAt: true,
+  qtyStep: true,
+  skus: {
+    where: { isActive: true, deletedAt: null },
+    orderBy: { isDefault: "desc" },
+    select: { id: true },
+    take: 1,
+  },
+  _count: { select: { skus: true, options: true } },
 } satisfies Prisma.ProductSelect;
 
-type ProductCardRow = Prisma.ProductGetPayload<{ select: typeof productCardSelect }>;
+type ProductCardRow = Prisma.ProductGetPayload<{
+  select: typeof productCardSelect;
+}>;
 
 function toCard(row: ProductCardRow): ProductCardDTO {
   const primary = row.categories[0]?.category ?? null;
@@ -110,38 +121,22 @@ function toCard(row: ProductCardRow): ProductCardDTO {
     effectiveMoq: dec(row.effectiveMoq),
     pricingMode: row.pricingMode,
     isFeatured: row.isFeatured,
-    badgeText: row.badgeText,
     image: row.primaryImage ? toImage(row.primaryImage) : null,
     primaryCategory: primary,
     variantCount: row._count.skus,
+    skuId: row._count.options === 0 ? (row.skus[0]?.id ?? null) : null,
+    qtyStep: row.qtyStep.toNumber(),
+    hasOptions: row._count.options > 0,
+    publishedAt: row.publishedAt?.toISOString() ?? null,
   };
 }
 
 // ─── Products ────────────────────────────────────────────────────────────────
 
-export type SortKey = "featured" | "name" | "price-asc" | "price-desc" | "newest";
-
 export interface ProductListParams {
   categorySlug?: string;
   query?: string;
-  unit?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  maxMoq?: number;
-  hasVariants?: boolean;
-  sort?: SortKey;
-  page?: number;
-  perPage?: number;
 }
-
-const SORTS: Record<SortKey, Prisma.ProductOrderByWithRelationInput[]> = {
-  featured: [{ isFeatured: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
-  name: [{ name: "asc" }],
-  // Products with no listed price sort last rather than first.
-  "price-asc": [{ minUnitPrice: { sort: "asc", nulls: "last" } }, { name: "asc" }],
-  "price-desc": [{ minUnitPrice: { sort: "desc", nulls: "last" } }, { name: "asc" }],
-  newest: [{ publishedAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
-};
 
 function buildWhere(params: ProductListParams): Prisma.ProductWhereInput {
   const where: Prisma.ProductWhereInput = { ...PUBLISHED };
@@ -177,47 +172,22 @@ function buildWhere(params: ProductListParams): Prisma.ProductWhereInput {
     });
   }
 
-  if (params.unit) and.push({ unit: params.unit as Prisma.ProductWhereInput["unit"] });
-  if (params.minPrice != null) and.push({ minUnitPrice: { gte: params.minPrice } });
-  if (params.maxPrice != null) and.push({ minUnitPrice: { lte: params.maxPrice } });
-  if (params.maxMoq != null) and.push({ effectiveMoq: { lte: params.maxMoq } });
-  if (params.hasVariants) and.push({ options: { some: {} } });
-
   if (and.length) where.AND = and;
   return where;
 }
 
-export async function listProducts(params: ProductListParams = {}) {
-  const perPage = params.perPage ?? 24;
-  const page = Math.max(1, params.page ?? 1);
-  const where = buildWhere(params);
-
-  const [rows, total] = await Promise.all([
-    prisma.product.findMany({
-      where,
-      select: productCardSelect,
-      orderBy: SORTS[params.sort ?? "featured"],
-      skip: (page - 1) * perPage,
-      take: perPage,
-    }),
-    prisma.product.count({ where }),
-  ]);
-
-  return {
-    products: rows.map(toCard),
-    total,
-    page,
-    perPage,
-    pageCount: Math.max(1, Math.ceil(total / perPage)),
-  };
-}
-
-export async function getFeaturedProducts(limit = 8): Promise<ProductCardDTO[]> {
+/**
+ * Every match, in "featured" order. The catalogue is small enough to send
+ * whole, and the browser filters and sorts it (see lib/listing.ts), which is
+ * what lets the listing pages be cached.
+ */
+export async function listProducts(
+  params: ProductListParams = {}
+): Promise<ProductCardDTO[]> {
   const rows = await prisma.product.findMany({
-    where: { ...PUBLISHED, isFeatured: true },
+    where: buildWhere(params),
     select: productCardSelect,
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    take: limit,
+    orderBy: [{ isFeatured: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
   });
   return rows.map(toCard);
 }
@@ -225,141 +195,168 @@ export async function getFeaturedProducts(limit = 8): Promise<ProductCardDTO[]> 
 export async function getRelatedProducts(
   productId: string,
   categorySlugs: string[],
-  limit = 6,
+  limit = 6
 ): Promise<ProductCardDTO[]> {
-  if (categorySlugs.length === 0) return [];
+  const slug = { in: categorySlugs };
+  const find = (where: Prisma.ProductWhereInput) =>
+    prisma.product.findMany({
+      where: { ...PUBLISHED, id: { not: productId }, ...where },
+      select: productCardSelect,
+      orderBy: [{ isFeatured: "desc" }, { sortOrder: "asc" }],
+      take: limit,
+    });
+  const related = await find({
+    categories: { some: { category: { OR: [{ slug }, { parent: { slug } }] } } },
+  });
+  // A product alone in its category still leads somewhere.
+  return (related.length > 0 ? related : await find({})).map(toCard);
+}
+
+/** Minimum and production time for the item lists on the solution pages. */
+export async function getProductFacts(slugs: string[]) {
   const rows = await prisma.product.findMany({
-    where: {
-      ...PUBLISHED,
-      id: { not: productId },
-      categories: { some: { category: { slug: { in: categorySlugs } } } },
+    where: { ...PUBLISHED, slug: { in: slugs } },
+    select: {
+      slug: true,
+      unit: true,
+      unitLabel: true,
+      effectiveMoq: true,
+      leadTimeDaysMin: true,
+      leadTimeDaysMax: true,
     },
-    select: productCardSelect,
-    orderBy: [{ isFeatured: "desc" }, { sortOrder: "asc" }],
-    take: limit,
   });
-  return rows.map(toCard);
+  return new Map(
+    rows.map(({ effectiveMoq, ...row }) => [
+      row.slug,
+      { ...row, effectiveMoq: dec(effectiveMoq) },
+    ])
+  );
 }
 
-export async function getProductDetail(
-  slug: string,
-): Promise<ProductDetailDTO | null> {
-  const row = await prisma.product.findFirst({
-    where: { ...PUBLISHED, slug },
-    include: {
-      categories: {
-        include: {
-          category: { include: { parent: { select: { slug: true, name: true } } } },
+/** Cached per render: metadata and the page both need it. */
+export const getProductDetail = cache(
+  async (slug: string): Promise<ProductDetailDTO | null> => {
+    const row = await prisma.product.findFirst({
+      where: { ...PUBLISHED, slug },
+      include: {
+        categories: {
+          include: {
+            category: {
+              include: { parent: { select: { slug: true, name: true } } },
+            },
+          },
+          orderBy: { sortOrder: "asc" },
         },
-        orderBy: { sortOrder: "asc" },
-      },
-      options: {
-        orderBy: { position: "asc" },
-        include: { values: { orderBy: { sortOrder: "asc" } } },
-      },
-      images: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
-      skus: {
-        where: { isActive: true, deletedAt: null },
-        orderBy: { sortOrder: "asc" },
-        include: {
-          priceTiers: { orderBy: { minQty: "asc" } },
-          optionValues: true,
+        options: {
+          orderBy: { position: "asc" },
+          include: { values: { orderBy: { sortOrder: "asc" } } },
+        },
+        images: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
+        skus: {
+          where: { isActive: true, deletedAt: null },
+          orderBy: { sortOrder: "asc" },
+          include: {
+            priceTiers: { orderBy: { minQty: "asc" } },
+            optionValues: true,
+          },
         },
       },
-    },
-  });
+    });
 
-  if (!row) return null;
+    if (!row) return null;
 
-  const imagesByValue = new Map<string, ProductImageDTO[]>();
-  const sharedImages: ProductImageDTO[] = [];
-  for (const img of row.images) {
-    const dto = toImage(img);
-    if (img.optionValueId) {
-      const list = imagesByValue.get(img.optionValueId) ?? [];
-      list.push(dto);
-      imagesByValue.set(img.optionValueId, list);
-    } else {
-      sharedImages.push(dto);
+    const imagesByValue = new Map<string, ProductImageDTO[]>();
+    const sharedImages: ProductImageDTO[] = [];
+    for (const img of row.images) {
+      const dto = toImage(img);
+      if (img.optionValueId) {
+        const list = imagesByValue.get(img.optionValueId) ?? [];
+        list.push(dto);
+        imagesByValue.set(img.optionValueId, list);
+      } else {
+        sharedImages.push(dto);
+      }
     }
+
+    const options: ProductOptionDTO[] = row.options.map((opt) => ({
+      id: opt.id,
+      position: opt.position,
+      name: opt.name,
+      paramKey: slugify(opt.name),
+      helpText: opt.helpText,
+      displayAs: opt.displayAs,
+      values: opt.values.map((v) => ({
+        id: v.id,
+        label: v.label,
+        valueCode: v.valueCode,
+        swatchHex: v.swatchHex,
+        description: v.description,
+        isDefault: v.isDefault,
+        images: imagesByValue.get(v.id) ?? [],
+      })),
+    }));
+
+    const axis1 = options.find((o) => o.position === 1);
+    const valuesWithImages =
+      axis1?.values.filter((v) => v.images.length > 0).length ?? 0;
+
+    const skus: SkuDTO[] = row.skus.map((sku) => ({
+      id: sku.id,
+      skuCode: sku.skuCode,
+      label: sku.label,
+      isDefault: sku.isDefault,
+      priceOnRequest: sku.priceOnRequest,
+      moq: dec(sku.moq),
+      priceTiers: sku.priceTiers.map((t) => ({
+        minQty: t.minQty.toNumber(),
+        unitPrice: t.unitPrice.toNumber(),
+        compareAtPrice: dec(t.compareAtPrice),
+        note: t.note,
+      })),
+      optionValueIds: Object.fromEntries(
+        sku.optionValues.map((ov) => [ov.optionId, ov.optionValueId])
+      ),
+    }));
+
+    return {
+      id: row.id,
+      slug: row.slug,
+      name: row.name,
+      subtitle: row.subtitle,
+      shortDescription: row.shortDescription,
+      description: row.description,
+      specs: Array.isArray(row.specs)
+        ? (row.specs as unknown as SpecRow[])
+        : [],
+      tags: row.tags,
+      unit: row.unit,
+      unitLabel: row.unitLabel,
+      qtyStep: row.qtyStep.toNumber(),
+      moq: dec(row.moq),
+      pricingMode: row.pricingMode,
+      currency: row.currency,
+      leadTimeDaysMin: row.leadTimeDaysMin,
+      leadTimeDaysMax: row.leadTimeDaysMax,
+      minUnitPrice: dec(row.minUnitPrice),
+      maxUnitPrice: dec(row.maxUnitPrice),
+      effectiveMoq: dec(row.effectiveMoq),
+      seoTitle: row.seoTitle,
+      seoDescription: row.seoDescription,
+      categories: row.categories.map((pc) => ({
+        id: pc.category.id,
+        slug: pc.category.slug,
+        name: pc.category.name,
+        isPrimary: pc.isPrimary,
+        parentSlug: pc.category.parent?.slug ?? null,
+        parentName: pc.category.parent?.name ?? null,
+      })),
+      options,
+      skus,
+      sharedImages,
+      swapsOnAxis1: valuesWithImages >= 2,
+    };
   }
-
-  const options: ProductOptionDTO[] = row.options.map((opt) => ({
-    id: opt.id,
-    position: opt.position,
-    name: opt.name,
-    paramKey: slugify(opt.name),
-    helpText: opt.helpText,
-    displayAs: opt.displayAs,
-    values: opt.values.map((v) => ({
-      id: v.id,
-      label: v.label,
-      valueCode: v.valueCode,
-      swatchHex: v.swatchHex,
-      description: v.description,
-      isDefault: v.isDefault,
-      images: imagesByValue.get(v.id) ?? [],
-    })),
-  }));
-
-  const axis1 = options.find((o) => o.position === 1);
-  const valuesWithImages = axis1?.values.filter((v) => v.images.length > 0).length ?? 0;
-
-  const skus: SkuDTO[] = row.skus.map((sku) => ({
-    id: sku.id,
-    skuCode: sku.skuCode,
-    label: sku.label,
-    isDefault: sku.isDefault,
-    priceOnRequest: sku.priceOnRequest,
-    moq: dec(sku.moq),
-    priceTiers: sku.priceTiers.map((t) => ({
-      minQty: t.minQty.toNumber(),
-      unitPrice: t.unitPrice.toNumber(),
-      compareAtPrice: dec(t.compareAtPrice),
-      note: t.note,
-    })),
-    optionValueIds: Object.fromEntries(
-      sku.optionValues.map((ov) => [ov.optionId, ov.optionValueId]),
-    ),
-  }));
-
-  return {
-    id: row.id,
-    slug: row.slug,
-    name: row.name,
-    subtitle: row.subtitle,
-    shortDescription: row.shortDescription,
-    description: row.description,
-    specs: Array.isArray(row.specs) ? (row.specs as unknown as SpecRow[]) : [],
-    tags: row.tags,
-    unit: row.unit,
-    unitLabel: row.unitLabel,
-    qtyStep: row.qtyStep.toNumber(),
-    moq: dec(row.moq),
-    pricingMode: row.pricingMode,
-    currency: row.currency,
-    leadTimeDaysMin: row.leadTimeDaysMin,
-    leadTimeDaysMax: row.leadTimeDaysMax,
-    badgeText: row.badgeText,
-    minUnitPrice: dec(row.minUnitPrice),
-    maxUnitPrice: dec(row.maxUnitPrice),
-    effectiveMoq: dec(row.effectiveMoq),
-    seoTitle: row.seoTitle,
-    seoDescription: row.seoDescription,
-    categories: row.categories.map((pc) => ({
-      id: pc.category.id,
-      slug: pc.category.slug,
-      name: pc.category.name,
-      isPrimary: pc.isPrimary,
-      parentSlug: pc.category.parent?.slug ?? null,
-      parentName: pc.category.parent?.name ?? null,
-    })),
-    options,
-    skus,
-    sharedImages,
-    swapsOnAxis1: valuesWithImages >= 2,
-  };
-}
+);
 
 export async function getAllProductSlugs(): Promise<
   { slug: string; updatedAt: Date }[]
@@ -373,16 +370,29 @@ export async function getAllProductSlugs(): Promise<
 
 // ─── Categories ──────────────────────────────────────────────────────────────
 
-export async function getCategoryTree(): Promise<CategoryTreeDTO[]> {
+const publishedProductIds = {
+  where: { product: PUBLISHED },
+  select: { productId: true },
+} satisfies Prisma.Category$productsArgs;
+
+/** A product in both a parent and its child counts once. */
+function countProducts(
+  ...groups: { products: { productId: string }[] }[]
+): number {
+  return new Set(groups.flatMap((g) => g.products.map((p) => p.productId)))
+    .size;
+}
+
+export const getCategoryTree = cache(async (): Promise<CategoryTreeDTO[]> => {
   const rows = await prisma.category.findMany({
     where: { status: "PUBLISHED", deletedAt: null },
     orderBy: { sortOrder: "asc" },
     include: {
-      _count: { select: { products: true } },
+      products: publishedProductIds,
       children: {
         where: { status: "PUBLISHED", deletedAt: null },
         orderBy: { sortOrder: "asc" },
-        include: { _count: { select: { products: true } } },
+        include: { products: publishedProductIds },
       },
     },
   });
@@ -396,84 +406,20 @@ export async function getCategoryTree(): Promise<CategoryTreeDTO[]> {
       description: c.description,
       iconKey: c.iconKey,
       // A parent's own count excludes children, so roll them up for the nav.
-      productCount:
-        c._count.products +
-        c.children.reduce((sum, ch) => sum + ch._count.products, 0),
+      productCount: countProducts(c, ...c.children),
       children: c.children.map((ch) => ({
         id: ch.id,
         slug: ch.slug,
         name: ch.name,
         description: ch.description,
         iconKey: ch.iconKey,
-        productCount: ch._count.products,
+        productCount: countProducts(ch),
         children: [],
       })),
     }));
-}
+});
 
-/**
- * Top-level categories for the homepage carousel, each paired with one
- * representative product photo (preferring a featured product; falling
- * back to any child category's products since real catalogue products are
- * often only tagged on the leaf category). `Category.imagePath` exists in
- * the schema for a curated category photo but nothing populates it yet, so
- * a product photo is a better bet than an empty tile — the icon is the
- * final fallback.
- */
-export async function getCategoryShowcase(): Promise<CategoryShowcaseDTO[]> {
-  const parents = await prisma.category.findMany({
-    where: { status: "PUBLISHED", deletedAt: null, parentId: null },
-    orderBy: { sortOrder: "asc" },
-    include: {
-      _count: { select: { products: true } },
-      children: {
-        where: { status: "PUBLISHED", deletedAt: null },
-        select: { id: true, _count: { select: { products: true } } },
-      },
-    },
-  });
-
-  return Promise.all(
-    parents.map(async (c) => {
-      const categoryIds = [c.id, ...c.children.map((ch) => ch.id)];
-      const link = await prisma.productCategory.findFirst({
-        where: { categoryId: { in: categoryIds }, product: PUBLISHED },
-        orderBy: [{ product: { isFeatured: "desc" } }, { sortOrder: "asc" }],
-        select: {
-          product: {
-            select: {
-              primaryImage: {
-                select: {
-                  id: true,
-                  storagePath: true,
-                  externalUrl: true,
-                  alt: true,
-                  width: true,
-                  height: true,
-                  blurDataUrl: true,
-                  optionValueId: true,
-                },
-              },
-            },
-          },
-        },
-      });
-
-      return {
-        id: c.id,
-        slug: c.slug,
-        name: c.name,
-        iconKey: c.iconKey,
-        productCount:
-          c._count.products +
-          c.children.reduce((sum, ch) => sum + ch._count.products, 0),
-        image: link?.product.primaryImage ? toImage(link.product.primaryImage) : null,
-      };
-    }),
-  );
-}
-
-export async function getCategory(slug: string) {
+export const getCategory = cache(async (slug: string) => {
   return prisma.category.findFirst({
     where: { slug, status: "PUBLISHED", deletedAt: null },
     include: {
@@ -485,7 +431,7 @@ export async function getCategory(slug: string) {
       },
     },
   });
-}
+});
 
 export async function getAllCategorySlugs() {
   return prisma.category.findMany({
@@ -496,8 +442,13 @@ export async function getAllCategorySlugs() {
 
 // ─── Site content ────────────────────────────────────────────────────────────
 
-export async function getSiteSettings() {
-  return prisma.siteSetting.findUnique({ where: { id: 1 } });
+export const getSiteSettings = cache(async () =>
+  prisma.siteSetting.findUnique({ where: { id: 1 } })
+);
+
+/** The only source of phone, WhatsApp, email, address and social links. */
+export async function getContact() {
+  return toContactInfo(await getSiteSettings());
 }
 
 export async function getFaqs() {
@@ -505,14 +456,6 @@ export async function getFaqs() {
     where: { isActive: true },
     orderBy: [{ sortOrder: "asc" }],
     select: { id: true, question: true, answer: true, category: true },
-  });
-}
-
-export async function getPartners() {
-  return prisma.partner.findMany({
-    where: { isActive: true },
-    orderBy: { sortOrder: "asc" },
-    select: { id: true, name: true, logoPath: true, website: true },
   });
 }
 
@@ -543,15 +486,25 @@ function toGallery(value: unknown): PortfolioImage[] {
   return Array.isArray(value) ? (value as PortfolioImage[]) : [];
 }
 
-export async function getPortfolioItems() {
+/** All case studies, or only those that used one of these products. */
+export async function getPortfolioItems(productIds?: string[]) {
   const rows = await prisma.portfolioItem.findMany({
-    where: { status: "PUBLISHED" },
+    where: {
+      status: "PUBLISHED",
+      ...(productIds
+        ? { products: { some: { productId: { in: productIds } } } }
+        : {}),
+    },
     orderBy: [{ sortOrder: "asc" }, { eventDate: "desc" }],
     select: {
       id: true,
       slug: true,
       title: true,
       client: true,
+      clientApproved: true,
+      quantityNote: true,
+      leadTimeNote: true,
+      isFeatured: true,
       eventType: true,
       summary: true,
       coverPath: true,
@@ -560,14 +513,14 @@ export async function getPortfolioItems() {
     },
   });
 
-  return rows.map((row) => ({
+  return rows.map(({ clientApproved, ...row }) => ({
     ...row,
+    client: clientApproved ? row.client : null,
     gallery: toGallery(row.gallery),
-    imageCount: toGallery(row.gallery).length,
   }));
 }
 
-export async function getPortfolioItem(slug: string) {
+export const getPortfolioItem = cache(async (slug: string) => {
   const row = await prisma.portfolioItem.findFirst({
     where: { slug, status: "PUBLISHED" },
     include: {
@@ -587,15 +540,20 @@ export async function getPortfolioItem(slug: string) {
     id: row.id,
     slug: row.slug,
     title: row.title,
-    client: row.client,
+    client: row.clientApproved ? row.client : null,
     eventType: row.eventType,
     summary: row.summary,
     description: row.description,
+    industry: row.industry,
+    services: row.services,
+    quantityNote: row.quantityNote,
+    leadTimeNote: row.leadTimeNote,
     eventDate: row.eventDate,
     coverPath: row.coverPath,
     gallery: toGallery(row.gallery),
     seoTitle: row.seoTitle,
     seoDescription: row.seoDescription,
+    updatedAt: row.updatedAt,
     // Only surface products that are still published — a case study should
     // never link to a 404.
     products: row.products
@@ -603,7 +561,7 @@ export async function getPortfolioItem(slug: string) {
       .filter((p): p is NonNullable<typeof p> => Boolean(p))
       .map(toCard),
   };
-}
+});
 
 export async function getAllPortfolioSlugs() {
   return prisma.portfolioItem.findMany({
