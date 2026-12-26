@@ -1,9 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 
 import { ButtonLink } from "@/components/ui";
-import type { ContactInfo } from "@/data/site";
 import { PLACEHOLDER_IMAGE } from "@/lib/storage";
 import { cn, CONTAINER } from "@/lib/utils";
 import type { ProductCardDTO } from "@/types/catalog";
@@ -48,10 +47,8 @@ function pickDiverseTiles(products: ProductCardDTO[], count: number) {
 
 export function Hero({
   products,
-  contact,
 }: {
   products: ProductCardDTO[];
-  contact: ContactInfo;
 }) {
   const tiles = pickDiverseTiles(products, 4);
 
@@ -85,19 +82,13 @@ export function Hero({
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <ButtonLink href="/products" size="lg">
-                Browse the catalogue
+              <ButtonLink href="/request-quote" size="lg">
+                Request a quotation
                 <ArrowRight className="size-4" aria-hidden />
               </ButtonLink>
-              <a
-                href={`https://wa.me/${contact.whatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-12 items-center gap-2.5 rounded-lg border border-line-strong bg-white px-6 text-base font-medium text-ink transition-all hover:border-ink hover:bg-surface active:scale-[0.98]"
-              >
-                <MessageCircle className="size-5 text-[#25D366]" aria-hidden />
-                Get a quote
-              </a>
+              <ButtonLink href="/products" size="lg" variant="outline">
+                Browse the catalogue
+              </ButtonLink>
             </div>
           </div>
 

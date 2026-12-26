@@ -2,20 +2,21 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ArrowRight, Building2, CalendarDays, Tag } from "lucide-react";
+import { Building2, CalendarDays, Tag } from "lucide-react";
 
 import { PortfolioGallery } from "@/components/portfolio/PortfolioGallery";
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { ProductCard, ProductGrid } from "@/components/shared/ProductCard";
 import { JsonLd } from "@/components/shared/JsonLd";
 import {
   Breadcrumb,
+  buttonClasses,
   ButtonLink,
   Container,
   Section,
   SectionHeader,
 } from "@/components/ui";
-import { SITE } from "@/data/site";
-import { getAllPortfolioSlugs, getContact, getPortfolioItem } from "@/lib/queries";
+import { getAllPortfolioSlugs, getPortfolioItem } from "@/lib/queries";
 import { getRedirectTarget } from "@/lib/redirects";
 import { breadcrumbSchema, buildMetadata, notFoundMetadata } from "@/lib/seo";
 import { assetUrl } from "@/lib/storage";
@@ -56,7 +57,7 @@ export default async function PortfolioItemPage(
   props: PageProps<"/portfolio/[slug]">,
 ) {
   const { slug } = await props.params;
-  const [item, contact] = await Promise.all([getPortfolioItem(slug), getContact()]);
+  const item = await getPortfolioItem(slug);
   if (!item) {
     const target = await getRedirectTarget(`/portfolio/${slug}`);
     if (target) permanentRedirect(target);
@@ -189,24 +190,18 @@ export default async function PortfolioItemPage(
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-body">
                 Tell us the quantity and your event date. We will come back with a
-                firm quote, usually the same working day.
+                quotation, usually the same working day.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <a
-                href={`https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(
-                  `Hello ${SITE.name}! I saw your ${item.title} work and would like a quote for something similar.`,
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-white transition-all hover:bg-brand-dark active:scale-[0.98]"
+              <ButtonLink href="/request-quote">Request a quotation</ButtonLink>
+              <WhatsAppLink
+                context="portfolio"
+                about={`something similar to ${item.title}`}
+                className={buttonClasses({ variant: "outline" })}
               >
-                Get a quote
-                <ArrowRight className="size-4" aria-hidden />
-              </a>
-              <ButtonLink href="/portfolio" variant="outline">
-                More work
-              </ButtonLink>
+                WhatsApp us
+              </WhatsAppLink>
             </div>
           </div>
         </Container>

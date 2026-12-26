@@ -48,6 +48,7 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      { source: "/cart", destination: "/quote-list", permanent: true },
       { source: "/partners", destination: "/clients", permanent: true },
       // Straight to the live page, or the rule below would add a second hop.
       ...Object.entries(RETIRED_PATHS).map(([from, to]) => ({

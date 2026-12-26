@@ -127,6 +127,13 @@
   }
 }
 
+/* Room for MobileActionBar, so it never covers the end of the page. */
+@media (width < 48rem) {
+  body:has(.mobile-action-bar) {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* ─── Utilities ────────────────────────────────────────────────────────────── */
 
 @utility scrollbar-none {

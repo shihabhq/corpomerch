@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Clock4, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
 import { JsonLd } from "@/components/shared/JsonLd";
-import { Breadcrumb, Container, Section } from "@/components/ui";
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
+import { Breadcrumb, ButtonLink, Container, Section } from "@/components/ui";
 import type { ContactInfo } from "@/data/site";
 import { getContact } from "@/lib/queries";
 import { breadcrumbSchema, buildMetadata } from "@/lib/seo";
@@ -23,10 +24,9 @@ const getChannels = (contact: ContactInfo) => [
     icon: MessageCircle,
     label: "WhatsApp",
     value: contact.phoneDisplay,
-    href: `https://wa.me/${contact.whatsapp}`,
+    // No address of its own: WhatsAppLink makes it.
+    href: null,
     hint: "Fastest, usually answered within a couple of hours",
-    external: true,
-    accent: true,
   },
   {
     icon: Phone,
@@ -57,7 +57,9 @@ export default async function ContactPage() {
       />
 
       <Container>
-        <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Contact" }]} />
+        <Breadcrumb
+          items={[{ label: "Home", href: "/" }, { label: "Contact" }]}
+        />
       </Container>
 
       <Container className="pb-4">
@@ -76,35 +78,51 @@ export default async function ContactPage() {
         <Container>
           <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
             <div className="space-y-3">
-              {getChannels(contact).map((channel) => (
-                <a
-                  key={channel.label}
-                  href={channel.href}
-                  {...(channel.external
-                    ? { target: "_blank", rel: "noopener noreferrer" }
-                    : {})}
-                  className="group flex items-start gap-4 rounded-xl border border-line bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg active:scale-[0.99]"
-                >
-                  <span
-                    className={
-                      channel.accent
-                        ? "flex size-11 shrink-0 items-center justify-center rounded-lg bg-[#25D366]/10 text-[#1da851]"
-                        : "flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-tint text-brand"
-                    }
+              {getChannels(contact).map((channel) => {
+                const className =
+                  "group flex items-start gap-4 rounded-xl border border-line bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg active:scale-[0.99]";
+                const body = (
+                  <>
+                    <span
+                      className={
+                        channel.href === null
+                          ? "flex size-11 shrink-0 items-center justify-center rounded-lg bg-[#25D366]/10 text-[#1da851]"
+                          : "flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-tint text-brand"
+                      }
+                    >
+                      <channel.icon className="size-5" aria-hidden />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                        {channel.label}
+                      </p>
+                      <p className="mt-0.5 truncate text-base font-semibold text-ink transition-colors group-hover:text-brand">
+                        {channel.value}
+                      </p>
+                      <p className="mt-0.5 text-xs text-faint">
+                        {channel.hint}
+                      </p>
+                    </div>
+                  </>
+                );
+                return channel.href === null ? (
+                  <WhatsAppLink
+                    key={channel.label}
+                    context="contact"
+                    className={className}
                   >
-                    <channel.icon className="size-5" aria-hidden />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-                      {channel.label}
-                    </p>
-                    <p className="mt-0.5 truncate text-base font-semibold text-ink transition-colors group-hover:text-brand">
-                      {channel.value}
-                    </p>
-                    <p className="mt-0.5 text-xs text-faint">{channel.hint}</p>
-                  </div>
-                </a>
-              ))}
+                    {body}
+                  </WhatsAppLink>
+                ) : (
+                  <a
+                    key={channel.label}
+                    href={channel.href}
+                    className={className}
+                  >
+                    {body}
+                  </a>
+                );
+              })}
 
               <div className="rounded-xl border border-line bg-white p-5 shadow-sm">
                 <span className="flex size-11 items-center justify-center rounded-lg bg-brand-tint text-brand">
@@ -168,15 +186,14 @@ export default async function ContactPage() {
                 </ul>
               </div>
 
-              <a
-                href={`https://wa.me/${contact.whatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-lg bg-[#25D366] text-sm font-semibold text-white transition-all hover:bg-[#1da851] active:scale-[0.98]"
+              <ButtonLink
+                href="/request-quote"
+                size="lg"
+                fullWidth
+                className="mt-5"
               >
-                <MessageCircle className="size-5" aria-hidden />
-                Start a WhatsApp chat
-              </a>
+                Request a quotation
+              </ButtonLink>
             </div>
           </div>
         </Container>

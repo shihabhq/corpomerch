@@ -29,7 +29,7 @@ export default async function TermsPage() {
         <p>
           Prices shown here are indicative bulk rates published in good faith.
           They are not an offer capable of acceptance, and no contract is formed
-          by adding items to an inquiry list or sending an inquiry. A binding
+          by adding items to a quote list or sending a request. A binding
           agreement exists only once we issue a written quotation and you confirm
           it.
         </p>

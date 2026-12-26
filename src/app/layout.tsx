@@ -1,7 +1,9 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 
+import { AttributionCapture } from "@/components/layout/AttributionCapture";
 import { ContactProvider } from "@/components/layout/ContactProvider";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -124,6 +126,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           />
 
           <NavigationLoader />
+          <AttributionCapture />
 
           <main id="main" className="flex-1">
             {children}
@@ -133,6 +136,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
           <Toaster
             position="bottom-center"
+            // Above the fixed buttons on product and category pages.
+            mobileOffset={{ bottom: 88 }}
             toastOptions={{
               style: {
                 borderRadius: "0.5rem",
@@ -142,6 +147,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             }}
           />
         </ContactProvider>
+
+        <Analytics />
       </body>
     </html>
   );

@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
+import { MobileActionBar } from "@/components/layout/MobileActionBar";
 import { ProductListing } from "@/components/product/ProductListing";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container } from "@/components/ui";
+import { USE_CASES } from "@/data/brief";
 import {
   getAllCategorySlugs,
   getCategory,
@@ -123,6 +125,12 @@ export default async function CategoryPage(
         categories={categories}
         lockedCategory={slug}
         emptyTitle={`Nothing in ${category.name} matches those filters`}
+      />
+
+      <MobileActionBar
+        href={`/request-quote${USE_CASES.some((u) => u.value === slug) ? `?for=${slug}` : ""}`}
+        context="category"
+        about={category.name}
       />
     </>
   );

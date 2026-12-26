@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { LegalPage, LegalSection } from "@/components/shared/LegalPage";
 import { getContact } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
@@ -94,13 +95,9 @@ export default async function ReturnsPage() {
       <LegalSection heading="How to report a problem">
         <p>
           Message us on WhatsApp at{" "}
-          <a
-            href={`https://wa.me/${contact.whatsapp}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <WhatsAppLink context="returns" about="a problem with an order">
             {contact.phoneDisplay}
-          </a>{" "}
+          </WhatsAppLink>{" "}
           with your inquiry reference (the <code>#CM-XXXX</code> code from your
           original message), a photo of the problem, and the quantity affected.
           Photographs of the actual goods next to the approved proof resolve

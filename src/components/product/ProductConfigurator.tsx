@@ -1,31 +1,30 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   AlertTriangle,
   Check,
   Clock4,
-  Loader2,
-  MessageCircle,
+  ListPlus,
   Package,
-  ShoppingBag,
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { MobileActionBar } from "@/components/layout/MobileActionBar";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { QuantityInput, SqftCalculator } from "@/components/product/QuantityInput";
 import { TierTable } from "@/components/product/TierTable";
 import { VariantSelector } from "@/components/product/VariantSelector";
-import { InquirySent } from "@/components/shared/InquirySent";
-import { Badge } from "@/components/ui";
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
+import { Badge, Button, ButtonLink } from "@/components/ui";
 import { buildTierRanges, resolvePrice } from "@/lib/pricing";
-import { absoluteUrl } from "@/lib/url";
+import { quantityOptions } from "@/lib/quantity";
 import { useUrlQuery, writeUrlQuery } from "@/lib/url-query";
-import { useWhatsAppInquiry } from "@/lib/use-whatsapp-inquiry";
 import { cn, formatBDT, formatQty, unitLabel } from "@/lib/utils";
 import { resolveSelection } from "@/lib/variant-selection";
-import { lineKey, useCartStore } from "@/store/cart";
+import { useBriefStore } from "@/store/brief";
+import { useQuoteList } from "@/store/quote-list";
 import type { ProductDetailDTO } from "@/types/catalog";
 
 /**
@@ -38,8 +37,8 @@ import type { ProductDetailDTO } from "@/types/catalog";
  */
 export function ProductConfigurator({ product }: { product: ProductDetailDTO }) {
   const router = useRouter();
-  const addToCart = useCartStore((s) => s.add);
-  const { send, pending, sent } = useWhatsAppInquiry();
+  const addToList = useQuoteList((s) => s.add);
+  const startFromProduct = useBriefStore((s) => s.startFromProduct);
 
   const urlQuery = useUrlQuery();
   /** optionId -> optionValueId */
@@ -49,6 +48,15 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
   );
   const [note, setNote] = useState<string>("");
   const [added, setAdded] = useState(false);
+  /** Empty until they choose. A prefilled minimum looks like a real answer. */
+  const [quantity, setQuantityState] = useState<number | null>(null);
+  const [askQuantity, setAskQuantity] = useState(false);
+
+  function setQuantity(next: number | null) {
+    setQuantityState(next);
+    setAdded(false);
+    if (next !== null) setAskQuantity(false);
+  }
 
   // ── Resolve the active SKU from the selection ──
   const activeSku = useMemo(() => {
@@ -64,23 +72,6 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
     );
   }, [product.options, product.skus, selection]);
 
-  const startQty = useMemo(() => {
-    const moq =
-      activeSku?.moq ??
-      product.moq ??
-      activeSku?.priceTiers[0]?.minQty ??
-      product.qtyStep;
-    return Math.max(product.qtyStep, moq);
-  }, [activeSku, product.moq, product.qtyStep]);
-
-  const [quantity, setQuantity] = useState(startQty);
-
-  // Changing variant can change the MOQ (wooden keyring 20 vs acrylic 50).
-  // Only lift the quantity, never silently drop what the user typed.
-  useEffect(() => {
-    setQuantity((q) => (q < startQty ? startQty : q));
-  }, [startQty]);
-
   const priced = useMemo(
     () =>
       resolvePrice({
@@ -91,9 +82,14 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
           unit: product.unit,
         },
         sku: activeSku,
-        quantity,
+        quantity: quantity ?? 0,
       }),
     [product, activeSku, quantity],
+  );
+
+  /** The same "from" price as on the product cards. */
+  const cheapest = Math.min(
+    ...(activeSku?.priceTiers ?? []).map((t) => t.unitPrice),
   );
 
   const tierRanges = useMemo(
@@ -112,7 +108,16 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
     return product.sharedImages;
   }, [axis1, selection, product.sharedImages]);
 
-  // The exact variant, for the inquiry list and WhatsApp.
+  const choices = useMemo(
+    () =>
+      // Banners are sized with the calculator, not picked from round numbers.
+      product.unit === "SQFT"
+        ? []
+        : quantityOptions(activeSku?.priceTiers ?? [], priced.moq),
+    [product.unit, activeSku, priced.moq],
+  );
+
+  // The exact variant, for the quote list and WhatsApp.
   const optionQuery = useMemo(() => {
     const params = new URLSearchParams();
     for (const opt of product.options) {
@@ -167,9 +172,14 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
   );
 
   // ── Actions ──
-  function handleAddToCart() {
+  function handleAddToList() {
     if (!activeSku) return;
-    addToCart({
+    if (quantity === null) {
+      setAskQuantity(true);
+      document.getElementById("quantity")?.focus();
+      return;
+    }
+    addToList({
       productId: product.id,
       productSlug: product.slug,
       productName: product.name,
@@ -182,36 +192,20 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
       qtyStep: product.qtyStep,
       quantity,
       note: note || undefined,
-      addedAt: 0,
-    } as Parameters<typeof addToCart>[0]);
+    });
 
     setAdded(true);
-    toast.success("Added to your inquiry list", {
+    toast.success("Added to your quote list", {
       description: `${product.name}: ${formatQty(quantity, product.unit, product.unitLabel)}`,
-      action: { label: "View list", onClick: () => router.push("/cart") },
+      action: { label: "View list", onClick: () => router.push("/quote-list") },
     });
   }
 
-  function handleInquiry() {
-    if (!activeSku) return;
-    void send(
-      {
-        source: "PRODUCT",
-        items: [
-          {
-            productId: product.id,
-            skuId: activeSku.id,
-            quantity,
-            note: note || undefined,
-          },
-        ],
-      },
-      [
-        "Hello CorpoMerch! I'd like a quote for:",
-        `${product.name}, ${formatQty(quantity, product.unit, product.unitLabel)}`,
-        absoluteUrl(`/products/${product.slug}${optionQuery}`),
-      ].join("\n"),
-    );
+  const requestHref = activeSku
+    ? `/request-quote?sku=${activeSku.id}${quantity === null ? "" : `&qty=${quantity}`}`
+    : "/request-quote";
+  function handleRequest() {
+    if (activeSku) startFromProduct(activeSku.id, note);
   }
 
   const isSqft = product.unit === "SQFT";
@@ -232,7 +226,7 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
         />
       </div>
 
-      <div className="pb-24 md:pb-0">
+      <div>
         {/* Title block */}
         <div className="flex flex-wrap items-center gap-2">
           {product.badgeText ? <Badge>{product.badgeText}</Badge> : null}
@@ -262,8 +256,11 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
             <span className="text-2xl font-semibold text-ink">Price on request</span>
           ) : (
             <>
+              {quantity === null && cheapest !== priced.unitPrice ? (
+                <span className="text-sm text-muted">from</span>
+              ) : null}
               <span className="text-3xl font-semibold tabular-nums text-brand">
-                {formatBDT(priced.unitPrice)}
+                {formatBDT(quantity === null ? cheapest : priced.unitPrice)}
               </span>
               <span className="text-sm text-muted">
                 per {unitLabel(product.unit, 1, product.unitLabel)}
@@ -310,7 +307,7 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
               </h2>
               <TierTable
                 tiers={tierRanges}
-                activeIndex={priced.tierIndex}
+                activeIndex={quantity === null ? -1 : priced.tierIndex}
                 unit={product.unit}
                 unitLabel={product.unitLabel}
                 onPick={(minQty) => setQuantity(Math.max(minQty, product.qtyStep))}
@@ -330,21 +327,45 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
             />
           ) : null}
 
+          <label htmlFor="quantity" className="block text-sm font-semibold text-ink">
+            How many do you need?
+          </label>
+
+          {choices.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {choices.map((choice) => (
+                <button
+                  key={choice}
+                  type="button"
+                  aria-pressed={quantity === choice}
+                  onClick={() => setQuantity(choice)}
+                  className={cn(
+                    "min-h-11 min-w-14 rounded-lg border px-3.5 text-sm font-medium tabular-nums transition-colors",
+                    quantity === choice
+                      ? "border-brand bg-brand-tint text-brand"
+                      : "border-line-strong bg-white text-ink hover:border-ink",
+                  )}
+                >
+                  {choice.toLocaleString("en-BD")}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="sm:w-52">
               <QuantityInput
+                id="quantity"
                 value={quantity}
-                onChange={(q) => {
-                  setQuantity(q);
-                  setAdded(false);
-                }}
+                onChange={setQuantity}
+                allowEmpty
                 qtyStep={product.qtyStep}
                 unit={product.unit}
                 unitLabelOverride={product.unitLabel}
               />
             </div>
 
-            {!priced.isPriceOnRequest && priced.lineTotal !== null ? (
+            {quantity !== null && priced.lineTotal !== null ? (
               <p className="text-sm text-muted">
                 <span className="tabular-nums">
                   {formatQty(quantity, product.unit, product.unitLabel)}
@@ -357,21 +378,25 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
             ) : null}
           </div>
 
+          <p role="status" className={askQuantity ? "text-sm font-medium text-warning" : "sr-only"}>
+            {askQuantity ? "Choose or type a quantity to add this to your list." : ""}
+          </p>
+
           {priced.belowMoq ? (
             <p className="flex items-start gap-2 rounded-lg border border-warning/25 bg-warning-tint px-3 py-2.5 text-xs text-warning">
               <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
               <span>
                 Below the {formatQty(priced.moq, product.unit, product.unitLabel)}{" "}
-                minimum. Send the inquiry anyway, we can often make smaller runs
+                minimum. Ask us anyway, we can often make smaller runs
                 work, especially alongside other items.
               </span>
             </p>
-          ) : priced.belowLowestTier ? (
+          ) : quantity !== null && priced.belowLowestTier ? (
             <p className="flex items-start gap-2 rounded-lg border border-line bg-surface px-3 py-2.5 text-xs text-muted">
               <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warning" aria-hidden />
               <span>
-                Priced at the lowest published band. Confirm the exact rate for
-                this quantity when you send your inquiry.
+                Priced at the lowest published band. We confirm the exact rate for
+                this quantity in the quotation.
               </span>
             </p>
           ) : null}
@@ -402,36 +427,34 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
           />
         </div>
 
-        {/* Actions — desktop */}
-        <div className="mt-5 hidden gap-3 md:flex">
-          <button
-            type="button"
-            onClick={handleInquiry}
-            disabled={pending || !activeSku}
-            className="inline-flex h-12 flex-1 items-center justify-center gap-2.5 rounded-lg bg-brand px-6 text-sm font-semibold text-white shadow-sm transition-all hover:bg-brand-dark hover:shadow-md active:scale-[0.98] disabled:opacity-60"
+        {/* Phones have the first button in the bar at the bottom of the screen. */}
+        <div className="mt-5 flex gap-3">
+          <ButtonLink
+            href={requestHref}
+            onClick={handleRequest}
+            size="lg"
+            className="hidden flex-1 md:inline-flex"
           >
-            {pending ? (
-              <Loader2 className="size-5 animate-spin" aria-hidden />
-            ) : (
-              <MessageCircle className="size-5" aria-hidden />
-            )}
-            {pending ? "Opening WhatsApp…" : "Send inquiry on WhatsApp"}
-          </button>
-
-          <button
+            Request a quotation
+          </ButtonLink>
+          <Button
             type="button"
-            onClick={handleAddToCart}
+            variant="outline"
+            size="lg"
+            onClick={handleAddToList}
             disabled={!activeSku}
             className={cn(
-              "inline-flex h-12 items-center justify-center gap-2 rounded-lg border px-5 text-sm font-medium transition-all active:scale-[0.98] disabled:opacity-60",
-              added
-                ? "border-success/30 bg-success/10 text-success"
-                : "border-line-strong bg-white text-ink hover:border-ink hover:bg-surface",
+              "flex-1 md:flex-none",
+              added && "border-success/30 bg-success/10 text-success",
             )}
           >
-            {added ? <Check className="size-5" aria-hidden /> : <ShoppingBag className="size-5" aria-hidden />}
-            {added ? "Added" : "Add to list"}
-          </button>
+            {added ? (
+              <Check className="size-5" aria-hidden />
+            ) : (
+              <ListPlus className="size-5" aria-hidden />
+            )}
+            {added ? "Added" : "Add to quote list"}
+          </Button>
         </div>
 
         {!activeSku ? (
@@ -441,57 +464,26 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
           </p>
         ) : null}
 
-        <p className="mt-3 text-center text-xs text-faint md:text-left">
-          No payment, no checkout. Sending an inquiry just starts a WhatsApp
-          conversation with our team.
+        <p className="mt-4 text-sm text-muted">
+          Just a question?{" "}
+          <WhatsAppLink
+            context="product"
+            about={product.name}
+            path={`/products/${product.slug}${optionQuery}`}
+            className="font-medium text-ink underline underline-offset-4 hover:text-brand"
+          >
+            WhatsApp us
+          </WhatsAppLink>
         </p>
-        <div className="hidden md:block">
-          <InquirySent sent={sent} />
-        </div>
       </div>
 
-      {/* Actions — mobile sticky bar. The right column carries pb-24 so this
-          never covers content. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 p-3 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur-md md:hidden">
-        <div className="mb-2 flex items-baseline justify-between px-1">
-          <span className="text-xs text-muted">
-            {formatQty(quantity, product.unit, product.unitLabel)}
-          </span>
-          <span className="text-base font-semibold tabular-nums text-ink">
-            {priced.isPriceOnRequest ? "On request" : formatBDT(priced.lineTotal)}
-          </span>
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={!activeSku}
-            className={cn(
-              "inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border text-sm font-medium transition-all active:scale-[0.98]",
-              added
-                ? "border-success/30 bg-success/10 text-success"
-                : "border-line-strong bg-white text-ink",
-            )}
-          >
-            {added ? <Check className="size-4" aria-hidden /> : <ShoppingBag className="size-4" aria-hidden />}
-            {added ? "Added" : "Add"}
-          </button>
-          <button
-            type="button"
-            onClick={handleInquiry}
-            disabled={pending || !activeSku}
-            className="inline-flex h-11 flex-[2] items-center justify-center gap-2 rounded-lg bg-brand text-sm font-semibold text-white transition-all active:scale-[0.98] disabled:opacity-60"
-          >
-            {pending ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-            ) : (
-              <MessageCircle className="size-4" aria-hidden />
-            )}
-            Send inquiry
-          </button>
-        </div>
-        <InquirySent sent={sent} />
-      </div>
+      <MobileActionBar
+        href={requestHref}
+        onRequest={handleRequest}
+        context="product-bar"
+        about={product.name}
+        path={`/products/${product.slug}${optionQuery}`}
+      />
     </div>
   );
 }

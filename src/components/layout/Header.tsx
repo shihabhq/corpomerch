@@ -6,18 +6,20 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
+  ListChecks,
   Menu,
   MessageCircle,
   Phone,
   Search,
-  ShoppingBag,
   X,
 } from "lucide-react";
 
 import { useContact } from "@/components/layout/ContactProvider";
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
+import { ButtonLink, buttonClasses } from "@/components/ui";
 import { NAV_LINKS } from "@/data/site";
 import { startNavigation } from "@/store/navigation";
-import { useCartCount } from "@/store/cart";
+import { useQuoteCount } from "@/store/quote-list";
 import { cn, CONTAINER } from "@/lib/utils";
 import type { CategoryTreeDTO } from "@/types/catalog";
 
@@ -30,7 +32,7 @@ export function Header({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const cartCount = useCartCount();
+  const quoteCount = useQuoteCount();
   const contact = useContact();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -84,7 +86,7 @@ export function Header({
 
       <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur-md">
         {/* Row 1 — logo, search, actions */}
-        <div className={cn(CONTAINER, "flex h-16 items-center gap-3 sm:h-[72px] sm:gap-5")}>
+        <div className={cn(CONTAINER, "flex h-16 items-center gap-2 sm:h-[72px] sm:gap-5")}>
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
@@ -129,7 +131,7 @@ export function Header({
             </div>
           </form>
 
-          <div className="ml-auto flex items-center gap-1 sm:ml-0">
+          <div className="ml-auto flex items-center gap-1 sm:ml-0 ml:ml-auto">
             <a
               href={contact.phoneHref}
               className="hidden items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-body transition-colors hover:bg-surface hover:text-ink lg:flex"
@@ -138,18 +140,29 @@ export function Header({
               {contact.phoneDisplay}
             </a>
 
-            <Link
-              href="/cart"
-              className="relative rounded-lg p-2.5 text-ink transition-colors hover:bg-surface"
-              aria-label={`Inquiry list${cartCount ? `, ${cartCount} items` : ""}`}
-            >
-              <ShoppingBag className="size-5" />
-              {cartCount > 0 ? (
+            {quoteCount > 0 ? (
+              <Link
+                href="/quote-list"
+                className="relative rounded-lg p-2.5 text-ink transition-colors hover:bg-surface"
+                aria-label={`Quote list, ${quoteCount} item${quoteCount === 1 ? "" : "s"}`}
+              >
+                <ListChecks className="size-5" aria-hidden />
                 <span className="absolute right-0.5 top-0.5 flex size-4 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-white">
-                  {cartCount > 9 ? "9+" : cartCount}
+                  {quoteCount > 9 ? "9+" : quoteCount}
                 </span>
-              ) : null}
-            </Link>
+              </Link>
+            ) : null}
+
+            <ButtonLink
+              href="/request-quote"
+              size="sm"
+              className="px-3 sm:px-4"
+              aria-label="Request a quotation"
+            >
+              {/* The full text does not fit next to the list icon at 360px. */}
+              <span className="sm:hidden">Quotation</span>
+              <span className="hidden sm:inline">Request a quotation</span>
+            </ButtonLink>
           </div>
         </div>
 
@@ -220,15 +233,13 @@ export function Header({
               );
             })}
 
-            <a
-              href={`https://wa.me/${contact.whatsapp}`}
-              target="_blank"
-              rel="noopener noreferrer"
+            <WhatsAppLink
+              context="header"
               className="ml-auto flex items-center gap-2 py-3 text-sm font-semibold text-brand transition-colors hover:text-brand-dark"
             >
               <MessageCircle className="size-4" aria-hidden />
-              Get a quote on WhatsApp
-            </a>
+              WhatsApp us
+            </WhatsAppLink>
           </div>
         </div>
       </header>
@@ -324,15 +335,20 @@ export function Header({
             </div>
 
             <div className="border-t border-line p-4">
-              <a
-                href={`https://wa.me/${contact.whatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] text-sm font-semibold text-white"
+              <ButtonLink href="/request-quote" fullWidth>
+                Request a quotation
+              </ButtonLink>
+              <WhatsAppLink
+                context="menu"
+                className={buttonClasses({
+                  variant: "outline",
+                  fullWidth: true,
+                  className: "mt-2",
+                })}
               >
-                <MessageCircle className="size-4" aria-hidden />
-                Chat on WhatsApp
-              </a>
+                <MessageCircle className="size-4 text-[#1da851]" aria-hidden />
+                WhatsApp us
+              </WhatsAppLink>
               <a
                 href={contact.phoneHref}
                 className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-line text-sm font-medium text-ink"

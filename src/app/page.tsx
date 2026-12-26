@@ -12,7 +12,6 @@ import { JsonLd } from "@/components/shared/JsonLd";
 import { ButtonLink, Container, Section, SectionHeader } from "@/components/ui";
 import {
   getCategoryShowcase,
-  getContact,
   getFeaturedProducts,
   getPortfolioItems,
 } from "@/lib/queries";
@@ -50,18 +49,17 @@ const WHY_US = [
 ];
 
 export default async function HomePage() {
-  const [featured, categoryShowcase, portfolio, contact] = await Promise.all([
+  const [featured, categoryShowcase, portfolio] = await Promise.all([
     getFeaturedProducts(10),
     getCategoryShowcase(),
     getPortfolioItems(),
-    getContact(),
   ]);
 
   return (
     <>
       <JsonLd data={itemListSchema(featured, "Popular products at CorpoMerch")} />
 
-      <Hero products={featured} contact={contact} />
+      <Hero products={featured} />
 
       <Section>
         <Container>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { ButtonLink, Container } from "@/components/ui";
 import { getContact } from "@/lib/queries";
 
@@ -47,14 +48,13 @@ export async function NotFoundPage({
 
       <p className="mt-6 text-xs text-faint">
         Or WhatsApp us on{" "}
-        <a
-          href={`https://wa.me/${contact.whatsapp}`}
-          target="_blank"
-          rel="noopener noreferrer"
+        <WhatsAppLink
+          context="not-found"
+          about="a page I could not find"
           className="font-medium text-brand hover:underline"
         >
           {contact.phoneDisplay}
-        </a>
+        </WhatsAppLink>
       </p>
     </Container>
   );

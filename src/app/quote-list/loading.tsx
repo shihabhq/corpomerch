@@ -1,6 +1,6 @@
 import { Container, Skeleton } from "@/components/ui";
 
-/** /cart has no 404-capable descendants, so a skeleton is safe here. */
+/** /quote-list has no 404-capable descendants, so a skeleton is safe here. */
 export default function Loading() {
   return (
     <Container className="py-10">

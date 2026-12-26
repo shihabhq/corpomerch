@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { cn, CONTAINER } from "@/lib/utils";
 
 export { Button, ButtonLink, buttonClasses } from "./Button";
+export { ChoiceGroup, FieldError } from "./Choice";
 
 // ─── Layout ──────────────────────────────────────────────────────────────────
 

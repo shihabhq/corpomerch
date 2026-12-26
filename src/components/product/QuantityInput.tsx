@@ -1,49 +1,61 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Calculator, Minus, Plus } from "lucide-react";
 
 import { money } from "@/lib/pricing";
 import type { UnitKindLike } from "@/lib/pricing";
 import { cn, unitLabel } from "@/lib/utils";
 
+/** `null` is an empty field. Clearing it is only allowed with `allowEmpty`. */
 export function QuantityInput({
+  id,
   value,
   onChange,
+  allowEmpty = false,
   qtyStep,
   unit,
   unitLabelOverride,
 }: {
-  value: number;
-  onChange: (next: number) => void;
+  id?: string;
+  value: number | null;
+  onChange: (next: number | null) => void;
+  allowEmpty?: boolean;
   qtyStep: number;
   unit: UnitKindLike;
   unitLabelOverride?: string | null;
 }) {
-  // Local text state so the field can be empty or mid-edit without the parent
-  // snapping it back to a step on every keystroke.
-  const [text, setText] = useState(String(value));
-  useEffect(() => setText(String(value)), [value]);
+  // What is being typed, so the field can be empty or mid-edit without the
+  // parent snapping it back on every keystroke. null = not typing.
+  const [typed, setTyped] = useState<string | null>(null);
+  const text = typed ?? (value === null ? "" : String(value));
+
+  // Counts at once: tapping a button on an iPhone does not always leave the
+  // field first, and the quantity would be lost.
+  const type = (raw: string) => {
+    setTyped(raw);
+    const parsed = Number.parseFloat(raw);
+    if (parsed > 0) onChange(money(parsed));
+    else if (allowEmpty) onChange(null);
+  };
 
   const commit = (raw: string) => {
+    setTyped(null);
     const parsed = Number.parseFloat(raw);
     if (!Number.isFinite(parsed) || parsed <= 0) {
-      onChange(qtyStep);
-      setText(String(qtyStep));
+      onChange(allowEmpty ? null : qtyStep);
       return;
     }
-    const snapped = money(Math.max(qtyStep, parsed));
-    onChange(snapped);
-    setText(String(snapped));
+    onChange(money(Math.max(qtyStep, parsed)));
   };
 
   return (
     <div className="flex items-center rounded-lg border border-line-strong bg-white">
       <button
         type="button"
-        onClick={() => onChange(money(Math.max(qtyStep, value - qtyStep)))}
+        onClick={() => onChange(money(Math.max(qtyStep, (value ?? 0) - qtyStep)))}
         className="flex size-11 shrink-0 items-center justify-center rounded-l-lg text-ink transition-colors hover:bg-surface disabled:opacity-40"
-        disabled={value <= qtyStep}
+        disabled={value === null || value <= qtyStep}
         aria-label="Decrease quantity"
       >
         <Minus className="size-4" />
@@ -51,11 +63,15 @@ export function QuantityInput({
 
       <div className="flex min-w-0 flex-1 items-baseline justify-center gap-1.5 px-2">
         <input
+          id={id}
           type="text"
           inputMode="decimal"
           value={text}
-          onChange={(e) => setText(e.target.value)}
-          onBlur={(e) => commit(e.target.value)}
+          placeholder={allowEmpty ? "Quantity" : undefined}
+          onChange={(e) => type(e.target.value)}
+          onBlur={() => {
+            if (typed !== null) commit(typed);
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
@@ -63,16 +79,16 @@ export function QuantityInput({
             }
           }}
           aria-label="Quantity"
-          className="w-full min-w-0 bg-transparent py-2.5 text-center text-base font-semibold tabular-nums text-ink outline-none"
+          className="w-full min-w-0 bg-transparent py-2.5 text-center text-base font-semibold tabular-nums text-ink outline-none placeholder:font-normal placeholder:text-muted"
         />
         <span className="shrink-0 text-xs text-muted">
-          {unitLabel(unit, value, unitLabelOverride)}
+          {unitLabel(unit, value ?? 2, unitLabelOverride)}
         </span>
       </div>
 
       <button
         type="button"
-        onClick={() => onChange(money(value + qtyStep))}
+        onClick={() => onChange(money((value ?? 0) + qtyStep))}
         className="flex size-11 shrink-0 items-center justify-center rounded-r-lg text-ink transition-colors hover:bg-surface"
         aria-label="Increase quantity"
       >

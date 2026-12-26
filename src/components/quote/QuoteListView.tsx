@@ -2,27 +2,20 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import {
-  AlertTriangle,
-  Loader2,
-  MessageCircle,
-  ShoppingBag,
-  Trash2,
-} from "lucide-react";
+import { useMemo } from "react";
+import { AlertTriangle, ListChecks, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { QuantityInput } from "@/components/product/QuantityInput";
-import { InquirySent } from "@/components/shared/InquirySent";
-import { ButtonLink, EmptyState } from "@/components/ui";
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
+import { buttonClasses, ButtonLink, EmptyState } from "@/components/ui";
 import { money, resolvePrice } from "@/lib/pricing";
 import type { PricingModeLike, UnitKindLike } from "@/lib/pricing";
 import { PLACEHOLDER_IMAGE } from "@/lib/storage";
-import { useWhatsAppInquiry } from "@/lib/use-whatsapp-inquiry";
 import { cn, formatBDT, formatQty } from "@/lib/utils";
-import { useCartStore } from "@/store/cart";
+import { useQuoteList } from "@/store/quote-list";
 
-export interface CartPricingEntry {
+interface PricingEntry {
   skuId: string;
   priceOnRequest: boolean;
   moq: number | null;
@@ -39,24 +32,20 @@ export interface CartPricingEntry {
   };
 }
 
-export type CartPricingSource = Record<string, CartPricingEntry>;
+export type ListPricing = Record<string, PricingEntry>;
 
-export function CartView({ pricing }: { pricing: CartPricingSource }) {
-  const { send, pending, sent } = useWhatsAppInquiry();
-
-  const lines = useCartStore((s) => s.lines);
-  const hydrated = useCartStore((s) => s.hydrated);
-  const setQuantity = useCartStore((s) => s.setQuantity);
-  const setNote = useCartStore((s) => s.setNote);
-  const remove = useCartStore((s) => s.remove);
-  const clear = useCartStore((s) => s.clear);
-
-  const [contact, setContact] = useState({ name: "", company: "", phone: "" });
+export function QuoteListView({ pricing }: { pricing: ListPricing }) {
+  const lines = useQuoteList((s) => s.lines);
+  const hydrated = useQuoteList((s) => s.hydrated);
+  const setQuantity = useQuoteList((s) => s.setQuantity);
+  const setNote = useQuoteList((s) => s.setNote);
+  const remove = useQuoteList((s) => s.remove);
+  const clear = useQuoteList((s) => s.clear);
 
   /**
    * Prices are recomputed here on every render from server-supplied tier data —
    * never read back from localStorage. A price the admin edited yesterday shows
-   * correctly in a cart saved last week.
+   * correctly in a list saved last week.
    */
   const rows = useMemo(
     () =>
@@ -92,34 +81,6 @@ export function CartView({ pricing }: { pricing: CartPricingSource }) {
   const anyOnRequest = rows.some((r) => r.priced?.isPriceOnRequest ?? true);
   const staleRows = rows.filter((r) => !r.entry);
 
-  function handleSend() {
-    void send(
-      {
-        source: "CART",
-        items: rows
-          .filter((r) => r.entry)
-          .map((r) => ({
-            productId: r.entry!.product.id,
-            skuId: r.line.skuId,
-            quantity: r.line.quantity,
-            note: r.line.note,
-          })),
-        contact: {
-          name: contact.name || undefined,
-          company: contact.company || undefined,
-          phone: contact.phone || undefined,
-        },
-      },
-      [
-        "Hello CorpoMerch! I'd like a quote for:",
-        ...lines.map(
-          (l) => `${l.productName}, ${formatQty(l.quantity, l.unit, l.unitLabel)}`,
-        ),
-        ...[contact.name, contact.company, contact.phone].filter(Boolean),
-      ].join("\n"),
-    );
-  }
-
   // Render nothing product-specific until localStorage has been read, or the
   // server and client markup disagree and React logs a hydration error.
   if (!hydrated) {
@@ -138,11 +99,16 @@ export function CartView({ pricing }: { pricing: CartPricingSource }) {
   if (lines.length === 0) {
     return (
       <EmptyState
-        icon={<ShoppingBag className="size-10" />}
-        title="Your inquiry list is empty"
-        description="Add products as you browse and send them to us in one message. Nothing is charged and no account is needed."
+        icon={<ListChecks className="size-10" />}
+        title="Your quote list is empty"
+        description="Add items as you browse to ask for one quotation for all of them. If you already know what you need, send us a short brief."
         action={
-          <ButtonLink href="/products">Browse the catalogue</ButtonLink>
+          <div className="flex flex-wrap justify-center gap-3">
+            <ButtonLink href="/request-quote">Request a quotation</ButtonLink>
+            <ButtonLink href="/products" variant="outline">
+              Browse the catalogue
+            </ButtonLink>
+          </div>
         }
       />
     );
@@ -205,15 +171,16 @@ export function CartView({ pricing }: { pricing: CartPricingSource }) {
               {!entry ? (
                 <p className="mt-2 flex items-start gap-1.5 text-xs text-warning">
                   <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                  This item is no longer available. Remove it to continue.
+                  This item is no longer available.
                 </p>
               ) : (
                 <>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                     <div className="w-44">
                       <QuantityInput
-                        value={line.quantity}
-                        onChange={(q) => setQuantity(line.key, q)}
+                        value={line.quantity || null}
+                        onChange={(q) => setQuantity(line.key, q ?? 0)}
+                        allowEmpty
                         qtyStep={entry.product.qtyStep}
                         unit={entry.product.unit}
                         unitLabelOverride={entry.product.unitLabel}
@@ -282,7 +249,7 @@ export function CartView({ pricing }: { pricing: CartPricingSource }) {
 
       {/* Summary */}
       <aside className="rounded-xl border border-line bg-white p-5 shadow-sm lg:sticky lg:top-32">
-        <h2 className="text-base font-semibold text-ink">Send your inquiry</h2>
+        <h2 className="text-base font-semibold text-ink">Request a quotation</h2>
 
         <dl className="mt-4 space-y-2 text-sm">
           <div className="flex justify-between">
@@ -304,57 +271,32 @@ export function CartView({ pricing }: { pricing: CartPricingSource }) {
 
         <p className="mt-3 rounded-lg bg-surface px-3 py-2.5 text-xs leading-relaxed text-muted">
           An estimate from published bulk rates. Delivery, artwork and any
-          special finishing are confirmed in the final quote.
+          special finishing are confirmed in the quotation.
         </p>
 
-        <div className="mt-5 space-y-2.5">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-            Your details <span className="font-normal normal-case tracking-normal text-faint">(optional)</span>
-          </p>
-          {(
-            [
-              { key: "name", placeholder: "Your name" },
-              { key: "company", placeholder: "Company or organisation" },
-              { key: "phone", placeholder: "Phone number" },
-            ] as const
-          ).map((field) => (
-            <input
-              key={field.key}
-              type="text"
-              value={contact[field.key]}
-              onChange={(e) =>
-                setContact((c) => ({ ...c, [field.key]: e.target.value }))
-              }
-              placeholder={field.placeholder}
-              className="w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-faint focus:border-brand/40 focus:ring-2 focus:ring-brand/15"
-            />
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={handleSend}
-          disabled={pending || staleRows.length > 0}
-          className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-lg bg-brand text-sm font-semibold text-white shadow-sm transition-all hover:bg-brand-dark hover:shadow-md active:scale-[0.98] disabled:opacity-60"
-        >
-          {pending ? (
-            <Loader2 className="size-5 animate-spin" aria-hidden />
-          ) : (
-            <MessageCircle className="size-5" aria-hidden />
-          )}
-          {pending ? "Opening WhatsApp…" : "Send inquiry on WhatsApp"}
-        </button>
-
         {staleRows.length > 0 ? (
-          <p className="mt-2 text-center text-xs text-warning">
-            Remove the unavailable item{staleRows.length === 1 ? "" : "s"} first.
+          <p className="mt-4 text-sm text-warning">
+            {staleRows.length === 1
+              ? "One item is no longer available and will be left out."
+              : `${staleRows.length} items are no longer available and will be left out.`}
           </p>
-        ) : (
-          <p className="mt-2 text-center text-xs text-faint">
-            No payment, no account. This just starts a conversation.
-          </p>
-        )}
-        <InquirySent sent={sent} />
+        ) : null}
+
+        <ButtonLink href="/request-quote" size="lg" fullWidth className="mt-5">
+          Request a quotation
+        </ButtonLink>
+        <WhatsAppLink
+          context="quote-list"
+          about="the items in my quote list"
+          path="/"
+          className={buttonClasses({
+            variant: "outline",
+            fullWidth: true,
+            className: "mt-2",
+          })}
+        >
+          WhatsApp us
+        </WhatsAppLink>
       </aside>
     </div>
   );

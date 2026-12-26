@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
+import { ButtonLink, buttonClasses } from "@/components/ui";
 import { FOOTER_SECTIONS, SITE, type ContactInfo } from "@/data/site";
 import { cn, CONTAINER } from "@/lib/utils";
 
@@ -21,22 +23,25 @@ export function Footer({ contact }: { contact: ContactInfo }) {
         >
           <div className="max-w-xl">
             <h2 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-              Need a quote for your next event?
+              Tell us what you need
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Send us your quantity and deadline on WhatsApp. We usually reply
-              within a couple of hours on working days.
+              Four quick answers and your brief is written out in WhatsApp. We
+              usually reply within a couple of hours on working days.
             </p>
           </div>
-          <a
-            href={`https://wa.me/${contact.whatsapp}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-12 shrink-0 items-center gap-2.5 rounded-lg bg-[#25D366] px-6 text-sm font-semibold text-white transition-all hover:bg-[#1da851] active:scale-[0.98]"
-          >
-            <MessageCircle className="size-5" aria-hidden />
-            Message us on WhatsApp
-          </a>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <ButtonLink href="/request-quote" size="lg">
+              Request a quotation
+            </ButtonLink>
+            <WhatsAppLink
+              context="footer"
+              className={buttonClasses({ variant: "outline", size: "lg" })}
+            >
+              <MessageCircle className="size-5 text-[#1da851]" aria-hidden />
+              WhatsApp us
+            </WhatsAppLink>
+          </div>
         </div>
       </div>
 

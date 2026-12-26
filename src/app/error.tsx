@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
 import { useContact } from "@/components/layout/ContactProvider";
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { ButtonLink, Container } from "@/components/ui";
 
 export default function Error({
@@ -49,14 +50,13 @@ export default function Error({
 
       <p className="mt-6 text-xs text-faint">
         Or WhatsApp us on{" "}
-        <a
-          href={`https://wa.me/${contact.whatsapp}`}
-          target="_blank"
-          rel="noopener noreferrer"
+        <WhatsAppLink
+          context="error-page"
+          about="a problem on your website"
           className="font-medium text-brand hover:underline"
         >
           {contact.phoneDisplay}
-        </a>
+        </WhatsAppLink>
         {error.digest ? (
           <>
             {" · "}

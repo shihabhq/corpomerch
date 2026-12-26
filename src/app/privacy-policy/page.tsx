@@ -14,7 +14,7 @@ export const metadata: Metadata = buildMetadata({
   path: "/privacy-policy",
 });
 
-const UPDATED = "9 August 2026";
+const UPDATED = "26 December 2026";
 
 export default async function PrivacyPolicyPage() {
   const contact = await getContact();
@@ -29,29 +29,37 @@ export default async function PrivacyPolicyPage() {
         <p>
           We do not have user accounts, we do not take payments on this website,
           and we do not sell data to anyone. The only personal information we
-          hold is what you choose to send us when you ask for a quote.
+          hold is what you choose to send us when you ask for a quotation, and how
+          you first reached this website.
         </p>
       </LegalSection>
 
       <LegalSection heading="What we collect">
-        <p>When you send an inquiry from this site, we record:</p>
+        <p>When you send a brief from this site, we record:</p>
         <ul>
           <li>
-            The products, options and quantities you selected, and the prices
-            shown at the time.
+            What the request is for, and the products, options and quantities
+            you chose, with the prices shown at the time.
           </li>
           <li>
-            Any name, company, phone number or note you typed into the inquiry
-            form. All of these fields are optional.
+            Your name and your company, and anything else you filled in: phone
+            number, date needed, budget, delivery, artwork, notes and how you
+            heard about us. To share none of this, skip the form and message us
+            on WhatsApp instead.
           </li>
           <li>
             Basic technical information about the request: your browser&apos;s
-            user-agent string and the page you came from, used to spot abuse
-            and to understand which pages generate inquiries.
+            user-agent string and the page you sent it from, used to spot abuse
+            and to understand which pages bring requests.
+          </li>
+          <li>
+            How you first reached us: the first page you opened, the website
+            that linked to it (for example Google or ChatGPT), and any campaign
+            tags in that link. We use this to learn which channels work.
           </li>
         </ul>
         <p>
-          Once the inquiry opens WhatsApp, the conversation itself takes place on
+          Once the brief opens in WhatsApp, the conversation itself takes place on
           WhatsApp and is subject to their privacy policy, not ours.
         </p>
       </LegalSection>
@@ -75,11 +83,20 @@ export default async function PrivacyPolicyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection heading="Cookies">
+      <LegalSection heading="Cookies and browser storage">
         <p>
-          Your inquiry list is stored in your own browser&apos;s local storage so
-          it survives a page refresh. It never leaves your device until you press
-          Send Inquiry. We do not use advertising cookies or cross-site trackers.
+          We do not use advertising cookies or cross-site trackers. Your own
+          browser keeps three things, and they stay on your device until you
+          send a brief:
+        </p>
+        <ul>
+          <li>Your quote list, until you clear it.</li>
+          <li>The brief you are writing, until you close the tab.</li>
+          <li>How you first reached us, for up to 90 days.</li>
+        </ul>
+        <p>
+          We count page visits and taps on the WhatsApp links with Vercel Web
+          Analytics, which does not use cookies and does not tell us who you are.
         </p>
       </LegalSection>
 

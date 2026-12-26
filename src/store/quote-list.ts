@@ -6,15 +6,15 @@ import { persist } from "zustand/middleware";
 import type { UnitKindLike } from "@/lib/pricing";
 
 /**
- * The cart stores WHAT was configured, never WHAT IT COST.
+ * The quote list stores WHAT was configured, never WHAT IT COST.
  *
  * Prices are re-resolved from the database on every render (and again,
- * authoritatively, on the server when the inquiry is submitted). A cart
- * persisted last week must reflect a price the admin edited yesterday, and a
+ * authoritatively, on the server when the brief is sent). A list
+ * saved last week must reflect a price the admin edited yesterday, and a
  * user editing localStorage must not be able to change what we quote.
  */
 
-export interface CartLine {
+export interface QuoteLine {
   /** `${productId}:${skuId}` — one line per configured combination. */
   key: string;
   productId: string;
@@ -35,10 +35,10 @@ export interface CartLine {
   addedAt: number;
 }
 
-interface CartState {
-  lines: CartLine[];
+interface QuoteListState {
+  lines: QuoteLine[];
   hydrated: boolean;
-  add: (line: Omit<CartLine, "key" | "addedAt">) => void;
+  add: (line: Omit<QuoteLine, "key" | "addedAt">) => void;
   setQuantity: (key: string, quantity: number) => void;
   setNote: (key: string, note: string) => void;
   remove: (key: string) => void;
@@ -47,7 +47,7 @@ interface CartState {
 
 export const lineKey = (productId: string, skuId: string) => `${productId}:${skuId}`;
 
-export const useCartStore = create<CartState>()(
+export const useQuoteList = create<QuoteListState>()(
   persist(
     (set) => ({
       lines: [],
@@ -97,12 +97,13 @@ export const useCartStore = create<CartState>()(
       clear: () => set({ lines: [] }),
     }),
     {
+      // The old name, so lists saved before the rename are kept.
       name: "corpomerch-cart",
       version: 1,
       partialize: (state) => ({ lines: state.lines }),
       onRehydrateStorage: () => (state) => {
         // Lets components render a stable server/client tree and only show real
-        // counts once localStorage has been read — otherwise the cart badge
+        // counts once localStorage has been read — otherwise the list badge
         // hydration-mismatches on every page load.
         if (state) state.hydrated = true;
       },
@@ -110,5 +111,5 @@ export const useCartStore = create<CartState>()(
   ),
 );
 
-export const useCartCount = () =>
-  useCartStore((s) => (s.hydrated ? s.lines.length : 0));
+export const useQuoteCount = () =>
+  useQuoteList((s) => (s.hydrated ? s.lines.length : 0));

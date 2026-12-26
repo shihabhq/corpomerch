@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+import { buildShortMessage, whatsAppUrl } from "@/lib/whatsapp";
+
 /**
  * Last-resort boundary: catches failures in the root layout itself — which is
  * a real possibility here, because the layout queries the database for the
@@ -9,7 +11,7 @@ import { useEffect } from "react";
  * the layout and so cannot catch those.
  *
  * It REPLACES the root layout, so it renders its own <html>/<body> and cannot
- * assume the fonts or Tailwind theme loaded. Inline styles, no imports.
+ * assume the fonts or Tailwind theme loaded. Inline styles, no components.
  */
 export default function GlobalError({
   error,
@@ -82,7 +84,9 @@ export default function GlobalError({
               Try again
             </button>
             <a
-              href="https://wa.me/8801633584905"
+              // Not a WhatsAppLink: this replaces the whole page, so there is
+              // no router or saved contact number to read.
+              href={whatsAppUrl(buildShortMessage("a problem on your website"))}
               style={{
                 height: "2.75rem",
                 padding: "0 1.5rem",

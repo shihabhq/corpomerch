@@ -1,3 +1,4 @@
+import { slugify } from "@/lib/utils";
 import type { ProductDetailDTO } from "@/types/catalog";
 
 /**
@@ -22,4 +23,27 @@ export function resolveSelection(
   }
 
   return selection;
+}
+
+/** The chosen options of a SKU, in order, and the query that reproduces them. */
+export function describeVariant(
+  optionValues: {
+    option: { name: string; position: number };
+    optionValue: { label: string; valueCode: string };
+  }[]
+): { options: { option: string; value: string }[]; optionQuery: string } {
+  const sorted = [...optionValues].sort(
+    (a, b) => a.option.position - b.option.position
+  );
+  const query = new URLSearchParams(
+    sorted.map((v) => [slugify(v.option.name), v.optionValue.valueCode])
+  ).toString();
+
+  return {
+    options: sorted.map((v) => ({
+      option: v.option.name,
+      value: v.optionValue.label,
+    })),
+    optionQuery: query ? `?${query}` : "",
+  };
 }

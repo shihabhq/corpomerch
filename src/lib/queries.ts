@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { toContactInfo } from "@/lib/contact";
 import { imageUrl } from "@/lib/storage";
 import { slugify } from "@/lib/utils";
+import { describeVariant } from "@/lib/variant-selection";
 import type {
   CategoryShowcaseDTO,
   CategoryTreeDTO,
@@ -215,6 +216,31 @@ export async function getRelatedProducts(
     take: limit,
   });
   return rows.map(toCard);
+}
+
+/** Names every orderable variant, so the brief can show the one it was opened for. */
+export async function getBriefCatalogue() {
+  const skus = await prisma.sku.findMany({
+    where: { isActive: true, deletedAt: null, product: PUBLISHED },
+    select: {
+      id: true,
+      optionValues: {
+        select: {
+          option: { select: { name: true, position: true } },
+          optionValue: { select: { label: true, valueCode: true } },
+        },
+      },
+      product: {
+        select: { name: true, slug: true, unit: true, unitLabel: true },
+      },
+    },
+  });
+  return Object.fromEntries(
+    skus.map(({ id, product, optionValues }) => [
+      id,
+      { ...product, ...describeVariant(optionValues) },
+    ])
+  );
 }
 
 /** Cached per render: metadata and the page both need it. */
@@ -542,6 +568,7 @@ export async function getPortfolioItems() {
       slug: true,
       title: true,
       client: true,
+      clientApproved: true,
       eventType: true,
       summary: true,
       coverPath: true,
@@ -550,8 +577,9 @@ export async function getPortfolioItems() {
     },
   });
 
-  return rows.map((row) => ({
+  return rows.map(({ clientApproved, ...row }) => ({
     ...row,
+    client: clientApproved ? row.client : null,
     gallery: toGallery(row.gallery),
     imageCount: toGallery(row.gallery).length,
   }));
@@ -577,7 +605,7 @@ export const getPortfolioItem = cache(async (slug: string) => {
     id: row.id,
     slug: row.slug,
     title: row.title,
-    client: row.client,
+    client: row.clientApproved ? row.client : null,
     eventType: row.eventType,
     summary: row.summary,
     description: row.description,

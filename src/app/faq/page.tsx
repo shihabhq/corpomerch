@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container, Section } from "@/components/ui";
 import { getContact, getFaqs } from "@/lib/queries";
@@ -89,14 +90,12 @@ export default async function FaqPage() {
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-body">
               Message us on WhatsApp at{" "}
-              <a
-                href={`https://wa.me/${contact.whatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <WhatsAppLink
+                context="faq"
                 className="font-medium text-brand hover:underline"
               >
                 {contact.phoneDisplay}
-              </a>{" "}
+              </WhatsAppLink>{" "}
               or email{" "}
               <a
                 href={`mailto:${contact.email}`}
