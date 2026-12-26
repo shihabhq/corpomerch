@@ -2,10 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
-import { CONTACT, FOOTER_SECTIONS, SITE } from "@/data/site";
+import { FOOTER_SECTIONS, SITE, type ContactInfo } from "@/data/site";
 import { cn, CONTAINER } from "@/lib/utils";
 
-export function Footer() {
+export function Footer({ contact }: { contact: ContactInfo }) {
   const year = new Date().getFullYear();
 
   return (
@@ -29,7 +29,7 @@ export function Footer() {
             </p>
           </div>
           <a
-            href={`https://wa.me/${CONTACT.whatsapp}`}
+            href={`https://wa.me/${contact.whatsapp}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-12 shrink-0 items-center gap-2.5 rounded-lg bg-[#25D366] px-6 text-sm font-semibold text-white transition-all hover:bg-[#1da851] active:scale-[0.98]"
@@ -49,7 +49,7 @@ export function Footer() {
             <div className="col-span-2 lg:col-span-2">
               <Image
                 src="/assets/logo-white.png"
-                alt="CorpoMerch by Backstage"
+                alt="CorpoMerch"
                 width={256}
                 height={144}
                 className="h-9 w-auto"
@@ -62,33 +62,50 @@ export function Footer() {
 
               <address className="mt-6 space-y-3 not-italic">
                 <a
-                  href={CONTACT.mapUrl}
+                  href={contact.mapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-start gap-2.5 text-[15px] font-medium text-white/85 transition-colors hover:text-white"
                 >
                   <MapPin className="mt-0.5 size-4 shrink-0 text-white" aria-hidden />
                   <span>
-                    {CONTACT.addressLine}
+                    {contact.addressLine}
                     <br />
-                    {CONTACT.addressCity} {CONTACT.addressPostcode}, {CONTACT.addressCountry}
+                    {contact.addressCity}
                   </span>
                 </a>
                 <a
-                  href={CONTACT.phoneHref}
+                  href={contact.phoneHref}
                   className="flex items-center gap-2.5 text-[15px] font-medium text-white/85 transition-colors hover:text-white"
                 >
                   <Phone className="size-4 shrink-0 text-white" aria-hidden />
-                  {CONTACT.phoneDisplay}
+                  {contact.phoneDisplay}
                 </a>
                 <a
-                  href={`mailto:${CONTACT.email}`}
+                  href={`mailto:${contact.email}`}
                   className="flex items-center gap-2.5 text-[15px] font-medium text-white/85 transition-colors hover:text-white"
                 >
                   <Mail className="size-4 shrink-0 text-white" aria-hidden />
-                  {CONTACT.email}
+                  {contact.email}
                 </a>
               </address>
+
+              {contact.socials.length > 0 ? (
+                <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                  {contact.socials.map((social) => (
+                    <li key={social.label}>
+                      <a
+                        href={social.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[15px] font-medium text-white/85 underline underline-offset-4 transition-colors hover:text-white"
+                      >
+                        {social.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
 
             {FOOTER_SECTIONS.map((section) => (
@@ -121,9 +138,9 @@ export function Footer() {
             )}
           >
             <p className="text-sm font-medium text-white/80">
-              © {year} {SITE.name}, a {SITE.legalName} brand. All rights reserved.
+              © {year} {SITE.name}. All rights reserved.
             </p>
-            <p className="text-sm font-medium text-white/70">{CONTACT.hours}</p>
+            <p className="text-sm font-medium text-white/70">{contact.hours}</p>
           </div>
         </div>
       </div>

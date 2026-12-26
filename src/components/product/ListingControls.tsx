@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 
+import { useUrlQuery, writeUrlQuery } from "@/lib/url-query";
 import { cn } from "@/lib/utils";
 import type { CategoryTreeDTO } from "@/types/catalog";
 
 /**
- * All listing state lives in the URL, so a filtered view is shareable,
- * back-button-correct and indexable. Nothing here holds filter state in React
- * beyond the mobile sheet's open/closed flag.
+ * All listing state lives in the URL, so a filtered view is shareable and
+ * back-button-correct. Nothing here holds filter state in React beyond the
+ * mobile sheet's open/closed flag.
  */
 
 const SORTS = [
@@ -41,30 +41,13 @@ const MOQ_BANDS = [
   { value: "100", label: "100 or fewer" },
 ] as const;
 
-function useParamWriter() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+const useFilterParams = () => new URLSearchParams(useUrlQuery());
 
-  return useCallback(
-    (updates: Record<string, string | null>) => {
-      const params = new URLSearchParams(searchParams.toString());
-      for (const [key, value] of Object.entries(updates)) {
-        if (value === null || value === "") params.delete(key);
-        else params.set(key, value);
-      }
-      // Any filter change invalidates the current page number.
-      if (!("page" in updates)) params.delete("page");
-      const qs = params.toString();
-      router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-    },
-    [router, pathname, searchParams],
-  );
-}
+const write = (updates: Record<string, string | null>) =>
+  writeUrlQuery(updates, "push");
 
 export function SortSelect() {
-  const searchParams = useSearchParams();
-  const write = useParamWriter();
+  const searchParams = useFilterParams();
   const current = searchParams.get("sort") ?? "featured";
 
   return (
@@ -147,8 +130,7 @@ export function FilterPanel({
   /** Set on a category page — that facet is fixed and hidden. */
   lockedCategory?: string;
 }) {
-  const searchParams = useSearchParams();
-  const write = useParamWriter();
+  const searchParams = useFilterParams();
 
   const unit = searchParams.get("unit");
   const price = searchParams.get("price");

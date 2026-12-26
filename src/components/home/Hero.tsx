@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, MessageCircle, ShieldCheck } from "lucide-react";
 
 import { ButtonLink } from "@/components/ui";
-import { CONTACT, TRUST_STATS } from "@/data/site";
+import type { ContactInfo } from "@/data/site";
 import { PLACEHOLDER_IMAGE } from "@/lib/storage";
 import { cn, CONTAINER } from "@/lib/utils";
 import type { ProductCardDTO } from "@/types/catalog";
@@ -46,7 +46,13 @@ function pickDiverseTiles(products: ProductCardDTO[], count: number) {
   return picked;
 }
 
-export function Hero({ products }: { products: ProductCardDTO[] }) {
+export function Hero({
+  products,
+  contact,
+}: {
+  products: ProductCardDTO[];
+  contact: ContactInfo;
+}) {
   const tiles = pickDiverseTiles(products, 4);
 
   return (
@@ -84,7 +90,7 @@ export function Hero({ products }: { products: ProductCardDTO[] }) {
                 <ArrowRight className="size-4" aria-hidden />
               </ButtonLink>
               <a
-                href={`https://wa.me/${CONTACT.whatsapp}`}
+                href={`https://wa.me/${contact.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-12 items-center gap-2.5 rounded-lg border border-line-strong bg-white px-6 text-base font-medium text-ink transition-all hover:border-ink hover:bg-surface active:scale-[0.98]"
@@ -93,22 +99,6 @@ export function Hero({ products }: { products: ProductCardDTO[] }) {
                 Get a quote
               </a>
             </div>
-
-            <dl className="mt-10 grid max-w-lg grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-              {TRUST_STATS.map((stat) => (
-                <div key={stat.label}>
-                  <dt className="sr-only">{stat.label}</dt>
-                  <dd>
-                    <span className="block text-xl font-semibold tabular-nums text-ink sm:text-2xl">
-                      {stat.value}
-                    </span>
-                    <span className="mt-0.5 block text-[11px] leading-tight text-muted">
-                      {stat.label}
-                    </span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
           </div>
 
           {/* Square collage */}

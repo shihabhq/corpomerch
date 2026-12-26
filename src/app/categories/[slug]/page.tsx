@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
-import {
-  parseListingParams,
-  ProductListing,
-} from "@/components/product/ProductListing";
+import { ProductListing } from "@/components/product/ProductListing";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container } from "@/components/ui";
 import {
@@ -14,7 +11,13 @@ import {
   getCategoryTree,
   listProducts,
 } from "@/lib/queries";
-import { breadcrumbSchema, buildMetadata, itemListSchema } from "@/lib/seo";
+import { getRedirectTarget } from "@/lib/redirects";
+import {
+  breadcrumbSchema,
+  buildMetadata,
+  itemListSchema,
+  notFoundMetadata,
+} from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -29,9 +32,7 @@ export async function generateMetadata(
   const { slug } = await props.params;
   const category = await getCategory(slug);
 
-  if (!category) {
-    return { title: "Category not found", robots: { index: false, follow: true } };
-  }
+  if (!category) return notFoundMetadata("Category not found");
 
   return buildMetadata({
     title:
@@ -49,14 +50,17 @@ export default async function CategoryPage(
   props: PageProps<"/categories/[slug]">,
 ) {
   const { slug } = await props.params;
-  const searchParams = await props.searchParams;
-  const params = parseListingParams(searchParams);
 
   const category = await getCategory(slug);
-  if (!category) notFound();
+  if (!category) {
+    const target = await getRedirectTarget(`/categories/${slug}`);
+    if (target) permanentRedirect(target);
+    notFound();
+  }
 
-  const [result, categories] = await Promise.all([
-    listProducts({ ...params, categorySlug: slug }),
+  // Filters are applied in the browser, so this page can be cached.
+  const [products, categories] = await Promise.all([
+    listProducts({ categorySlug: slug }),
     getCategoryTree(),
   ]);
 
@@ -78,7 +82,7 @@ export default async function CategoryPage(
             "@type": "CollectionPage",
             name: category.name,
             description: category.description ?? undefined,
-            mainEntity: itemListSchema(result.products, category.name),
+            mainEntity: itemListSchema(products, category.name),
           },
           breadcrumbSchema(crumbs.map((c) => ({ name: c.label, url: c.href }))),
         ]}
@@ -115,14 +119,9 @@ export default async function CategoryPage(
       </Container>
 
       <ProductListing
-        products={result.products}
-        total={result.total}
-        page={result.page}
-        pageCount={result.pageCount}
+        products={products}
         categories={categories}
         lockedCategory={slug}
-        basePath={`/categories/${slug}`}
-        searchParams={searchParams}
         emptyTitle={`Nothing in ${category.name} matches those filters`}
       />
     </>

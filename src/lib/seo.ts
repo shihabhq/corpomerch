@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 
-import { CONTACT, SITE } from "@/data/site";
+import { SITE, type ContactInfo } from "@/data/site";
+import { splitBrand } from "@/lib/seo-text";
+import { absoluteUrl } from "@/lib/url";
 import { toPlainText, truncate } from "@/lib/utils";
 import type { ProductDetailDTO } from "@/types/catalog";
-
-export const absoluteUrl = (path = "/") =>
-  new URL(path, SITE.url).toString();
 
 /** Default social-share card, used whenever a page does not supply its own
  * (product pages pass their real product photos instead). */
@@ -16,26 +15,32 @@ const DEFAULT_OG_IMAGE = absoluteUrl("/assets/seo-image.png");
 
 // ─── Organisation / site level ───────────────────────────────────────────────
 
-export function organizationSchema() {
+export function organizationSchema(contact: ContactInfo) {
+  // "Dhaka 1205, Bangladesh" is one field in the admin.
+  const [, locality, postalCode] =
+    contact.addressCity.match(/^([^,\d]+?)\s*(\d{4})?(?:,|$)/) ?? [];
+
   return {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "@id": absoluteUrl("/#organization"),
     name: SITE.name,
-    legalName: SITE.legalName,
     description: SITE.description,
-    url: SITE.url,
+    url: absoluteUrl("/"),
     logo: absoluteUrl("/assets/logo.png"),
     image: absoluteUrl("/assets/logo.png"),
-    telephone: CONTACT.phoneDisplay,
-    email: CONTACT.email,
+    telephone: contact.phoneDisplay,
+    email: contact.email,
+    ...(contact.socials.length
+      ? { sameAs: contact.socials.map((s) => s.url) }
+      : {}),
     priceRange: "৳৳",
     currenciesAccepted: "BDT",
     address: {
       "@type": "PostalAddress",
-      streetAddress: CONTACT.addressLine,
-      addressLocality: CONTACT.addressCity,
-      postalCode: CONTACT.addressPostcode,
+      streetAddress: contact.addressLine,
+      addressLocality: locality ?? contact.addressCity,
+      ...(postalCode ? { postalCode } : {}),
       addressCountry: "BD",
     },
     geo: {
@@ -68,13 +73,13 @@ export function websiteSchema() {
     "@type": "WebSite",
     "@id": absoluteUrl("/#website"),
     name: SITE.name,
-    url: SITE.url,
+    url: absoluteUrl("/"),
     publisher: { "@id": absoluteUrl("/#organization") },
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${SITE.url}/search?q={search_term_string}`,
+        urlTemplate: `${absoluteUrl("/search")}?q={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },
@@ -98,15 +103,17 @@ export function breadcrumbSchema(items: { name: string; url?: string }[]) {
 
 /**
  * AggregateOffer, not Offer — the price genuinely is a range across quantity
- * tiers and SKUs, and claiming a single price would be wrong. Products with no
- * published price get no `offers` node at all rather than a fabricated one.
+ * tiers and SKUs, and claiming a single price would be wrong. Returns null for
+ * a product with no published price: Google treats a Product without an offer
+ * as invalid, and we never invent a price.
  */
 export function productSchema(product: ProductDetailDTO, imageUrls: string[]) {
-  const hasPrice =
-    product.pricingMode !== "ON_REQUEST" && product.minUnitPrice !== null;
+  if (product.pricingMode === "ON_REQUEST" || product.minUnitPrice === null) {
+    return null;
+  }
 
   const offerCount = product.skus.filter(
-    (s) => !s.priceOnRequest && s.priceTiers.length > 0,
+    (s) => !s.priceOnRequest && s.priceTiers.length > 0
   ).length;
 
   return {
@@ -115,7 +122,7 @@ export function productSchema(product: ProductDetailDTO, imageUrls: string[]) {
     "@id": absoluteUrl(`/products/${product.slug}#product`),
     name: product.name,
     description: toPlainText(
-      product.shortDescription ?? product.description ?? product.name,
+      product.shortDescription ?? product.description ?? product.name
     ),
     image: imageUrls,
     sku: product.skus[0]?.skuCode ?? product.slug,
@@ -130,32 +137,28 @@ export function productSchema(product: ProductDetailDTO, imageUrls: string[]) {
           })),
         }
       : {}),
-    ...(hasPrice
-      ? {
-          offers: {
-            "@type": "AggregateOffer",
-            priceCurrency: product.currency,
-            lowPrice: product.minUnitPrice,
-            highPrice: product.maxUnitPrice ?? product.minUnitPrice,
-            offerCount: Math.max(1, offerCount),
-            availability: "https://schema.org/InStock",
-            seller: { "@id": absoluteUrl("/#organization") },
-            eligibleQuantity: product.effectiveMoq
-              ? {
-                  "@type": "QuantitativeValue",
-                  minValue: product.effectiveMoq,
-                  unitText: product.unitLabel ?? product.unit.toLowerCase(),
-                }
-              : undefined,
-          },
-        }
-      : {}),
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: product.currency,
+      lowPrice: product.minUnitPrice,
+      highPrice: product.maxUnitPrice ?? product.minUnitPrice,
+      offerCount: Math.max(1, offerCount),
+      availability: "https://schema.org/InStock",
+      seller: { "@id": absoluteUrl("/#organization") },
+      eligibleQuantity: product.effectiveMoq
+        ? {
+            "@type": "QuantitativeValue",
+            minValue: product.effectiveMoq,
+            unitText: product.unitLabel ?? product.unit.toLowerCase(),
+          }
+        : undefined,
+    },
   };
 }
 
 export function itemListSchema(
   items: { name: string; slug: string }[],
-  listName: string,
+  listName: string
 ) {
   return {
     "@context": "https://schema.org",
@@ -185,8 +188,16 @@ export function faqSchema(faqs: { question: string; answer: string }[]) {
 
 // ─── Metadata helper ─────────────────────────────────────────────────────────
 
-export function buildMetadata({
+/** For not-found.tsx files. Without it a 404 inherits the homepage's metadata. */
+export const notFoundMetadata = (title: string): Metadata => ({
   title,
+  description: "This page does not exist or has moved.",
+  robots: { index: false, follow: true },
+  openGraph: { title, images: [DEFAULT_OG_IMAGE] },
+});
+
+export function buildMetadata({
+  title: rawTitle,
   description,
   path,
   images,
@@ -199,11 +210,13 @@ export function buildMetadata({
   noIndex?: boolean;
 }): Metadata {
   const url = absoluteUrl(path);
+  const { title, hasBrand } = splitBrand(rawTitle, SITE.name);
   const desc = truncate(toPlainText(description), 158);
   const shareImages = images?.length ? images : [DEFAULT_OG_IMAGE];
 
   return {
-    title,
+    // The layout template adds the brand, so skip it when it is already there.
+    title: hasBrand ? { absolute: title } : title,
     description: desc,
     alternates: { canonical: url },
     ...(noIndex ? { robots: { index: false, follow: true } } : {}),

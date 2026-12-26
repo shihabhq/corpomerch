@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { SITE } from "@/data/site";
+import { absoluteUrl, SITE_ORIGIN } from "@/lib/url";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -12,7 +12,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/cart"],
       },
     ],
-    sitemap: `${SITE.url}/sitemap.xml`,
-    host: SITE.url,
+    sitemap: absoluteUrl("/sitemap.xml"),
+    host: SITE_ORIGIN,
   };
 }

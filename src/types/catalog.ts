@@ -83,6 +83,9 @@ export interface ProductCardDTO {
   image: ProductImageDTO | null;
   primaryCategory: { slug: string; name: string } | null;
   variantCount: number;
+  /** True when the visitor has something to choose, such as size or material. */
+  hasOptions: boolean;
+  publishedAt: string | null;
 }
 
 /** The full product detail payload. */

@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 
 import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container, Section } from "@/components/ui";
-import { CONTACT } from "@/data/site";
-import { getFaqs } from "@/lib/queries";
+import { getContact, getFaqs } from "@/lib/queries";
 import { buildMetadata, faqSchema } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -23,7 +22,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export default async function FaqPage() {
-  const faqs = await getFaqs();
+  const [faqs, contact] = await Promise.all([getFaqs(), getContact()]);
 
   const grouped = faqs.reduce<Record<string, typeof faqs>>((acc, faq) => {
     const key = faq.category ?? "other";
@@ -91,19 +90,19 @@ export default async function FaqPage() {
             <p className="mt-1.5 text-sm leading-relaxed text-body">
               Message us on WhatsApp at{" "}
               <a
-                href={`https://wa.me/${CONTACT.whatsapp}`}
+                href={`https://wa.me/${contact.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-medium text-brand hover:underline"
               >
-                {CONTACT.phoneDisplay}
+                {contact.phoneDisplay}
               </a>{" "}
               or email{" "}
               <a
-                href={`mailto:${CONTACT.email}`}
+                href={`mailto:${contact.email}`}
                 className="font-medium text-brand hover:underline"
               >
-                {CONTACT.email}
+                {contact.email}
               </a>
               .
             </p>

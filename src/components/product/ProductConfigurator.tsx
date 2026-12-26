@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   Check,
@@ -13,14 +13,18 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { sendInquiry } from "@/app/actions/inquiry";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { QuantityInput, SqftCalculator } from "@/components/product/QuantityInput";
 import { TierTable } from "@/components/product/TierTable";
 import { VariantSelector } from "@/components/product/VariantSelector";
+import { InquirySent } from "@/components/shared/InquirySent";
 import { Badge } from "@/components/ui";
 import { buildTierRanges, resolvePrice } from "@/lib/pricing";
+import { absoluteUrl } from "@/lib/url";
+import { useUrlQuery, writeUrlQuery } from "@/lib/url-query";
+import { useWhatsAppInquiry } from "@/lib/use-whatsapp-inquiry";
 import { cn, formatBDT, formatQty, unitLabel } from "@/lib/utils";
+import { resolveSelection } from "@/lib/variant-selection";
 import { lineKey, useCartStore } from "@/store/cart";
 import type { ProductDetailDTO } from "@/types/catalog";
 
@@ -29,22 +33,20 @@ import type { ProductDetailDTO } from "@/types/catalog";
  * axis-1 value has to change both at once.
  *
  * Selection lives in the URL query string (?material=wood&width=20mm) so a
- * configured spec is linkable, shareable and crawlable. The server component
- * reads the same params to render the correct initial state.
+ * configured spec is linkable and shareable. The page is cached, so the server
+ * always renders the default variant and the browser applies the query string.
  */
-export function ProductConfigurator({
-  product,
-  initialSelection,
-}: {
-  product: ProductDetailDTO;
-  /** optionId -> optionValueId, resolved server-side from searchParams. */
-  initialSelection: Record<string, string>;
-}) {
+export function ProductConfigurator({ product }: { product: ProductDetailDTO }) {
   const router = useRouter();
   const addToCart = useCartStore((s) => s.add);
-  const [pending, startTransition] = useTransition();
+  const { send, pending, sent } = useWhatsAppInquiry();
 
-  const [selection, setSelection] = useState(initialSelection);
+  const urlQuery = useUrlQuery();
+  /** optionId -> optionValueId */
+  const selection = useMemo(
+    () => resolveSelection(product.options, urlQuery),
+    [product.options, urlQuery],
+  );
   const [note, setNote] = useState<string>("");
   const [added, setAdded] = useState(false);
 
@@ -110,7 +112,7 @@ export function ProductConfigurator({
     return product.sharedImages;
   }, [axis1, selection, product.sharedImages]);
 
-  // ── URL sync ──
+  // The exact variant, for the inquiry list and WhatsApp.
   const optionQuery = useMemo(() => {
     const params = new URLSearchParams();
     for (const opt of product.options) {
@@ -121,15 +123,22 @@ export function ProductConfigurator({
     return s ? `?${s}` : "";
   }, [product.options, selection]);
 
-  useEffect(() => {
-    if (!optionQuery) return;
-    router.replace(`/products/${product.slug}${optionQuery}`, { scroll: false });
-  }, [optionQuery, product.slug, router]);
-
-  const handleSelect = useCallback((optionId: string, valueId: string) => {
-    setSelection((prev) => ({ ...prev, [optionId]: valueId }));
-    setAdded(false);
-  }, []);
+  const handleSelect = useCallback(
+    (optionId: string, valueId: string) => {
+      const next = { ...selection, [optionId]: valueId };
+      writeUrlQuery(
+        Object.fromEntries(
+          product.options.map((opt) => [
+            opt.paramKey,
+            opt.values.find((v) => v.id === next[opt.id])?.valueCode ?? null,
+          ]),
+        ),
+        "replace",
+      );
+      setAdded(false);
+    },
+    [product.options, selection],
+  );
 
   // Values that would leave no active SKU, given everything else selected.
   const unavailable = useMemo(() => {
@@ -185,26 +194,24 @@ export function ProductConfigurator({
 
   function handleInquiry() {
     if (!activeSku) return;
-    startTransition(async () => {
-      try {
-        const result = await sendInquiry({
-          source: "PRODUCT",
-          items: [
-            {
-              productId: product.id,
-              skuId: activeSku.id,
-              quantity,
-              note: note || undefined,
-            },
-          ],
-        });
-        window.open(result.whatsappUrl, "_blank", "noopener,noreferrer");
-      } catch {
-        toast.error("Could not open WhatsApp", {
-          description: "Please try again, or call us on +880 1633-584905.",
-        });
-      }
-    });
+    void send(
+      {
+        source: "PRODUCT",
+        items: [
+          {
+            productId: product.id,
+            skuId: activeSku.id,
+            quantity,
+            note: note || undefined,
+          },
+        ],
+      },
+      [
+        "Hello CorpoMerch! I'd like a quote for:",
+        `${product.name}, ${formatQty(quantity, product.unit, product.unitLabel)}`,
+        absoluteUrl(`/products/${product.slug}${optionQuery}`),
+      ].join("\n"),
+    );
   }
 
   const isSqft = product.unit === "SQFT";
@@ -438,6 +445,9 @@ export function ProductConfigurator({
           No payment, no checkout. Sending an inquiry just starts a WhatsApp
           conversation with our team.
         </p>
+        <div className="hidden md:block">
+          <InquirySent sent={sent} />
+        </div>
       </div>
 
       {/* Actions — mobile sticky bar. The right column carries pb-24 so this
@@ -480,6 +490,7 @@ export function ProductConfigurator({
             Send inquiry
           </button>
         </div>
+        <InquirySent sent={sent} />
       </div>
     </div>
   );

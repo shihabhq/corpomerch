@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 
 import { LegalPage, LegalSection } from "@/components/shared/LegalPage";
-import { CONTACT, SITE } from "@/data/site";
+import { SITE } from "@/data/site";
+import { getContact } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = buildMetadata({
   title: "Terms & Conditions",
@@ -13,7 +16,9 @@ export const metadata: Metadata = buildMetadata({
 
 const UPDATED = "9 August 2026";
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const contact = await getContact();
+
   return (
     <LegalPage
       title="Terms & Conditions"
@@ -134,13 +139,12 @@ export default function TermsPage() {
 
       <LegalSection heading="Contact">
         <p>
-          {SITE.legalName}
+          {SITE.name}
           <br />
-          {CONTACT.addressLine}, {CONTACT.addressCity}{" "}
-          {CONTACT.addressPostcode}
+          {contact.addressLine}, {contact.addressCity}
           <br />
-          <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> ·{" "}
-          {CONTACT.phoneDisplay}
+          <a href={`mailto:${contact.email}`}>{contact.email}</a> ·{" "}
+          {contact.phoneDisplay}
         </p>
       </LegalSection>
     </LegalPage>

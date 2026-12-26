@@ -9,13 +9,16 @@ import {
   Section,
   SectionHeader,
 } from "@/components/ui";
-import { CONTACT, SITE, TRUST_STATS } from "@/data/site";
+import { SITE } from "@/data/site";
+import { getContact } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = buildMetadata({
   title: "About CorpoMerch, Corporate Merchandise Supplier in Dhaka",
   description:
-    "CorpoMerch by Backstage is a Dhaka-based supplier of customised corporate merchandise and print: one point of contact for badges, drinkware, print, signage and complete event kits.",
+    "CorpoMerch is a Dhaka-based supplier of customised corporate merchandise and print: one point of contact for badges, drinkware, print, signage and complete event kits.",
   path: "/about",
 });
 
@@ -37,7 +40,9 @@ const CAPABILITIES = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const contact = await getContact();
+
   return (
     <>
       <Container>
@@ -53,8 +58,8 @@ export default function AboutPage() {
             One supplier for everything your event hands out.
           </h1>
           <p className="mt-5 text-base leading-relaxed text-body">
-            {SITE.name} is the corporate merchandise arm of {SITE.legalName}. We
-            exist because organising an event should not mean managing five
+            {SITE.name} is a corporate merchandise supplier in Dhaka. We exist
+            because organising an event should not mean managing five
             vendors: one for badges, one for lanyards, one for the banner, one
             for the delegate bags, and one who does not answer the phone in the
             final week.
@@ -65,23 +70,6 @@ export default function AboutPage() {
             thousand-piece conference kit with the backdrop wall to match.
           </p>
         </div>
-
-        <dl className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {TRUST_STATS.map((stat) => (
-            <div
-              key={stat.label}
-              className="rounded-xl border border-line bg-white p-5 shadow-sm"
-            >
-              <dt className="sr-only">{stat.label}</dt>
-              <dd>
-                <span className="block text-2xl font-semibold tabular-nums text-brand">
-                  {stat.value}
-                </span>
-                <span className="mt-1 block text-xs text-muted">{stat.label}</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
       </Container>
 
       <Section muted>
@@ -133,12 +121,11 @@ export default function AboutPage() {
                 Find us in Panthapath
               </h2>
               <address className="mt-3 text-sm not-italic leading-relaxed text-body">
-                {CONTACT.addressLine}
+                {contact.addressLine}
                 <br />
-                {CONTACT.addressCity} {CONTACT.addressPostcode},{" "}
-                {CONTACT.addressCountry}
+                {contact.addressCity}
               </address>
-              <p className="mt-3 text-sm text-muted">{CONTACT.hours}</p>
+              <p className="mt-3 text-sm text-muted">{contact.hours}</p>
 
               <div className="mt-6 flex flex-wrap gap-3">
                 <ButtonLink href="/contact">

@@ -3,21 +3,27 @@ import { Clock4, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
 import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container, Section } from "@/components/ui";
-import { CONTACT } from "@/data/site";
+import type { ContactInfo } from "@/data/site";
+import { getContact } from "@/lib/queries";
 import { breadcrumbSchema, buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Contact CorpoMerch, Panthapath, Dhaka",
-  description: `Get a quote for custom corporate merchandise and print. WhatsApp ${CONTACT.phoneDisplay}, email ${CONTACT.email}, or visit us at Concept Tower, Greenroad, Panthapath, Dhaka 1205.`,
-  path: "/contact",
-});
+export const revalidate = 3600;
 
-const CHANNELS = [
+export async function generateMetadata(): Promise<Metadata> {
+  const contact = await getContact();
+  return buildMetadata({
+    title: "Contact CorpoMerch, Panthapath, Dhaka",
+    description: `Get a quote for custom corporate merchandise and print. WhatsApp ${contact.phoneDisplay}, email ${contact.email}, or visit us at Concept Tower, Greenroad, Panthapath, Dhaka 1205.`,
+    path: "/contact",
+  });
+}
+
+const getChannels = (contact: ContactInfo) => [
   {
     icon: MessageCircle,
     label: "WhatsApp",
-    value: CONTACT.phoneDisplay,
-    href: `https://wa.me/${CONTACT.whatsapp}`,
+    value: contact.phoneDisplay,
+    href: `https://wa.me/${contact.whatsapp}`,
     hint: "Fastest, usually answered within a couple of hours",
     external: true,
     accent: true,
@@ -25,20 +31,22 @@ const CHANNELS = [
   {
     icon: Phone,
     label: "Phone",
-    value: CONTACT.phoneDisplay,
-    href: CONTACT.phoneHref,
+    value: contact.phoneDisplay,
+    href: contact.phoneHref,
     hint: "During business hours",
   },
   {
     icon: Mail,
     label: "Email",
-    value: CONTACT.email,
-    href: `mailto:${CONTACT.email}`,
+    value: contact.email,
+    href: `mailto:${contact.email}`,
     hint: "For purchase orders and formal quotes",
   },
 ];
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const contact = await getContact();
+
   return (
     <>
       <JsonLd
@@ -68,7 +76,7 @@ export default function ContactPage() {
         <Container>
           <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
             <div className="space-y-3">
-              {CHANNELS.map((channel) => (
+              {getChannels(contact).map((channel) => (
                 <a
                   key={channel.label}
                   href={channel.href}
@@ -106,7 +114,7 @@ export default function ContactPage() {
                   Business hours
                 </p>
                 <p className="mt-0.5 text-sm font-medium text-ink">
-                  {CONTACT.hours}
+                  {contact.hours}
                 </p>
                 <p className="mt-1 text-xs text-faint">
                   Friday closed. Urgent event deadlines: message on WhatsApp any
@@ -123,14 +131,13 @@ export default function ContactPage() {
                 Visit the office
               </h2>
               <address className="mt-2 text-sm not-italic leading-relaxed text-body">
-                {CONTACT.addressLine}
+                {contact.addressLine}
                 <br />
-                {CONTACT.addressCity} {CONTACT.addressPostcode},{" "}
-                {CONTACT.addressCountry}
+                {contact.addressCity}
               </address>
 
               <a
-                href={CONTACT.mapUrl}
+                href={contact.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg border border-line-strong bg-white px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-surface"
@@ -162,7 +169,7 @@ export default function ContactPage() {
               </div>
 
               <a
-                href={`https://wa.me/${CONTACT.whatsapp}`}
+                href={`https://wa.me/${contact.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-lg bg-[#25D366] text-sm font-semibold text-white transition-all hover:bg-[#1da851] active:scale-[0.98]"

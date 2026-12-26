@@ -1,34 +1,46 @@
 /**
  * Static site configuration — data, never JSX.
  *
- * Contact details are duplicated in the `site_settings` DB row (which the admin
- * can edit). These constants are the build-time fallback used by metadata,
- * JSON-LD and anything that renders before a query resolves.
+ * Contact details come from the `site_settings` row, which the admin edits.
+ * CONTACT is only the fallback for a blank field or a failed query: read the
+ * live values with `getContact()` on the server or `useContact()` in a client
+ * component.
  */
+
+export interface ContactInfo {
+  /** Digits with country code, as wa.me needs. */
+  whatsapp: string;
+  phoneDisplay: string;
+  phoneHref: string;
+  email: string;
+  addressLine: string;
+  /** City, postcode and country on one line. */
+  addressCity: string;
+  mapUrl: string;
+  hours: string;
+  socials: { label: string; url: string }[];
+}
 
 export const SITE = {
   name: "CorpoMerch",
-  legalName: "Backstage Ltd.",
   tagline: "Custom corporate merchandise & print",
   description:
-    "CorpoMerch by Backstage supplies customised corporate merchandise and print across Bangladesh: ID cards, lanyards, drinkware, pens, bags, certificates, banners and complete event kits. Bulk pricing, low MOQs, quotes on WhatsApp.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://corpomerch.com",
+    "CorpoMerch supplies customised corporate merchandise and print across Bangladesh: ID cards, lanyards, drinkware, pens, bags, certificates, banners and complete event kits. Bulk pricing, low MOQs, quotes on WhatsApp.",
   locale: "en_BD",
 } as const;
 
-export const CONTACT = {
+export const CONTACT: ContactInfo = {
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "8801633584905",
   phoneDisplay: "+880 1633-584905",
   phoneHref: "tel:+8801633584905",
-  email: "backstageltd.int@gmail.com",
+  email: "corpomerchbd@gmail.com",
   addressLine: "Shop 128, 68-69 Concept Tower, Greenroad, Panthapath",
-  addressCity: "Dhaka",
-  addressPostcode: "1205",
-  addressCountry: "Bangladesh",
+  addressCity: "Dhaka 1205, Bangladesh",
   mapUrl:
     "https://maps.google.com/?q=Concept+Tower+Green+Road+Panthapath+Dhaka",
-  hours: "Saturday – Thursday, 10:00 – 19:00",
-} as const;
+  hours: "Saturday to Thursday, 10:00 to 19:00",
+  socials: [],
+};
 
 export const NAV_LINKS: { href: string; label: string }[] = [
   { href: "/products", label: "All Products" },
@@ -60,7 +72,6 @@ export const FOOTER_SECTIONS: {
       { href: "/about", label: "About Us" },
       { href: "/portfolio", label: "Portfolio" },
       { href: "/clients", label: "Our Clients" },
-      { href: "/partners", label: "Our Partners" },
       { href: "/contact", label: "Contact" },
     ],
   },
@@ -105,10 +116,8 @@ export const HOW_IT_WORKS: {
 ];
 
 /**
- * Homepage client-logo row. Static files in `public/clients/` —
- * separate from the DB-driven `Partner` model behind `/partners` (empty
- * until the admin populates it). Swap to `getPartners()` there if that list
- * ever needs to live on the homepage too.
+ * Client logos for the homepage, /clients and /portfolio. Static files in
+ * `public/clients/`.
  *
  * Every file in `public/clients/` must be cropped tight to its ink (no
  * padding), and `width`/`height` below are its real pixel size, so a fixed
@@ -223,11 +232,4 @@ export const CLIENTS: {
     height: 89,
   },
   { name: "Red Mark", logo: "/clients/client-red-mark.png", width: 685, height: 800 },
-];
-
-export const TRUST_STATS: { value: string; label: string }[] = [
-  { value: "30+", label: "Events Supplied" },
-  { value: "50+", label: "Corporate Items" },
-  { value: "1-2 days", label: "Fastest Delivery" },
-  { value: "20+", label: "Organizations Served" },
 ];

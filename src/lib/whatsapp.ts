@@ -1,5 +1,6 @@
-import { CONTACT, SITE } from "@/data/site";
+import { CONTACT } from "@/data/site";
 import type { UnitKindLike } from "@/lib/pricing";
+import { absoluteUrl } from "@/lib/url";
 import { formatBDT, formatQty } from "@/lib/utils";
 
 /**
@@ -41,7 +42,7 @@ export function buildInquiryMessage({
   parts.push(
     lines.length === 1
       ? "Hello CorpoMerch! I'd like a quote for:"
-      : `Hello CorpoMerch! I'd like a quote for ${lines.length} items:`,
+      : `Hello CorpoMerch! I'd like a quote for ${lines.length} items:`
   );
   parts.push("");
 
@@ -57,13 +58,13 @@ export function buildInquiryMessage({
     parts.push(
       line.unitPrice === null
         ? `   Qty: ${qty} — price on request`
-        : `   Qty: ${qty} @ ${formatBDT(line.unitPrice)} = ${formatBDT(line.lineTotal)}`,
+        : `   Qty: ${qty} @ ${formatBDT(line.unitPrice)} = ${formatBDT(line.lineTotal)}`
     );
 
     if (line.note) parts.push(`   Note: ${line.note}`);
 
     parts.push(
-      `   ${SITE.url}/products/${line.productSlug}${line.optionQuery ?? ""}`,
+      `   ${absoluteUrl(`/products/${line.productSlug}${line.optionQuery ?? ""}`)}`
     );
     parts.push("");
   });
@@ -73,7 +74,7 @@ export function buildInquiryMessage({
     parts.push(
       anyOnRequest
         ? `Estimated total (priced items only): ${formatBDT(total)}`
-        : `Estimated total: ${formatBDT(total)}`,
+        : `Estimated total: ${formatBDT(total)}`
     );
   }
 
@@ -90,6 +91,9 @@ export function buildInquiryMessage({
   return parts.join("\n");
 }
 
-export function whatsAppUrl(message: string, number = CONTACT.whatsapp): string {
+export function whatsAppUrl(
+  message: string,
+  number = CONTACT.whatsapp
+): string {
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }

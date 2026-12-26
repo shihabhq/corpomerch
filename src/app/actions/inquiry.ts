@@ -1,9 +1,12 @@
 "use server";
 
+import { Prisma } from "@prisma/client";
 import { headers } from "next/headers";
 
+import { CONTACT } from "@/data/site";
 import { prisma } from "@/lib/prisma";
 import { money, resolvePrice } from "@/lib/pricing";
+import { getContact } from "@/lib/queries";
 import { inquiryRef } from "@/lib/utils";
 import { buildInquiryMessage, whatsAppUrl, type WhatsAppLine } from "@/lib/whatsapp";
 
@@ -43,17 +46,57 @@ export interface InquiryResult {
 
 const MAX_ITEMS = 50;
 const MAX_QTY = 1_000_000;
+const REF_PATTERN = /^CM-[2-9A-HJ-NP-Z]{4}$/;
+
+/** Order-independent, so the same list always compares equal. */
+const itemsKey = (items: { skuId: string | null; quantity: number }[]) =>
+  items
+    .map((i) => `${i.skuId}:${i.quantity.toFixed(2)}`)
+    .sort()
+    .join("|");
+
+/**
+ * `ref` is unique, which makes it the idempotency key: a repeated tap arrives
+ * with the same one and must not create a second row. A four-character code can
+ * also collide with a different customer's, so compare before trusting it.
+ */
+async function isSameInquiry(
+  ref: string,
+  key: string,
+  userAgent: string | undefined,
+): Promise<boolean> {
+  const existing = await prisma.inquiry.findUnique({
+    where: { ref },
+    select: {
+      userAgent: true,
+      createdAt: true,
+      items: { select: { skuId: true, quantity: true } },
+    },
+  });
+  return (
+    existing !== null &&
+    Date.now() - existing.createdAt.getTime() < 24 * 60 * 60 * 1000 &&
+    existing.userAgent === (userAgent ?? null) &&
+    itemsKey(
+      existing.items.map((i) => ({ skuId: i.skuId, quantity: i.quantity.toNumber() })),
+    ) === key
+  );
+}
 
 export async function sendInquiry({
   source,
   items,
   contact,
+  ref: requestedRef,
 }: {
   source: "PRODUCT" | "CART" | "CONTACT";
   items: InquiryItemInput[];
   contact?: InquiryContactInput;
+  /** Generated in the browser and reused when the same inquiry is sent again. */
+  ref?: string;
 }): Promise<InquiryResult> {
-  const ref = inquiryRef();
+  let ref =
+    requestedRef && REF_PATTERN.test(requestedRef) ? requestedRef : inquiryRef();
 
   const safeItems = items
     .filter((i) => i.productId && i.skuId)
@@ -174,51 +217,69 @@ export async function sendInquiry({
     note: r.input.note,
   }));
 
+  // ── Log it. Never let a failure here break the flow. ──
+  let logged = false;
+  try {
+    const headerList = await headers();
+    const userAgent = headerList.get("user-agent")?.slice(0, 400);
+    const key = itemsKey(
+      resolved.map((r) => ({ skuId: r.sku.id, quantity: r.input.quantity })),
+    );
+
+    const create = () =>
+      prisma.inquiry.create({
+        data: {
+          ref,
+          source,
+          name: contact?.name?.slice(0, 120),
+          company: contact?.company?.slice(0, 160),
+          phone: contact?.phone?.slice(0, 40),
+          email: contact?.email?.slice(0, 160),
+          message: contact?.message?.slice(0, 2000),
+          totalEstimate: totalOrNull,
+          userAgent,
+          referer: headerList.get("referer")?.slice(0, 400),
+          items: {
+            create: resolved.map((r) => ({
+              productId: r.sku.product.id,
+              skuId: r.sku.id,
+              quantity: r.input.quantity,
+              unitPrice: r.unitPrice,
+              lineTotal: r.lineTotal,
+              note: r.input.note,
+              productNameSnapshot: r.sku.product.name,
+              productSlugSnapshot: r.sku.product.slug,
+              optionsSnapshot: r.options,
+              unitSnapshot: r.sku.product.unit,
+            })),
+          },
+        },
+      });
+
+    try {
+      await create();
+    } catch (error) {
+      const refTaken =
+        error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+      if (!refTaken) throw error;
+      if (!(await isSameInquiry(ref, key, userAgent))) {
+        ref = inquiryRef();
+        await create();
+      }
+    }
+    logged = true;
+  } catch (error) {
+    console.error("[inquiry] failed to log", ref, error);
+  }
+
+  // Built last, because a collision above can change the reference.
   const message = buildInquiryMessage({
     lines: waLines,
     total: totalOrNull,
     ref,
     contact,
   });
-  const url = whatsAppUrl(message);
+  const { whatsapp } = await getContact().catch(() => CONTACT);
 
-  // ── Log it. Never let a failure here break the flow. ──
-  let logged = false;
-  try {
-    const headerList = await headers();
-
-    await prisma.inquiry.create({
-      data: {
-        ref,
-        source,
-        name: contact?.name?.slice(0, 120),
-        company: contact?.company?.slice(0, 160),
-        phone: contact?.phone?.slice(0, 40),
-        email: contact?.email?.slice(0, 160),
-        message: contact?.message?.slice(0, 2000),
-        totalEstimate: totalOrNull,
-        userAgent: headerList.get("user-agent")?.slice(0, 400),
-        referer: headerList.get("referer")?.slice(0, 400),
-        items: {
-          create: resolved.map((r) => ({
-            productId: r.sku.product.id,
-            skuId: r.sku.id,
-            quantity: r.input.quantity,
-            unitPrice: r.unitPrice,
-            lineTotal: r.lineTotal,
-            note: r.input.note,
-            productNameSnapshot: r.sku.product.name,
-            productSlugSnapshot: r.sku.product.slug,
-            optionsSnapshot: r.options,
-            unitSnapshot: r.sku.product.unit,
-          })),
-        },
-      },
-    });
-    logged = true;
-  } catch (error) {
-    console.error("[inquiry] failed to log", ref, error);
-  }
-
-  return { ref, whatsappUrl: url, logged };
+  return { ref, whatsappUrl: whatsAppUrl(message, whatsapp), logged };
 }

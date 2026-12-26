@@ -14,7 +14,8 @@ import {
   X,
 } from "lucide-react";
 
-import { CONTACT, NAV_LINKS } from "@/data/site";
+import { useContact } from "@/components/layout/ContactProvider";
+import { NAV_LINKS } from "@/data/site";
 import { startNavigation } from "@/store/navigation";
 import { useCartCount } from "@/store/cart";
 import { cn, CONTAINER } from "@/lib/utils";
@@ -30,6 +31,7 @@ export function Header({
   const pathname = usePathname();
   const router = useRouter();
   const cartCount = useCartCount();
+  const contact = useContact();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
@@ -95,7 +97,7 @@ export function Header({
           <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="CorpoMerch home">
             <Image
               src="/assets/logo.png"
-              alt="CorpoMerch by Backstage"
+              alt="CorpoMerch"
               width={256}
               height={144}
               priority
@@ -129,11 +131,11 @@ export function Header({
 
           <div className="ml-auto flex items-center gap-1 sm:ml-0">
             <a
-              href={CONTACT.phoneHref}
+              href={contact.phoneHref}
               className="hidden items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-body transition-colors hover:bg-surface hover:text-ink lg:flex"
             >
               <Phone className="size-4 text-brand" aria-hidden />
-              {CONTACT.phoneDisplay}
+              {contact.phoneDisplay}
             </a>
 
             <Link
@@ -219,7 +221,7 @@ export function Header({
             })}
 
             <a
-              href={`https://wa.me/${CONTACT.whatsapp}`}
+              href={`https://wa.me/${contact.whatsapp}`}
               target="_blank"
               rel="noopener noreferrer"
               className="ml-auto flex items-center gap-2 py-3 text-sm font-semibold text-brand transition-colors hover:text-brand-dark"
@@ -323,7 +325,7 @@ export function Header({
 
             <div className="border-t border-line p-4">
               <a
-                href={`https://wa.me/${CONTACT.whatsapp}`}
+                href={`https://wa.me/${contact.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] text-sm font-semibold text-white"
@@ -332,11 +334,11 @@ export function Header({
                 Chat on WhatsApp
               </a>
               <a
-                href={CONTACT.phoneHref}
+                href={contact.phoneHref}
                 className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-line text-sm font-medium text-ink"
               >
                 <Phone className="size-4 text-brand" aria-hidden />
-                {CONTACT.phoneDisplay}
+                {contact.phoneDisplay}
               </a>
             </div>
           </div>

@@ -9,6 +9,7 @@ import {
   NavigationProgressBar,
   ProductPageSkeleton,
 } from "@/components/shared/Loader";
+import { notifyUrlQuery } from "@/lib/url-query";
 import { useNavigationStore } from "@/store/navigation";
 
 function navigationLabel(target: string | null): string {
@@ -46,6 +47,7 @@ function NavigationLoaderInner() {
   // Clear navigation state once the URL has updated.
   useEffect(() => {
     stop();
+    notifyUrlQuery();
   }, [pathname, searchParams, stop]);
 
   // Debounce the overlay so fast prefetched navigations never flash. Hiding

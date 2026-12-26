@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowRight, Building2, CalendarDays, Tag } from "lucide-react";
@@ -14,10 +14,12 @@ import {
   Section,
   SectionHeader,
 } from "@/components/ui";
-import { CONTACT, SITE } from "@/data/site";
-import { getAllPortfolioSlugs, getPortfolioItem } from "@/lib/queries";
-import { absoluteUrl, breadcrumbSchema, buildMetadata } from "@/lib/seo";
+import { SITE } from "@/data/site";
+import { getAllPortfolioSlugs, getContact, getPortfolioItem } from "@/lib/queries";
+import { getRedirectTarget } from "@/lib/redirects";
+import { breadcrumbSchema, buildMetadata, notFoundMetadata } from "@/lib/seo";
 import { assetUrl } from "@/lib/storage";
+import { absoluteUrl } from "@/lib/url";
 import { toPlainText, truncate } from "@/lib/utils";
 
 export const revalidate = 3600;
@@ -33,9 +35,7 @@ export async function generateMetadata(
   const { slug } = await props.params;
   const item = await getPortfolioItem(slug);
 
-  if (!item) {
-    return { title: "Case study not found", robots: { index: false, follow: true } };
-  }
+  if (!item) return notFoundMetadata("Case study not found");
 
   const images = item.gallery
     .slice(0, 4)
@@ -43,7 +43,7 @@ export async function generateMetadata(
     .filter((url): url is string => Boolean(url));
 
   return buildMetadata({
-    title: item.seoTitle ?? `${item.title} — CorpoMerch Portfolio`,
+    title: item.seoTitle ?? `${item.title}: Case Study`,
     description:
       item.seoDescription ??
       truncate(toPlainText(item.summary ?? item.description ?? item.title), 158),
@@ -56,8 +56,12 @@ export default async function PortfolioItemPage(
   props: PageProps<"/portfolio/[slug]">,
 ) {
   const { slug } = await props.params;
-  const item = await getPortfolioItem(slug);
-  if (!item) notFound();
+  const [item, contact] = await Promise.all([getPortfolioItem(slug), getContact()]);
+  if (!item) {
+    const target = await getRedirectTarget(`/portfolio/${slug}`);
+    if (target) permanentRedirect(target);
+    notFound();
+  }
 
   const crumbs = [
     { label: "Home", href: "/" },
@@ -87,24 +91,19 @@ export default async function PortfolioItemPage(
         data={[
           {
             "@context": "https://schema.org",
-            "@type": "CreativeWork",
+            "@type": "Article",
             "@id": absoluteUrl(`/portfolio/${item.slug}#work`),
-            name: item.title,
             headline: item.title,
             description: toPlainText(item.summary ?? item.description ?? item.title),
             ...(cover ? { image: cover } : {}),
-            ...(item.eventDate
-              ? { dateCreated: item.eventDate.toISOString().slice(0, 10) }
-              : {}),
-            creator: { "@id": absoluteUrl("/#organization") },
+            // No Product nodes: without an offer Google reports each as invalid.
+            // The page links to the products instead.
+            dateModified: item.updatedAt.toISOString(),
+            author: { "@id": absoluteUrl("/#organization") },
+            publisher: { "@id": absoluteUrl("/#organization") },
             ...(item.client
-              ? { sourceOrganization: { "@type": "Organization", name: item.client } }
+              ? { about: { "@type": "Organization", name: item.client } }
               : {}),
-            about: item.products.map((p) => ({
-              "@type": "Product",
-              name: p.name,
-              url: absoluteUrl(`/products/${p.slug}`),
-            })),
           },
           breadcrumbSchema(crumbs.map((c) => ({ name: c.label, url: c.href }))),
         ]}
@@ -195,7 +194,7 @@ export default async function PortfolioItemPage(
             </div>
             <div className="flex flex-wrap gap-3">
               <a
-                href={`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(
+                href={`https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(
                   `Hello ${SITE.name}! I saw your ${item.title} work and would like a quote for something similar.`,
                 )}`}
                 target="_blank"

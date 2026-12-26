@@ -14,8 +14,9 @@ import {
   SectionHeader,
 } from "@/components/ui";
 import { getPortfolioItems } from "@/lib/queries";
-import { absoluteUrl, buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/lib/seo";
 import { assetUrl } from "@/lib/storage";
+import { absoluteUrl } from "@/lib/url";
 
 export const revalidate = 3600;
 

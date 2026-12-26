@@ -2,13 +2,15 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 
+import { ContactProvider } from "@/components/layout/ContactProvider";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { NavigationLoader } from "@/components/layout/NavigationLoader";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { SITE } from "@/data/site";
-import { getCategoryTree, getSiteSettings } from "@/lib/queries";
+import { getCategoryTree, getContact, getSiteSettings } from "@/lib/queries";
 import { organizationSchema, websiteSchema } from "@/lib/seo";
+import { absoluteUrl, SITE_ORIGIN } from "@/lib/url";
 
 import "./globals.css";
 
@@ -24,17 +26,20 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+/** Applies to every static page, because the header and footer show saved data. */
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE.url),
+  metadataBase: new URL(SITE_ORIGIN),
   title: {
     default: `${SITE.name}, ${SITE.tagline} in Bangladesh`,
     template: `%s | ${SITE.name}`,
   },
   description: SITE.description,
   applicationName: SITE.name,
-  authors: [{ name: SITE.legalName }],
-  creator: SITE.legalName,
-  publisher: SITE.legalName,
+  authors: [{ name: SITE.name }],
+  creator: SITE.name,
+  publisher: SITE.name,
   keywords: [
     "corporate merchandise Bangladesh",
     "custom ID card Dhaka",
@@ -45,13 +50,12 @@ export const metadata: Metadata = {
     "event supplies Bangladesh",
     "customised merchandise",
   ],
-  alternates: { canonical: "/" },
   formatDetection: { telephone: true, address: true, email: true },
   openGraph: {
     type: "website",
     siteName: SITE.name,
     locale: SITE.locale,
-    url: SITE.url,
+    url: absoluteUrl("/"),
     title: `${SITE.name}, ${SITE.tagline} in Bangladesh`,
     description: SITE.description,
     images: [
@@ -90,9 +94,10 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Fetched once here rather than in every page — the nav and announcement are
   // on every route.
-  const [categories, settings] = await Promise.all([
+  const [categories, settings, contact] = await Promise.all([
     getCategoryTree(),
     getSiteSettings(),
+    getContact(),
   ]);
 
   return (
@@ -101,40 +106,42 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-white">
-        <JsonLd data={[organizationSchema(), websiteSchema()]} />
+        <JsonLd data={[organizationSchema(contact), websiteSchema()]} />
 
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-white"
-        >
-          Skip to content
-        </a>
+        <ContactProvider value={contact}>
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-white"
+          >
+            Skip to content
+          </a>
 
-        <Header
-          categories={categories}
-          announcement={
-            settings?.announcementActive ? settings.announcementText : null
-          }
-        />
+          <Header
+            categories={categories}
+            announcement={
+              settings?.announcementActive ? settings.announcementText : null
+            }
+          />
 
-        <NavigationLoader />
+          <NavigationLoader />
 
-        <main id="main" className="flex-1">
-          {children}
-        </main>
+          <main id="main" className="flex-1">
+            {children}
+          </main>
 
-        <Footer />
+          <Footer contact={contact} />
 
-        <Toaster
-          position="bottom-center"
-          toastOptions={{
-            style: {
-              borderRadius: "0.5rem",
-              border: "1px solid var(--color-line)",
-              fontSize: "0.875rem",
-            },
-          }}
-        />
+          <Toaster
+            position="bottom-center"
+            toastOptions={{
+              style: {
+                borderRadius: "0.5rem",
+                border: "1px solid var(--color-line)",
+                fontSize: "0.875rem",
+              },
+            }}
+          />
+        </ContactProvider>
       </body>
     </html>
   );

@@ -3,8 +3,8 @@
 import { useEffect } from "react";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
+import { useContact } from "@/components/layout/ContactProvider";
 import { ButtonLink, Container } from "@/components/ui";
-import { CONTACT } from "@/data/site";
 
 export default function Error({
   error,
@@ -13,6 +13,8 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const contact = useContact();
+
   useEffect(() => {
     console.error("[storefront]", error);
   }, [error]);
@@ -48,12 +50,12 @@ export default function Error({
       <p className="mt-6 text-xs text-faint">
         Or WhatsApp us on{" "}
         <a
-          href={`https://wa.me/${CONTACT.whatsapp}`}
+          href={`https://wa.me/${contact.whatsapp}`}
           target="_blank"
           rel="noopener noreferrer"
           className="font-medium text-brand hover:underline"
         >
-          {CONTACT.phoneDisplay}
+          {contact.phoneDisplay}
         </a>
         {error.digest ? (
           <>

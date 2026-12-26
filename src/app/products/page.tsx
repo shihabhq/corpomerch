@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 
-import {
-  parseListingParams,
-  ProductListing,
-} from "@/components/product/ProductListing";
+import { ProductListing } from "@/components/product/ProductListing";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container } from "@/components/ui";
 import { getCategoryTree, listProducts } from "@/lib/queries";
@@ -18,12 +15,10 @@ export const metadata: Metadata = buildMetadata({
   path: "/products",
 });
 
-export default async function ProductsPage(props: PageProps<"/products">) {
-  const searchParams = await props.searchParams;
-  const params = parseListingParams(searchParams);
-
-  const [result, categories] = await Promise.all([
-    listProducts(params),
+export default async function ProductsPage() {
+  // Filters are applied in the browser, so this page can be cached.
+  const [products, categories] = await Promise.all([
+    listProducts(),
     getCategoryTree(),
   ]);
 
@@ -36,7 +31,7 @@ export default async function ProductsPage(props: PageProps<"/products">) {
           name: "All Products",
           description:
             "The full CorpoMerch catalogue of customised corporate merchandise and print.",
-          mainEntity: itemListSchema(result.products, "All Products"),
+          mainEntity: itemListSchema(products, "All Products"),
         }}
       />
 
@@ -54,15 +49,7 @@ export default async function ProductsPage(props: PageProps<"/products">) {
         </p>
       </Container>
 
-      <ProductListing
-        products={result.products}
-        total={result.total}
-        page={result.page}
-        pageCount={result.pageCount}
-        categories={categories}
-        basePath="/products"
-        searchParams={searchParams}
-      />
+      <ProductListing products={products} categories={categories} />
     </>
   );
 }

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
 import { LegalPage, LegalSection } from "@/components/shared/LegalPage";
-import { CONTACT } from "@/data/site";
+import { getContact } from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = buildMetadata({
   title: "Returns & Reprints",
@@ -13,7 +15,9 @@ export const metadata: Metadata = buildMetadata({
 
 const UPDATED = "9 August 2026";
 
-export default function ReturnsPage() {
+export default async function ReturnsPage() {
+  const contact = await getContact();
+
   return (
     <LegalPage
       title="Returns & Reprints"
@@ -91,11 +95,11 @@ export default function ReturnsPage() {
         <p>
           Message us on WhatsApp at{" "}
           <a
-            href={`https://wa.me/${CONTACT.whatsapp}`}
+            href={`https://wa.me/${contact.whatsapp}`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            {CONTACT.phoneDisplay}
+            {contact.phoneDisplay}
           </a>{" "}
           with your inquiry reference (the <code>#CM-XXXX</code> code from your
           original message), a photo of the problem, and the quantity affected.

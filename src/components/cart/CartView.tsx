@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   Loader2,
@@ -13,12 +12,13 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { sendInquiry } from "@/app/actions/inquiry";
 import { QuantityInput } from "@/components/product/QuantityInput";
+import { InquirySent } from "@/components/shared/InquirySent";
 import { ButtonLink, EmptyState } from "@/components/ui";
 import { money, resolvePrice } from "@/lib/pricing";
 import type { PricingModeLike, UnitKindLike } from "@/lib/pricing";
 import { PLACEHOLDER_IMAGE } from "@/lib/storage";
+import { useWhatsAppInquiry } from "@/lib/use-whatsapp-inquiry";
 import { cn, formatBDT, formatQty } from "@/lib/utils";
 import { useCartStore } from "@/store/cart";
 
@@ -42,8 +42,7 @@ export interface CartPricingEntry {
 export type CartPricingSource = Record<string, CartPricingEntry>;
 
 export function CartView({ pricing }: { pricing: CartPricingSource }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const { send, pending, sent } = useWhatsAppInquiry();
 
   const lines = useCartStore((s) => s.lines);
   const hydrated = useCartStore((s) => s.hydrated);
@@ -94,31 +93,31 @@ export function CartView({ pricing }: { pricing: CartPricingSource }) {
   const staleRows = rows.filter((r) => !r.entry);
 
   function handleSend() {
-    startTransition(async () => {
-      try {
-        const result = await sendInquiry({
-          source: "CART",
-          items: rows
-            .filter((r) => r.entry)
-            .map((r) => ({
-              productId: r.entry!.product.id,
-              skuId: r.line.skuId,
-              quantity: r.line.quantity,
-              note: r.line.note,
-            })),
-          contact: {
-            name: contact.name || undefined,
-            company: contact.company || undefined,
-            phone: contact.phone || undefined,
-          },
-        });
-        window.open(result.whatsappUrl, "_blank", "noopener,noreferrer");
-      } catch {
-        toast.error("Could not open WhatsApp", {
-          description: "Please try again, or call us on +880 1633-584905.",
-        });
-      }
-    });
+    void send(
+      {
+        source: "CART",
+        items: rows
+          .filter((r) => r.entry)
+          .map((r) => ({
+            productId: r.entry!.product.id,
+            skuId: r.line.skuId,
+            quantity: r.line.quantity,
+            note: r.line.note,
+          })),
+        contact: {
+          name: contact.name || undefined,
+          company: contact.company || undefined,
+          phone: contact.phone || undefined,
+        },
+      },
+      [
+        "Hello CorpoMerch! I'd like a quote for:",
+        ...lines.map(
+          (l) => `${l.productName}, ${formatQty(l.quantity, l.unit, l.unitLabel)}`,
+        ),
+        ...[contact.name, contact.company, contact.phone].filter(Boolean),
+      ].join("\n"),
+    );
   }
 
   // Render nothing product-specific until localStorage has been read, or the
@@ -355,6 +354,7 @@ export function CartView({ pricing }: { pricing: CartPricingSource }) {
             No payment, no account. This just starts a conversation.
           </p>
         )}
+        <InquirySent sent={sent} />
       </aside>
     </div>
   );

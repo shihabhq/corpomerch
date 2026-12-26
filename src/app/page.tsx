@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Boxes, Clock4, Wallet } from "lucide-react";
 
@@ -11,16 +12,19 @@ import { JsonLd } from "@/components/shared/JsonLd";
 import { ButtonLink, Container, Section, SectionHeader } from "@/components/ui";
 import {
   getCategoryShowcase,
-  getFaqs,
+  getContact,
   getFeaturedProducts,
   getPortfolioItems,
-  listProducts,
 } from "@/lib/queries";
-import { faqSchema, itemListSchema } from "@/lib/seo";
+import { itemListSchema } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/url";
 
 // Catalogue changes are infrequent and the admin pings /api/revalidate on
 // publish, so an hour of staleness is the right trade for a static home page.
 export const revalidate = 3600;
+
+/** Title and description come from the layout defaults. */
+export const metadata: Metadata = { alternates: { canonical: absoluteUrl("/") } };
 
 const WHY_US = [
   {
@@ -46,24 +50,18 @@ const WHY_US = [
 ];
 
 export default async function HomePage() {
-  const [featured, categoryShowcase, newest, faqs, portfolio] = await Promise.all([
+  const [featured, categoryShowcase, portfolio, contact] = await Promise.all([
     getFeaturedProducts(10),
     getCategoryShowcase(),
-    listProducts({ sort: "newest", perPage: 5 }),
-    getFaqs(),
     getPortfolioItems(),
+    getContact(),
   ]);
 
   return (
     <>
-      <JsonLd
-        data={[
-          itemListSchema(featured, "Popular products at CorpoMerch"),
-          faqSchema(faqs.slice(0, 6)),
-        ]}
-      />
+      <JsonLd data={itemListSchema(featured, "Popular products at CorpoMerch")} />
 
-      <Hero products={featured} />
+      <Hero products={featured} contact={contact} />
 
       <Section>
         <Container>
