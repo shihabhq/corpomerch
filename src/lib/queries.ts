@@ -10,7 +10,6 @@ import { imageUrl } from "@/lib/storage";
 import { slugify } from "@/lib/utils";
 import { describeVariant } from "@/lib/variant-selection";
 import type {
-  CategoryShowcaseDTO,
   CategoryTreeDTO,
   ProductCardDTO,
   ProductDetailDTO,
@@ -76,7 +75,6 @@ const productCardSelect = {
   effectiveMoq: true,
   pricingMode: true,
   isFeatured: true,
-  badgeText: true,
   primaryImage: {
     select: {
       id: true,
@@ -117,7 +115,6 @@ function toCard(row: ProductCardRow): ProductCardDTO {
     effectiveMoq: dec(row.effectiveMoq),
     pricingMode: row.pricingMode,
     isFeatured: row.isFeatured,
-    badgeText: row.badgeText,
     image: row.primaryImage ? toImage(row.primaryImage) : null,
     primaryCategory: primary,
     variantCount: row._count.skus,
@@ -187,18 +184,6 @@ export async function listProducts(
   return rows.map(toCard);
 }
 
-export async function getFeaturedProducts(
-  limit = 8
-): Promise<ProductCardDTO[]> {
-  const rows = await prisma.product.findMany({
-    where: { ...PUBLISHED, isFeatured: true },
-    select: productCardSelect,
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    take: limit,
-  });
-  return rows.map(toCard);
-}
-
 export async function getRelatedProducts(
   productId: string,
   categorySlugs: string[],
@@ -216,6 +201,27 @@ export async function getRelatedProducts(
     take: limit,
   });
   return rows.map(toCard);
+}
+
+/** Minimum and production time for the item lists on the solution pages. */
+export async function getProductFacts(slugs: string[]) {
+  const rows = await prisma.product.findMany({
+    where: { ...PUBLISHED, slug: { in: slugs } },
+    select: {
+      slug: true,
+      unit: true,
+      unitLabel: true,
+      effectiveMoq: true,
+      leadTimeDaysMin: true,
+      leadTimeDaysMax: true,
+    },
+  });
+  return new Map(
+    rows.map(({ effectiveMoq, ...row }) => [
+      row.slug,
+      { ...row, effectiveMoq: dec(effectiveMoq) },
+    ])
+  );
 }
 
 /** Names every orderable variant, so the brief can show the one it was opened for. */
@@ -347,7 +353,6 @@ export const getProductDetail = cache(
       currency: row.currency,
       leadTimeDaysMin: row.leadTimeDaysMin,
       leadTimeDaysMax: row.leadTimeDaysMax,
-      badgeText: row.badgeText,
       minUnitPrice: dec(row.minUnitPrice),
       maxUnitPrice: dec(row.maxUnitPrice),
       effectiveMoq: dec(row.effectiveMoq),
@@ -430,68 +435,6 @@ export const getCategoryTree = cache(async (): Promise<CategoryTreeDTO[]> => {
     }));
 });
 
-/**
- * Top-level categories for the homepage carousel, each paired with one
- * representative product photo (preferring a featured product; falling
- * back to any child category's products since real catalogue products are
- * often only tagged on the leaf category). `Category.imagePath` exists in
- * the schema for a curated category photo but nothing populates it yet, so
- * a product photo is a better bet than an empty tile — the icon is the
- * final fallback.
- */
-export async function getCategoryShowcase(): Promise<CategoryShowcaseDTO[]> {
-  const parents = await prisma.category.findMany({
-    where: { status: "PUBLISHED", deletedAt: null, parentId: null },
-    orderBy: { sortOrder: "asc" },
-    include: {
-      products: publishedProductIds,
-      children: {
-        where: { status: "PUBLISHED", deletedAt: null },
-        select: { id: true, products: publishedProductIds },
-      },
-    },
-  });
-
-  return Promise.all(
-    parents.map(async (c) => {
-      const categoryIds = [c.id, ...c.children.map((ch) => ch.id)];
-      const link = await prisma.productCategory.findFirst({
-        where: { categoryId: { in: categoryIds }, product: PUBLISHED },
-        orderBy: [{ product: { isFeatured: "desc" } }, { sortOrder: "asc" }],
-        select: {
-          product: {
-            select: {
-              primaryImage: {
-                select: {
-                  id: true,
-                  storagePath: true,
-                  externalUrl: true,
-                  alt: true,
-                  width: true,
-                  height: true,
-                  blurDataUrl: true,
-                  optionValueId: true,
-                },
-              },
-            },
-          },
-        },
-      });
-
-      return {
-        id: c.id,
-        slug: c.slug,
-        name: c.name,
-        iconKey: c.iconKey,
-        productCount: countProducts(c, ...c.children),
-        image: link?.product.primaryImage
-          ? toImage(link.product.primaryImage)
-          : null,
-      };
-    })
-  );
-}
-
 export const getCategory = cache(async (slug: string) => {
   return prisma.category.findFirst({
     where: { slug, status: "PUBLISHED", deletedAt: null },
@@ -559,9 +502,13 @@ function toGallery(value: unknown): PortfolioImage[] {
   return Array.isArray(value) ? (value as PortfolioImage[]) : [];
 }
 
-export async function getPortfolioItems() {
+/** All case studies, or only those that used one product. */
+export async function getPortfolioItems(productId?: string) {
   const rows = await prisma.portfolioItem.findMany({
-    where: { status: "PUBLISHED" },
+    where: {
+      status: "PUBLISHED",
+      ...(productId ? { products: { some: { productId } } } : {}),
+    },
     orderBy: [{ sortOrder: "asc" }, { eventDate: "desc" }],
     select: {
       id: true,
@@ -569,6 +516,9 @@ export async function getPortfolioItems() {
       title: true,
       client: true,
       clientApproved: true,
+      quantityNote: true,
+      leadTimeNote: true,
+      isFeatured: true,
       eventType: true,
       summary: true,
       coverPath: true,
@@ -581,7 +531,6 @@ export async function getPortfolioItems() {
     ...row,
     client: clientApproved ? row.client : null,
     gallery: toGallery(row.gallery),
-    imageCount: toGallery(row.gallery).length,
   }));
 }
 
@@ -609,6 +558,10 @@ export const getPortfolioItem = cache(async (slug: string) => {
     eventType: row.eventType,
     summary: row.summary,
     description: row.description,
+    industry: row.industry,
+    services: row.services,
+    quantityNote: row.quantityNote,
+    leadTimeNote: row.leadTimeNote,
     eventDate: row.eventDate,
     coverPath: row.coverPath,
     gallery: toGallery(row.gallery),

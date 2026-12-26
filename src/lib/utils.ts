@@ -78,6 +78,15 @@ export function formatTierRange(
     : `${fmt(minQty)} – ${fmt(maxQty)} ${label}`;
 }
 
+/** "4 to 7 working days", or null when no time is set. */
+export function formatLeadTime(
+  min: number | null,
+  max: number | null,
+): string | null {
+  if (!min || !max) return null;
+  return min === max ? `${min} working days` : `${min} to ${max} working days`;
+}
+
 // ─── Text ────────────────────────────────────────────────────────────────────
 
 export function slugify(input: string): string {

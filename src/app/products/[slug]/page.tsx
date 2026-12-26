@@ -5,11 +5,13 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { ProductConfigurator } from "@/components/product/ProductConfigurator";
+import { JobList } from "@/components/portfolio/JobList";
 import { ProductCard, ProductGrid } from "@/components/shared/ProductCard";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container, Section, SectionHeader } from "@/components/ui";
 import {
   getAllProductSlugs,
+  getPortfolioItems,
   getProductDetail,
   getRelatedProducts,
 } from "@/lib/queries";
@@ -156,10 +158,13 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
   }
 
   const primary = product.categories.find((c) => c.isPrimary) ?? product.categories[0];
-  const related = await getRelatedProducts(
-    product.id,
-    product.categories.map((c) => c.slug),
-  );
+  const [related, jobs] = await Promise.all([
+    getRelatedProducts(
+      product.id,
+      product.categories.map((c) => c.slug),
+    ),
+    getPortfolioItems(product.id),
+  ]);
 
   const allImages = [
     ...product.sharedImages,
@@ -240,14 +245,19 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
         </Section>
       ) : null}
 
-      {related.length > 0 ? (
+      {jobs.length > 0 ? (
         <Section>
           <Container>
-            <SectionHeader
-              eyebrow="You might also need"
-              title="Goes well with this"
-              description={`Other items event teams order alongside ${product.name.toLowerCase()}.`}
-            />
+            <SectionHeader title="Jobs that used it" />
+            <JobList jobs={jobs.slice(0, 3)} />
+          </Container>
+        </Section>
+      ) : null}
+
+      {related.length > 0 ? (
+        <Section className={jobs.length > 0 ? "border-t border-line" : undefined}>
+          <Container>
+            <SectionHeader title="Related products" />
             <ProductGrid>
               {related.map((item) => (
                 <ProductCard key={item.id} product={item} />

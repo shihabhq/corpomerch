@@ -10,7 +10,7 @@ import { Header } from "@/components/layout/Header";
 import { NavigationLoader } from "@/components/layout/NavigationLoader";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { SITE } from "@/data/site";
-import { getCategoryTree, getContact, getSiteSettings } from "@/lib/queries";
+import { getContact, getSiteSettings } from "@/lib/queries";
 import { organizationSchema, websiteSchema } from "@/lib/seo";
 import { absoluteUrl, SITE_ORIGIN } from "@/lib/url";
 
@@ -94,10 +94,9 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  // Fetched once here rather than in every page — the nav and announcement are
+  // Fetched once here rather than in every page — the contact details and announcement are
   // on every route.
-  const [categories, settings, contact] = await Promise.all([
-    getCategoryTree(),
+  const [settings, contact] = await Promise.all([
     getSiteSettings(),
     getContact(),
   ]);
@@ -119,7 +118,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </a>
 
           <Header
-            categories={categories}
             announcement={
               settings?.announcementActive ? settings.announcementText : null
             }

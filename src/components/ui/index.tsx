@@ -6,6 +6,12 @@ import { cn, CONTAINER } from "@/lib/utils";
 export { Button, ButtonLink, buttonClasses } from "./Button";
 export { ChoiceGroup, FieldError } from "./Choice";
 
+/** Section headings, and links that stand on their own line. */
+export const H2 =
+  "text-2xl font-semibold tracking-tight text-ink sm:text-3xl lg:text-4xl";
+export const textLink =
+  "text-base font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink";
+
 // ─── Layout ──────────────────────────────────────────────────────────────────
 
 export function Container({

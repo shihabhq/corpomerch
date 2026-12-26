@@ -51,12 +51,12 @@ export function SortSelect() {
   const current = searchParams.get("sort") ?? "featured";
 
   return (
-    <label className="flex items-center gap-2 text-sm">
+    <label className="flex min-w-0 items-center gap-2 text-sm">
       <span className="hidden text-muted sm:inline">Sort</span>
       <select
         value={current}
         onChange={(e) => write({ sort: e.target.value })}
-        className="h-10 rounded-lg border border-line bg-white px-3 pr-8 text-sm font-medium text-ink outline-none transition-colors hover:border-line-strong focus:border-brand/40 focus:ring-2 focus:ring-brand/15"
+        className="h-10 w-full min-w-0 rounded-lg border border-line bg-white px-3 pr-8 text-sm font-medium text-ink outline-none transition-colors hover:border-line-strong focus:border-brand/40 focus:ring-2 focus:ring-brand/15"
       >
         {SORTS.map((s) => (
           <option key={s.value} value={s.value}>

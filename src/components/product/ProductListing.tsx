@@ -55,11 +55,11 @@ export function ProductListing({
 
         <div className="min-w-0 flex-1">
           <div className="mb-5 flex items-center justify-between gap-3">
-            <p className="text-sm text-muted">
+            <p className="shrink-0 text-sm text-muted">
               <span className="font-semibold tabular-nums text-ink">{total}</span>{" "}
               product{total === 1 ? "" : "s"}
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               <MobileFilters
                 categories={categories}
                 lockedCategory={lockedCategory}

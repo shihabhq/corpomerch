@@ -1,31 +1,30 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 
 import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { ButtonLink, buttonClasses } from "@/components/ui";
 import { FOOTER_SECTIONS, SITE, type ContactInfo } from "@/data/site";
 import { cn, CONTAINER } from "@/lib/utils";
 
-export function Footer({ contact }: { contact: ContactInfo }) {
-  const year = new Date().getFullYear();
+const LINK = "text-white/75 hover:text-white hover:underline underline-offset-4";
 
+export function Footer({ contact }: { contact: ContactInfo }) {
   return (
-    <footer className="mt-auto border-t border-line bg-white">
-      {/* Quote band — same white as the rest of the homepage, not a separate
-          black slab. The WhatsApp green still gives the CTA its own weight. */}
-      <div className="border-b border-line bg-white">
+    <footer className="mt-auto">
+      {/* The closing call to action of every page. */}
+      <div className="border-t border-line">
         <div
           className={cn(
             CONTAINER,
-            "flex flex-col items-start gap-5 py-10 md:flex-row md:items-center md:justify-between md:py-12",
+            "flex flex-col gap-7 py-14 md:flex-row md:items-end md:justify-between md:py-20",
           )}
         >
-          <div className="max-w-xl">
-            <h2 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+          <div>
+            <h2 className="text-3xl font-semibold tracking-tight text-ink lg:text-4xl">
               Tell us what you need
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
+            <p className="mt-3 max-w-[34rem] text-base leading-relaxed text-body">
               Four quick answers and your brief is written out in WhatsApp. We
               usually reply within a couple of hours on working days.
             </p>
@@ -45,108 +44,97 @@ export function Footer({ contact }: { contact: ContactInfo }) {
         </div>
       </div>
 
-      {/* Everything below the quote band is brand red, per the site's
-          red-and-black-on-white palette — this is the one place red covers a
-          whole section rather than punctuating it. */}
-      <div className="footer-red bg-brand">
-        <div className={cn(CONTAINER, "py-12")}>
-          <div className="grid grid-cols-2 gap-8 md:grid-cols-4 lg:grid-cols-5">
-            <div className="col-span-2 lg:col-span-2">
-              <Image
-                src="/assets/logo-white.png"
-                alt="CorpoMerch"
-                width={256}
-                height={144}
-                className="h-9 w-auto"
-              />
-              <p className="mt-4 max-w-sm text-[15px] font-medium leading-relaxed text-white/85">
-                Customised corporate merchandise and print for events, offices and
-                institutions across Bangladesh, from a single engraved card
-                holder to a thousand-piece delegate kit.
-              </p>
-
-              <address className="mt-6 space-y-3 not-italic">
+      <div className="bg-ink text-[15px] leading-relaxed text-white/75">
+        <div
+          className={cn(
+            CONTAINER,
+            "grid gap-x-8 gap-y-12 py-14 md:py-16 lg:grid-cols-12",
+          )}
+        >
+          <div className="lg:col-span-4">
+            <Image
+              src="/assets/logo-white.png"
+              alt="CorpoMerch"
+              width={256}
+              height={144}
+              className="-ml-0.5 h-12 w-auto"
+            />
+            <p className="mt-3 max-w-xs">
+              One vendor for all of your company&apos;s branded merchandise,
+              delivered anywhere in Bangladesh.
+            </p>
+            <address className="mt-6 space-y-2 not-italic">
+              <p>
                 <a
                   href={contact.mapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-start gap-2.5 text-[15px] font-medium text-white/85 transition-colors hover:text-white"
+                  className={LINK}
                 >
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-white" aria-hidden />
-                  <span>
-                    {contact.addressLine}
-                    <br />
-                    {contact.addressCity}
-                  </span>
+                  {contact.addressLine}
+                  <br />
+                  {contact.addressCity}
                 </a>
-                <a
-                  href={contact.phoneHref}
-                  className="flex items-center gap-2.5 text-[15px] font-medium text-white/85 transition-colors hover:text-white"
-                >
-                  <Phone className="size-4 shrink-0 text-white" aria-hidden />
+              </p>
+              <p>
+                <a href={contact.phoneHref} className={LINK}>
                   {contact.phoneDisplay}
                 </a>
-                <a
-                  href={`mailto:${contact.email}`}
-                  className="flex items-center gap-2.5 text-[15px] font-medium text-white/85 transition-colors hover:text-white"
-                >
-                  <Mail className="size-4 shrink-0 text-white" aria-hidden />
+              </p>
+              <p>
+                <a href={`mailto:${contact.email}`} className={LINK}>
                   {contact.email}
                 </a>
-              </address>
+              </p>
+              <p>{contact.hours}</p>
+            </address>
+          </div>
 
-              {contact.socials.length > 0 ? (
-                <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-                  {contact.socials.map((social) => (
-                    <li key={social.label}>
-                      <a
-                        href={social.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[15px] font-medium text-white/85 underline underline-offset-4 transition-colors hover:text-white"
-                      >
-                        {social.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 lg:col-span-8">
             {FOOTER_SECTIONS.map((section) => (
-              <div key={section.title}>
-                <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-white">
+              <nav key={section.title} aria-label={section.title}>
+                <h3 className="text-[15px] font-semibold text-white">
                   {section.title}
                 </h3>
-                <ul className="mt-4 space-y-2.5">
+                <ul className="mt-3 space-y-2">
                   {section.links.map((link) => (
                     <li key={link.href}>
-                      <Link
-                        href={link.href}
-                        className="text-[15px] font-medium text-white/85 transition-colors hover:text-white"
-                      >
+                      <Link href={link.href} className={LINK}>
                         {link.label}
                       </Link>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </nav>
             ))}
           </div>
         </div>
 
-        <div className="border-t border-white/15">
-          <div
-            className={cn(
-              CONTAINER,
-              "flex flex-col items-center justify-between gap-3 py-5 sm:flex-row",
-            )}
-          >
-            <p className="text-sm font-medium text-white/80">
-              © {year} {SITE.name}. All rights reserved.
-            </p>
-            <p className="text-sm font-medium text-white/70">{contact.hours}</p>
-          </div>
+        <div
+          className={cn(
+            CONTAINER,
+            "flex flex-wrap justify-between gap-x-8 gap-y-3 pb-8 text-sm",
+          )}
+        >
+          <p>
+            © {new Date().getFullYear()} {SITE.name}. All rights reserved.
+          </p>
+          {contact.socials.length > 0 ? (
+            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+              {contact.socials.map((social) => (
+                <li key={social.label}>
+                  <a
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={LINK}
+                  >
+                    {social.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       </div>
     </footer>

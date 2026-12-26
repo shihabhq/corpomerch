@@ -25,8 +25,6 @@ export function TierTable({
 }) {
   if (tiers.length === 0) return null;
 
-  const cheapest = Math.min(...tiers.map((t) => t.unitPrice));
-
   return (
     <div className="overflow-hidden rounded-xl border border-line">
       <table className="w-full text-sm">
@@ -44,7 +42,6 @@ export function TierTable({
         <tbody>
           {tiers.map((tier) => {
             const active = tier.index === activeIndex;
-            const best = tier.unitPrice === cheapest && tiers.length > 1;
 
             return (
               <tr
@@ -65,11 +62,6 @@ export function TierTable({
                   >
                     {formatTierRange(tier.minQty, tier.maxQty, unit, unitLabel)}
                   </span>
-                  {best ? (
-                    <span className="ml-2 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-success">
-                      Best rate
-                    </span>
-                  ) : null}
                 </td>
                 <td className="px-4 py-3 text-right">
                   {tier.compareAtPrice ? (

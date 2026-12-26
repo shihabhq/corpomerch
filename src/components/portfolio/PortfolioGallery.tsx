@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 
+import { jobPhotoCrop } from "@/lib/job-photo";
 import { assetUrl } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import type { PortfolioImage } from "@/lib/queries";
@@ -12,9 +13,7 @@ import type { PortfolioImage } from "@/lib/queries";
  * Case-study photo gallery: a large lead image with a thumbnail strip, and a
  * lightbox for the full shot.
  *
- * Unlike the product gallery these are photographs, so they use `object-cover`
- * on a dark pad — letterboxing a photo onto white looks like a mistake, whereas
- * letterboxing a cut-out product shot is correct.
+ * Unlike the product gallery these are photographs, so they fill the frame.
  */
 export function PortfolioGallery({
   images,
@@ -59,19 +58,22 @@ export function PortfolioGallery({
 
   return (
     <div>
-      <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-line bg-ink sm:aspect-[16/9]">
+      <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface-alt">
         {currentUrl ? (
           <Image
             key={current.storagePath}
             src={currentUrl}
             alt={current.alt || title}
             fill
-            sizes="(min-width: 1280px) 1280px, 100vw"
+            sizes="(min-width: 1280px) 830px, (min-width: 1024px) 65vw, 100vw"
             priority
             quality={90}
             placeholder={current.blurDataUrl ? "blur" : "empty"}
             blurDataURL={current.blurDataUrl}
-            className="animate-fade-in object-contain"
+            className={cn(
+              "animate-fade-in object-cover",
+              jobPhotoCrop(current.storagePath),
+            )}
           />
         ) : null}
 
@@ -122,7 +124,7 @@ export function PortfolioGallery({
                   aria-label={`View photo ${i + 1}`}
                   aria-current={i === safeIndex}
                   className={cn(
-                    "relative aspect-square w-full overflow-hidden rounded-lg border-2 bg-surface transition-all",
+                    "relative aspect-[4/3] w-full overflow-hidden rounded-lg border-2 bg-surface transition-all",
                     i === safeIndex
                       ? "border-brand"
                       : "border-line hover:border-line-strong",
@@ -134,7 +136,7 @@ export function PortfolioGallery({
                       alt=""
                       fill
                       sizes="160px"
-                      className="object-cover"
+                      className={cn("object-cover", jobPhotoCrop(img.storagePath))}
                     />
                   ) : null}
                 </button>

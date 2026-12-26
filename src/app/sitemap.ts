@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { SOLUTIONS, solutionPath } from "@/data/solutions";
 import {
   getAllCategorySlugs,
   getAllPortfolioSlugs,
@@ -15,7 +16,13 @@ const STATIC_ROUTES: {
   changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
 }[] = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
+  ...SOLUTIONS.map((s) => ({
+    path: solutionPath(s.slug),
+    priority: 0.9,
+    changeFrequency: "monthly" as const,
+  })),
   { path: "/products", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/procurement", priority: 0.7, changeFrequency: "yearly" },
   { path: "/request-quote", priority: 0.7, changeFrequency: "yearly" },
   { path: "/portfolio", priority: 0.7, changeFrequency: "monthly" },
   { path: "/about", priority: 0.6, changeFrequency: "yearly" },

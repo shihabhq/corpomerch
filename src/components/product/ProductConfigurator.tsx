@@ -1,14 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
-import {
-  AlertTriangle,
-  Check,
-  Clock4,
-  ListPlus,
-  Package,
-} from "lucide-react";
+import { Fragment, useCallback, useMemo, useState } from "react";
+import { AlertTriangle, Check, ListPlus } from "lucide-react";
 import { toast } from "sonner";
 
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
@@ -17,15 +12,23 @@ import { QuantityInput, SqftCalculator } from "@/components/product/QuantityInpu
 import { TierTable } from "@/components/product/TierTable";
 import { VariantSelector } from "@/components/product/VariantSelector";
 import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
-import { Badge, Button, ButtonLink } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui";
+import { PRICE_NOTE } from "@/data/company";
+import { solutionPath, solutionsForProduct } from "@/data/solutions";
 import { buildTierRanges, resolvePrice } from "@/lib/pricing";
 import { quantityOptions } from "@/lib/quantity";
 import { useUrlQuery, writeUrlQuery } from "@/lib/url-query";
-import { cn, formatBDT, formatQty, unitLabel } from "@/lib/utils";
+import { cn, formatBDT, formatLeadTime, formatQty, unitLabel } from "@/lib/utils";
 import { resolveSelection } from "@/lib/variant-selection";
 import { useBriefStore } from "@/store/brief";
 import { useQuoteList } from "@/store/quote-list";
-import type { ProductDetailDTO } from "@/types/catalog";
+import type { ProductDetailDTO, SpecRow } from "@/types/catalog";
+
+/** How the logo goes on, taken from the specification. */
+function brandingMethods(specs: SpecRow[]) {
+  const rows = specs.filter((s) => /^(print|printing|.*method)$/i.test(s.key.trim()));
+  return [...new Set(rows.map((s) => s.value.trim()))].slice(0, 2).join("; ");
+}
 
 /**
  * Owns the whole PDP right column plus the gallery, because selecting an
@@ -209,12 +212,12 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
   }
 
   const isSqft = product.unit === "SQFT";
-  const lead =
-    product.leadTimeDaysMin && product.leadTimeDaysMax
-      ? product.leadTimeDaysMin === product.leadTimeDaysMax
-        ? `${product.leadTimeDaysMin} working days`
-        : `${product.leadTimeDaysMin}–${product.leadTimeDaysMax} working days`
-      : null;
+  const lead = formatLeadTime(product.leadTimeDaysMin, product.leadTimeDaysMax);
+  const branding = brandingMethods(product.specs);
+  const minimum = priced.moq
+    ? formatQty(priced.moq, product.unit, product.unitLabel)
+    : null;
+  const usedIn = solutionsForProduct(product.slug);
 
   return (
     <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
@@ -227,53 +230,62 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
       </div>
 
       <div>
-        {/* Title block */}
-        <div className="flex flex-wrap items-center gap-2">
-          {product.badgeText ? <Badge>{product.badgeText}</Badge> : null}
-          {lead ? (
-            <span className="inline-flex items-center gap-1.5 text-xs text-muted">
-              <Clock4 className="size-3.5" aria-hidden />
-              Ready in {lead}
-            </span>
-          ) : null}
-        </div>
-
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl lg:text-4xl">
           {product.name}
         </h1>
         {product.subtitle ? (
-          <p className="mt-1 text-sm font-medium text-brand">{product.subtitle}</p>
+          <p className="mt-1.5 text-base text-muted">{product.subtitle}</p>
         ) : null}
         {product.shortDescription ? (
-          <p className="mt-3 text-sm leading-relaxed text-body">
+          <p className="mt-4 text-base leading-relaxed text-body">
             {product.shortDescription}
           </p>
         ) : null}
+        {usedIn.length > 0 ? (
+          <p className="mt-3 text-base text-body">
+            Often part of{" "}
+            {usedIn.map((solution, i) => (
+              <Fragment key={solution.slug}>
+                {i === 0 ? "" : i === usedIn.length - 1 ? " and " : ", "}
+                <Link
+                  href={solutionPath(solution.slug)}
+                  className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+                >
+                  {solution.name.toLowerCase()}
+                </Link>
+              </Fragment>
+            ))}
+            .
+          </p>
+        ) : null}
 
-        {/* Headline price */}
-        <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          {priced.isPriceOnRequest ? (
-            <span className="text-2xl font-semibold text-ink">Price on request</span>
-          ) : (
-            <>
-              {quantity === null && cheapest !== priced.unitPrice ? (
-                <span className="text-sm text-muted">from</span>
-              ) : null}
-              <span className="text-3xl font-semibold tabular-nums text-brand">
-                {formatBDT(quantity === null ? cheapest : priced.unitPrice)}
-              </span>
-              <span className="text-sm text-muted">
-                per {unitLabel(product.unit, 1, product.unitLabel)}
-              </span>
-            </>
+        <dl className="mt-6 border-b border-line">
+          {[
+            ["Minimum", minimum],
+            ["Production time", lead ? `${lead} after artwork approval` : null],
+            ["Branding", branding],
+            [
+              "Indicative price",
+              priced.isPriceOnRequest
+                ? "On request"
+                : `${quantity === null && cheapest !== priced.unitPrice ? "From " : ""}${formatBDT(
+                    quantity === null ? cheapest : priced.unitPrice,
+                  )} per ${unitLabel(product.unit, 1, product.unitLabel)}`,
+            ],
+          ].map(([label, value]) =>
+            value ? (
+              <div
+                key={label}
+                className="grid grid-cols-[8.5rem_1fr] gap-x-4 border-t border-line py-2.5"
+              >
+                <dt className="text-sm leading-6 text-muted">{label}</dt>
+                <dd className="text-base font-medium tabular-nums text-ink">
+                  {value}
+                </dd>
+              </div>
+            ) : null,
           )}
-          {priced.moq ? (
-            <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-xs font-medium text-muted">
-              <Package className="size-3.5" aria-hidden />
-              MOQ {formatQty(priced.moq, product.unit, product.unitLabel)}
-            </span>
-          ) : null}
-        </div>
+        </dl>
 
         {/* Variants */}
         {product.options.length > 0 ? (
@@ -286,35 +298,6 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
             />
           </div>
         ) : null}
-
-        {/* Pricing */}
-        <div className="mt-6">
-          {priced.isPriceOnRequest ? (
-            <div className="rounded-xl border border-brand/20 bg-brand-tint p-5">
-              <h2 className="text-sm font-semibold text-ink">
-                This one is quoted, not listed
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-body">
-                The price depends on the specification: size, materials,
-                finishing and quantity all move it. Send us what you need and
-                we&apos;ll come back with an exact figure, usually the same day.
-              </p>
-            </div>
-          ) : (
-            <>
-              <h2 className="mb-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-                Bulk pricing
-              </h2>
-              <TierTable
-                tiers={tierRanges}
-                activeIndex={quantity === null ? -1 : priced.tierIndex}
-                unit={product.unit}
-                unitLabel={product.unitLabel}
-                onPick={(minQty) => setQuantity(Math.max(minQty, product.qtyStep))}
-              />
-            </>
-          )}
-        </div>
 
         {/* Quantity */}
         <div className="mt-5 space-y-3">
@@ -475,6 +458,35 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
             WhatsApp us
           </WhatsAppLink>
         </p>
+
+        <section aria-labelledby="price-title" className="mt-10">
+          <h2
+            id="price-title"
+            className="text-lg font-semibold tracking-tight text-ink sm:text-xl"
+          >
+            {priced.isPriceOnRequest ? "How it is priced" : "Indicative bulk price"}
+          </h2>
+          {priced.isPriceOnRequest ? (
+            <p className="mt-2 text-base leading-relaxed text-body">
+              This item is priced from your brief, because size, material,
+              finish and quantity all change the figure. Send us what you need
+              and we will reply with an exact price.
+            </p>
+          ) : (
+            <>
+              <p className="mb-4 mt-2 text-sm leading-relaxed text-muted">
+                {PRICE_NOTE}
+              </p>
+              <TierTable
+                tiers={tierRanges}
+                activeIndex={quantity === null ? -1 : priced.tierIndex}
+                unit={product.unit}
+                unitLabel={product.unitLabel}
+                onPick={(minQty) => setQuantity(Math.max(minQty, product.qtyStep))}
+              />
+            </>
+          )}
+        </section>
       </div>
 
       <MobileActionBar

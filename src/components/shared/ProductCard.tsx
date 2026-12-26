@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Layers } from "lucide-react";
 
-import { Badge } from "@/components/ui";
 import { PLACEHOLDER_IMAGE } from "@/lib/storage";
 import { cn, formatBDT, formatQty, unitLabel } from "@/lib/utils";
 import type { ProductCardDTO } from "@/types/catalog";
@@ -29,7 +28,6 @@ export function ProductCard({
     minUnitPrice,
     effectiveMoq,
     pricingMode,
-    badgeText,
     unit,
     unitLabel: unitOverride,
     variantCount,
@@ -41,8 +39,7 @@ export function ProductCard({
     <article
       className={cn(
         "group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-white",
-        "shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lg",
-        "active:scale-[0.98]",
+        "transition-colors hover:border-ink",
       )}
     >
       {/* Square image pad. Every source asset is 1000x1000 and already shot on
@@ -57,14 +54,8 @@ export function ProductCard({
           priority={priority}
           placeholder={image?.blurDataUrl ? "blur" : "empty"}
           blurDataURL={image?.blurDataUrl ?? undefined}
-          className="object-contain p-2 transition-transform duration-300 group-hover:scale-[1.04] sm:p-3"
+          className="object-contain p-2 sm:p-3"
         />
-
-        {badgeText ? (
-          <div className="absolute left-3 top-3">
-            <Badge>{badgeText}</Badge>
-          </div>
-        ) : null}
 
         {variantCount > 1 ? (
           <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[11px] font-medium text-body shadow-sm backdrop-blur-sm">
@@ -97,7 +88,7 @@ export function ProductCard({
                   <span className="text-[10px] font-medium uppercase tracking-wide text-faint">
                     From
                   </span>
-                  <span className="text-lg font-semibold tabular-nums text-brand sm:text-xl">
+                  <span className="text-base font-semibold tabular-nums text-ink sm:text-lg">
                     {formatBDT(minUnitPrice)}
                   </span>
                 </p>
@@ -109,7 +100,7 @@ export function ProductCard({
           </div>
 
           {effectiveMoq ? (
-            <span className="shrink-0 rounded-full bg-surface px-2 py-1 text-[10px] font-medium leading-none text-muted">
+            <span className="shrink-0 text-[11px] text-muted">
               MOQ {formatQty(effectiveMoq, unit, unitOverride)}
             </span>
           ) : null}

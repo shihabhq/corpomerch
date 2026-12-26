@@ -79,7 +79,6 @@ export interface ProductCardDTO {
   effectiveMoq: number | null;
   pricingMode: PricingModeLike;
   isFeatured: boolean;
-  badgeText: string | null;
   image: ProductImageDTO | null;
   primaryCategory: { slug: string; name: string } | null;
   variantCount: number;
@@ -108,7 +107,6 @@ export interface ProductDetailDTO {
 
   leadTimeDaysMin: number | null;
   leadTimeDaysMax: number | null;
-  badgeText: string | null;
 
   minUnitPrice: number | null;
   maxUnitPrice: number | null;
@@ -140,14 +138,3 @@ export interface CategoryTreeDTO {
   children: CategoryTreeDTO[];
 }
 
-/** A top-level category plus one representative product photo, for the
- * homepage carousel. Falls back to `iconKey` when no product in the
- * category (or its children) has a photo yet. */
-export interface CategoryShowcaseDTO {
-  id: string;
-  slug: string;
-  name: string;
-  iconKey: string | null;
-  productCount: number;
-  image: ProductImageDTO | null;
-}

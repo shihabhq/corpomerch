@@ -7,6 +7,8 @@
  * component.
  */
 
+import { SOLUTION_LINKS } from "@/data/solutions";
+
 export interface ContactInfo {
   /** Digits with country code, as wa.me needs. */
   whatsapp: string;
@@ -42,81 +44,55 @@ export const CONTACT: ContactInfo = {
   socials: [],
 };
 
+/** Main menu, after "Solutions" (see SOLUTION_LINKS in solutions.ts). */
 export const NAV_LINKS: { href: string; label: string }[] = [
-  { href: "/products", label: "All Products" },
-  { href: "/portfolio", label: "Portfolio" },
-  { href: "/clients", label: "Clients" },
+  { href: "/products", label: "Products" },
+  { href: "/portfolio", label: "Our work" },
+  { href: "/procurement", label: "For procurement" },
   { href: "/about", label: "About" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/contact", label: "Contact" },
 ];
 
 export const FOOTER_SECTIONS: {
   title: string;
   links: { href: string; label: string }[];
 }[] = [
+  { title: "Solutions", links: SOLUTION_LINKS },
   {
-    title: "Shop",
+    title: "Products",
     links: [
-      { href: "/products", label: "All Products" },
-      { href: "/categories/id-cards", label: "ID Cards" },
-      { href: "/categories/lanyards", label: "Lanyards & Ribbons" },
+      { href: "/products", label: "All products" },
+      { href: "/categories/id-cards", label: "ID cards" },
+      { href: "/categories/lanyards", label: "Lanyards" },
       { href: "/categories/drinkware", label: "Drinkware" },
-      { href: "/categories/large-format", label: "Banners & Signage" },
-      { href: "/categories/corporate-gifts", label: "Corporate Gifts" },
+      { href: "/categories/large-format", label: "Banners and signage" },
     ],
   },
   {
     title: "Company",
     links: [
-      { href: "/about", label: "About Us" },
-      { href: "/portfolio", label: "Portfolio" },
-      { href: "/clients", label: "Our Clients" },
+      { href: "/about", label: "About" },
+      { href: "/portfolio", label: "Our work" },
+      { href: "/clients", label: "Clients" },
+      { href: "/procurement", label: "For procurement" },
       { href: "/contact", label: "Contact" },
     ],
   },
   {
     title: "Help",
     links: [
-      { href: "/faq", label: "FAQ" },
-      { href: "/faq#artwork", label: "Artwork Guidelines" },
-      { href: "/terms", label: "Terms & Conditions" },
-      { href: "/privacy-policy", label: "Privacy Policy" },
-      { href: "/returns", label: "Returns & Reprints" },
+      { href: "/faq", label: "Questions" },
+      { href: "/faq#artwork", label: "Artwork" },
+      { href: "/returns", label: "Returns and reprints" },
+      { href: "/terms", label: "Terms" },
+      { href: "/privacy-policy", label: "Privacy policy" },
     ],
   },
 ];
 
-/** The four-step explainer on the home page. */
-export const HOW_IT_WORKS: {
-  title: string;
-  body: string;
-  icon: string;
-}[] = [
-  {
-    icon: "MousePointerClick",
-    title: "Choose & configure",
-    body: "Pick a product, set the options and type your quantity. The price for that exact quantity appears instantly.",
-  },
-  {
-    icon: "MessageCircle",
-    title: "Send on WhatsApp",
-    body: "One tap sends your full spec to our team. No forms, no account, no waiting for an email reply.",
-  },
-  {
-    icon: "FileCheck2",
-    title: "Approve the proof",
-    body: "We confirm the quote and send a digital proof. Nothing goes to production until you sign it off.",
-  },
-  {
-    icon: "Truck",
-    title: "Delivered on time",
-    body: "Produced and delivered to your office or venue, anywhere in Bangladesh, ahead of your event date.",
-  },
-];
+export type ClientGroup = "company" | "organisation" | "university";
 
 /**
- * Client logos for the homepage, /clients and /portfolio. Static files in
+ * Client logos for the homepage, and /clients. Static files in
  * `public/clients/`.
  *
  * Every file in `public/clients/` must be cropped tight to its ink (no
@@ -128,59 +104,60 @@ export const CLIENTS: {
   logo: string;
   width: number;
   height: number;
-  /** Very wide marks read too large at the shared height; render them smaller. */
-  compact?: boolean;
-  /** Visually enlarge a mark in the homepage strip (1 = default). */
-  scale?: number;
+  group: ClientGroup;
   /** Optional richer variant (e.g. with tagline) shown on the large /clients page. */
   largeLogo?: { src: string; width: number; height: number };
 }[] = [
   {
     name: "Unilever",
+    group: "company",
     logo: "/clients/unilever.png",
     width: 400,
     height: 443,
   },
   {
     name: "Marico Bangladesh",
+    group: "company",
     logo: "/clients/marico-bangladesh-ltd.png",
     width: 700,
     height: 605,
-    scale: 1.28,
   },
   {
     name: "Parachute Bangladesh",
+    group: "company",
     logo: "/clients/parachute-bangladesh.png",
     width: 87,
     height: 78,
   },
   {
     name: "Bangladesh Red Crescent Society",
+    group: "organisation",
     logo: "/clients/bangladesh-red-crescent-society.png",
     width: 946,
     height: 946,
   },
-  { name: "RAK Ceramics", logo: "/clients/rak-ceramics.png", width: 339, height: 195 },
-  { name: "TEDx", logo: "/clients/tedx.png", width: 940, height: 279, compact: true },
-  { name: "Livon", logo: "/clients/livon.png", width: 829, height: 628 },
-  { name: "API Engineering", logo: "/clients/api-engineering.png", width: 980, height: 307 },
+  { name: "RAK Ceramics", group: "company", logo: "/clients/rak-ceramics.png", width: 339, height: 195 },
+  { name: "TEDx", group: "organisation", logo: "/clients/tedx.png", width: 940, height: 279 },
+  { name: "Livon", group: "company", logo: "/clients/livon.png", width: 829, height: 628 },
+  { name: "API Engineering", group: "company", logo: "/clients/api-engineering.png", width: 980, height: 307 },
   {
     name: "Stacked Ventures",
+    group: "company",
     logo: "/clients/stacked-ventures.png",
     width: 897,
     height: 327,
   },
-  { name: "ReachSavvy", logo: "/clients/reachsavvy.png", width: 1816, height: 311, compact: true },
-  { name: "LV Topsun", logo: "/clients/lvtopsun.png", width: 979, height: 647 },
-  { name: "Renaissance Decor", logo: "/clients/renaissance-decor.png", width: 904, height: 462 },
-  { name: "April ITES", logo: "/clients/april-ites.png", width: 918, height: 850 },
-  { name: "Viewsense", logo: "/clients/viewsense.png", width: 710, height: 392 },
+  { name: "ReachSavvy", group: "company", logo: "/clients/reachsavvy.png", width: 1816, height: 311 },
+  { name: "LV Topsun", group: "company", logo: "/clients/lvtopsun.png", width: 979, height: 647 },
+  { name: "Renaissance Decor", group: "company", logo: "/clients/renaissance-decor.png", width: 904, height: 462 },
+  { name: "April ITES", group: "company", logo: "/clients/april-ites.png", width: 918, height: 850 },
+  { name: "Viewsense", group: "company", logo: "/clients/viewsense.png", width: 710, height: 392 },
   {
     name: "Jamsons Trading Agency",
+    group: "company",
     logo: "/clients/jamsons-trading-agency.png",
     width: 994,
     height: 235,
-    compact: true,
     largeLogo: {
       src: "/clients/jamsons-trading-agency-with-tagline.png",
       width: 994,
@@ -189,47 +166,54 @@ export const CLIENTS: {
   },
   {
     name: "Raze Bangladesh",
+    group: "company",
     logo: "/clients/raze-bangladesh.png",
     width: 101,
     height: 47,
   },
   {
     name: "BRAC University IABC",
+    group: "university",
     logo: "/clients/iabc.png",
     width: 400,
     height: 400,
   },
   {
     name: "BUP Accounting Forum",
+    group: "university",
     logo: "/clients/bup-accounting-fourm.png",
     width: 552,
     height: 609,
   },
   {
     name: "BUP Career Club",
+    group: "university",
     logo: "/clients/bup-career-club.png",
     width: 1318,
     height: 1527,
   },
-  { name: "BUP Computer Programming Club", logo: "/clients/bup-computer-programming-club.png", width: 821, height: 820 },
+  { name: "BUP Computer Programming Club", group: "university", logo: "/clients/bup-computer-programming-club.png", width: 821, height: 820 },
   {
     name: "DBOX Sports Complex",
+    group: "company",
     logo: "/clients/dbox-sports-complex.png",
     width: 1053,
     height: 578,
   },
-  { name: "Bini", logo: "/clients/bini.png", width: 93, height: 40 },
+  { name: "Bini", group: "company", logo: "/clients/bini.png", width: 93, height: 40 },
   {
     name: "Tripple Time Communication",
+    group: "company",
     logo: "/clients/tripple-time-communication.png",
     width: 657,
     height: 501,
   },
   {
     name: "Grinscreen Digital",
+    group: "company",
     logo: "/clients/grinscreen-digital.png",
     width: 83,
     height: 89,
   },
-  { name: "Red Mark", logo: "/clients/client-red-mark.png", width: 685, height: 800 },
+  { name: "Red Mark", group: "company", logo: "/clients/client-red-mark.png", width: 685, height: 800 },
 ];

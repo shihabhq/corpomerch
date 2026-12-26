@@ -174,6 +174,23 @@ export function itemListSchema(
   };
 }
 
+export function serviceSchema(service: {
+  name: string;
+  description: string;
+  path: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": absoluteUrl(`${service.path}#service`),
+    name: service.name,
+    description: service.description,
+    url: absoluteUrl(service.path),
+    provider: { "@id": absoluteUrl("/#organization") },
+    areaServed: { "@type": "Country", name: "Bangladesh" },
+  };
+}
+
 export function faqSchema(faqs: { question: string; answer: string }[]) {
   return {
     "@context": "https://schema.org",
