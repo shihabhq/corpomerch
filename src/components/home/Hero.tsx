@@ -56,12 +56,17 @@ export function Hero({ slugs }: { slugs: Set<string> }) {
             className="object-cover"
           />
           <ul>
-            {HERO_ITEMS.filter((item) => slugs.has(item.slug)).map((item) => {
+            {HERO_ITEMS.map((item) => {
               const [left, top, width, height] = item.box;
               return (
                 <li key={item.slug}>
                   <Link
-                    href={`/products/${item.slug}`}
+                    // An item without a product page yet opens the picker.
+                    href={
+                      slugs.has(item.slug)
+                        ? `/products/${item.slug}`
+                        : "/request-quote"
+                    }
                     // This many pages at once would slow down the picture.
                     prefetch={false}
                     aria-label={item.label}
