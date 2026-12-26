@@ -206,9 +206,9 @@ body:has(.kit-bar) {
   animation: cm-rise 0.4s var(--ease-out-soft) both;
 }
 
-/* Runs from left to right. The content must be there twice, for no gap. */
+/* Runs from right to left. The content must be there twice, for no gap. */
 @utility animate-marquee {
-  animation: cm-marquee 45s linear infinite reverse;
+  animation: cm-marquee 45s linear infinite;
 }
 
 /* ─── Long-form product descriptions ───────────────────────────────────────── */
