@@ -88,7 +88,7 @@ export function Header({ announcement }: { announcement?: string | null }) {
               width={256}
               height={144}
               loading="eager"
-              className="h-9 w-auto min-[390px]:h-11 lg:h-[52px]"
+              className="h-9 w-auto min-[360px]:h-11 lg:h-[52px]"
             />
           </Link>
 
@@ -136,7 +136,11 @@ export function Header({ announcement }: { announcement?: string | null }) {
 
           <div className="ml-auto flex items-center gap-1">
             {panel === "search" ? (
-              <div id="search-panel" className="hidden w-96 lg:block xl:w-56">
+              // Below the header on phones and tablets, in its row on computers.
+              <div
+                id="search-panel"
+                className="absolute inset-x-0 top-full border-b border-line bg-white p-4 shadow-lg sm:px-6 lg:static lg:w-96 lg:border-0 lg:p-0 lg:shadow-none xl:w-56"
+              >
                 <SearchForm autoFocus onSubmitted={() => setOpened(null)} />
               </div>
             ) : null}
@@ -146,44 +150,42 @@ export function Header({ announcement }: { announcement?: string | null }) {
               aria-expanded={panel === "search"}
               aria-controls="search-panel"
               aria-label={panel === "search" ? "Close search" : "Search"}
-              className="hidden size-11 items-center justify-center rounded-lg text-ink hover:text-brand lg:flex"
+              className="flex size-11 items-center justify-center rounded-lg text-ink hover:text-brand"
             >
               {panel === "search" ? (
-                <X className="size-5" aria-hidden />
+                <X className="size-6 lg:size-5" aria-hidden />
               ) : (
-                <Search className="size-5" aria-hidden />
+                <Search className="size-6 lg:size-5" aria-hidden />
               )}
             </button>
 
-            {quoteCount > 0 ? (
-              <Link
-                href="/quote-list"
-                className="relative flex size-11 items-center justify-center rounded-lg text-ink hover:text-brand"
-                aria-label={`Quote list, ${quoteCount} item${quoteCount === 1 ? "" : "s"}`}
-              >
-                <ListChecks className="size-5" aria-hidden />
-                <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-white">
+            {/* Always there on phones. Wider screens show it once it has items. */}
+            <Link
+              href="/quote-list"
+              className={cn(
+                "relative flex size-11 items-center justify-center rounded-lg text-ink hover:text-brand",
+                quoteCount === 0 && "md:hidden",
+              )}
+              aria-label={`Quote list, ${quoteCount} item${quoteCount === 1 ? "" : "s"}`}
+            >
+              <ListChecks className="size-6 lg:size-5" aria-hidden />
+              {quoteCount > 0 ? (
+                <span className="absolute right-0.5 top-0.5 flex size-[18px] items-center justify-center rounded-full bg-brand text-[11px] font-bold text-white">
                   {quoteCount > 9 ? "9+" : quoteCount}
                 </span>
-              </Link>
-            ) : null}
+              ) : null}
+            </Link>
 
+            {/* Phones have this button in the bar at the bottom of the screen. */}
             <WhatsAppLink
               quotation
               context="header-button"
               className={buttonClasses({
                 size: "sm",
-                // The smallest phones have no room for it beside the list icon.
-                className: cn(
-                  "ml-1 px-3 sm:px-4 lg:h-11",
-                  quoteCount > 0 && "max-[359px]:hidden",
-                ),
+                className: "ml-1 hidden px-4 md:inline-flex lg:h-11",
               })}
-              aria-label="Request a quotation"
             >
-              {/* The full text does not fit next to the list icon at 360px. */}
-              <span className="sm:hidden">Quotation</span>
-              <span className="hidden sm:inline">Request a quotation</span>
+              Request a quotation
             </WhatsAppLink>
           </div>
         </div>

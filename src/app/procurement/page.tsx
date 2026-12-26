@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { KitBar } from "@/components/quote/KitBar";
 import { PageIntro } from "@/components/shared/PageIntro";
 import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { buttonClasses, Container, H2 } from "@/components/ui";
@@ -115,6 +116,8 @@ export default async function ProcurementPage() {
           </p>
         </section>
       </Container>
+
+      <KitBar context="procurement" />
     </>
   );
 }

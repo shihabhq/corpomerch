@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { KitBar } from "@/components/quote/KitBar";
 import { PageIntro } from "@/components/shared/PageIntro";
 import { Steps } from "@/components/shared/Steps";
 import { Container, H2, textLink } from "@/components/ui";
@@ -146,6 +147,8 @@ export default async function AboutPage() {
           </p>
         </section>
       </Container>
+
+      <KitBar context="about" />
     </>
   );
 }

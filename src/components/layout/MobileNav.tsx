@@ -7,7 +7,6 @@ import { useEffect, useRef } from "react";
 import { Menu, MessageCircle, Phone, X } from "lucide-react";
 
 import { useContact } from "@/components/layout/ContactProvider";
-import { SearchForm } from "@/components/layout/SearchForm";
 import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { ButtonLink, buttonClasses } from "@/components/ui";
 import { NAV_LINKS } from "@/data/site";
@@ -72,8 +71,7 @@ export function MobileNav() {
             aria-label="Main"
             className="flex-1 overflow-y-auto overscroll-contain px-4 py-5"
           >
-            <SearchForm onSubmitted={close} />
-            <p className="mt-6 text-sm text-muted">Solutions</p>
+            <p className="text-sm text-muted">Solutions</p>
             <ul className="mt-1 divide-y divide-line border-b border-line">
               {SOLUTION_LINKS.map((link) => (
                 <li key={link.href}>

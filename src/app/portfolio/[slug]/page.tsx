@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 import { MessageCircle } from "lucide-react";
 
 import { PortfolioGallery } from "@/components/portfolio/PortfolioGallery";
+import { KitBar } from "@/components/quote/KitBar";
 import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { JsonLd } from "@/components/shared/JsonLd";
 import {
@@ -181,6 +182,8 @@ export default async function PortfolioItemPage(
           </div>
         </aside>
       </Container>
+
+      <KitBar context="job" />
     </>
   );
 }

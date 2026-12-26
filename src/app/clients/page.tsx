@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { KitBar } from "@/components/quote/KitBar";
 import { PageIntro } from "@/components/shared/PageIntro";
 import { Container, H2, textLink } from "@/components/ui";
 import { CLIENTS, type ClientGroup } from "@/data/site";
@@ -78,6 +79,8 @@ export default function ClientsPage() {
           </section>
         ))}
       </Container>
+
+      <KitBar context="clients" />
     </>
   );
 }

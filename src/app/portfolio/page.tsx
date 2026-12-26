@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { JobList } from "@/components/portfolio/JobList";
+import { KitBar } from "@/components/quote/KitBar";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { PageIntro } from "@/components/shared/PageIntro";
 import { Container, textLink } from "@/components/ui";
@@ -56,6 +57,8 @@ export default async function PortfolioPage() {
       <Container className="pb-16 md:pb-24">
         <JobList jobs={jobs} columns={2} headingLevel="h2" priority />
       </Container>
+
+      <KitBar context="portfolio" />
     </>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { KitBar } from "@/components/quote/KitBar";
 import { WhatsAppLink } from "@/components/quote/WhatsAppLink";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { Breadcrumb, Container, Section } from "@/components/ui";
@@ -116,6 +117,8 @@ export default async function FaqPage() {
           </div>
         </Container>
       </Section>
+
+      <KitBar context="faq" />
     </>
   );
 }
