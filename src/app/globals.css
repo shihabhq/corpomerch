@@ -206,6 +206,46 @@ body:has(.kit-bar) {
   animation: cm-rise 0.4s var(--ease-out-soft) both;
 }
 
+/* The hand and the picture under it move together, three times. */
+@keyframes cm-swipe-hand {
+  0% {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(40px);
+  }
+  65% {
+    opacity: 1;
+    transform: translateX(-40px);
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}
+
+@keyframes cm-swipe-nudge {
+  0%,
+  20%,
+  100% {
+    transform: none;
+  }
+  65% {
+    transform: translateX(-56px);
+  }
+}
+
+@utility animate-swipe-hand {
+  animation: cm-swipe-hand 1.6s ease-in-out 3 both;
+}
+
+@utility animate-swipe-nudge {
+  animation: cm-swipe-nudge 1.6s ease-in-out 3;
+}
+
 /* Runs from right to left. The content must be there twice, for no gap. */
 @utility animate-marquee {
   animation: cm-marquee 45s linear infinite;
