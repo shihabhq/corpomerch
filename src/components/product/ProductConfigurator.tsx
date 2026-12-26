@@ -237,7 +237,10 @@ export function ProductConfigurator({ product }: { product: ProductDetailDTO }) 
   const isSqft = product.unit === "SQFT";
   const lead = formatLeadTime(product.leadTimeDaysMin, product.leadTimeDaysMax);
   const branding = brandingMethods(product.specs);
-  const minimum = priced.moq
+  // resolvePrice() falls back to 1. Never show that as a real minimum.
+  const hasMinimum =
+    activeSku?.moq || product.moq || activeSku?.priceTiers.length;
+  const minimum = hasMinimum
     ? formatQty(priced.moq, product.unit, product.unitLabel)
     : null;
   const usedIn = solutionLinksFor([product.slug]);

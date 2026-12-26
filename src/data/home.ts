@@ -1,7 +1,7 @@
 /**
  * Homepage content. Everything here must stay true: photos under portfolio/ are
- * of our own jobs, pictures under /illustrations show plain items without any
- * client's name, and the answers match the terms we work to.
+ * of our own jobs, pictures under /illustrations show plain or sample-printed items
+ * without any client's name, and the answers match the terms we work to.
  */
 
 /**
@@ -13,17 +13,27 @@ export const HERO_ITEMS: {
   slug: string;
   box: [number, number, number, number];
 }[] = [
-  { label: "Gift boxes", slug: "gift-box", box: [3, 6, 29, 41] },
-  { label: "Notebooks", slug: "notebook-spiral", box: [34, 6, 15, 41] },
-  { label: "Mugs", slug: "ceramic-mug", box: [51, 12, 14, 26] },
-  { label: "Bottles", slug: "thermal-flask", box: [66, 4, 8, 50] },
-  { label: "Pens", slug: "custom-pen", box: [76, 11, 8, 41] },
-  { label: "ID cards and lanyards", slug: "office-id-card-rfid", box: [85, 6, 11, 57] },
-  { label: "Umbrellas", slug: "umbrella", box: [3, 59, 28, 30] },
-  { label: "Paper bags", slug: "goody-bag", box: [32, 48, 19, 45] },
-  { label: "Pins", slug: "metal-coatpin-2", box: [53, 65, 7, 15] },
-  { label: "Keyrings", slug: "custom-keyring", box: [61, 58, 8, 31] },
-  { label: "Event tickets", slug: "event-tickets", box: [72, 65, 22, 25] },
+  { label: "Gift boxes", slug: "gift-box", box: [1.6, 8, 14, 24] },
+  { label: "Notebooks", slug: "notebook-spiral", box: [18.7, 4.7, 10.7, 28.8] },
+  { label: "Mugs", slug: "ceramic-mug", box: [32.8, 10.8, 12, 18.7] },
+  { label: "Bottles", slug: "thermal-flask", box: [48.2, 2, 5.8, 34.3] },
+  { label: "Pens", slug: "custom-pen", box: [60.3, 5, 5, 31] },
+  { label: "ID cards", slug: "office-id-card-rfid", box: [70, 2.2, 11.2, 34] },
+  { label: "Folders", slug: "leather-folder-a4-1", box: [84.5, 2.7, 13.8, 32.8] },
+  { label: "Umbrellas", slug: "umbrella", box: [4, 38, 6.6, 30] },
+  { label: "Paper bags", slug: "goody-bag", box: [14.5, 40, 13.5, 26.7] },
+  { label: "Stickers", slug: "stickers", box: [31.5, 43, 10.4, 20.5] },
+  { label: "Smart cards", slug: "connect-plus", box: [45.5, 46.2, 10.4, 13.5] },
+  { label: "Card holders", slug: "card-holder", box: [59.3, 46, 11.3, 15] },
+  { label: "Phone stands", slug: "acrylic-phone-stand", box: [73.5, 41.3, 10.5, 23] },
+  { label: "Pins", slug: "metal-coatpin-2", box: [88.4, 44.8, 8.7, 17.2] },
+  { label: "Certificates", slug: "certificate", box: [1.8, 74.6, 15, 21.4] },
+  { label: "Magazines", slug: "magazine", box: [19.6, 71.6, 8.8, 24.4] },
+  { label: "Event tickets", slug: "event-tickets", box: [31.3, 74.4, 12.4, 20.5] },
+  { label: "X-banners", slug: "x-banner", box: [47, 68.3, 7.2, 27.7] },
+  { label: "PVC banners", slug: "pvc-banner", box: [58.3, 74, 18.5, 21.5] },
+  { label: "Keyrings", slug: "custom-keyring", box: [80.6, 69, 4.9, 27] },
+  { label: "Lanyard ribbon", slug: "lanyard-ribbon", box: [89.8, 68.2, 7, 27.8] },
 ];
 
 /**

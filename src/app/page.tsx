@@ -65,47 +65,6 @@ export default async function HomePage() {
       <Hero slugs={new Set(products.map((p) => p.slug))} />
       <ClientLogos />
 
-      <section aria-labelledby="needs-title" className="bg-surface">
-        <div className={SECTION}>
-          <h2 id="needs-title" className={H2}>
-            What do you need it for?
-          </h2>
-          <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:mt-10 md:gap-6">
-            {SOLUTION_LINKS.map((need) => (
-              <li key={need.href} className="group relative">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-surface-alt md:aspect-[16/9]">
-                  <Image
-                    src={assetUrl(need.picture)!}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1280px) 604px, 48vw"
-                    className={cn(
-                      "object-cover transition-transform duration-300 group-hover:scale-[1.02]",
-                      !need.picture.startsWith("/") && "object-top"
-                    )}
-                  />
-                </div>
-                <h3 className="mt-3 text-base font-semibold leading-snug tracking-tight text-ink sm:text-xl md:text-2xl">
-                  <Link
-                    href={need.href}
-                    className="after:absolute after:inset-0 group-hover:text-brand"
-                  >
-                    {need.label}
-                    <ArrowRight
-                      className="ml-1.5 inline size-4 transition-transform group-hover:translate-x-1 md:size-5"
-                      aria-hidden
-                    />
-                  </Link>
-                </h3>
-                <p className="mt-1 text-sm text-body sm:text-base">
-                  {NEED_LINES[need.label]}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       <section aria-labelledby="products-title" className={SECTION}>
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
           <h2 id="products-title" className={H2}>
@@ -171,8 +130,49 @@ export default async function HomePage() {
         </p>
       </section>
 
+      <section aria-labelledby="needs-title" className="bg-surface">
+        <div className={SECTION}>
+          <h2 id="needs-title" className={H2}>
+            What do you need it for?
+          </h2>
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:mt-10 md:gap-6">
+            {SOLUTION_LINKS.map((need) => (
+              <li key={need.href} className="group relative">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-surface-alt md:aspect-[16/9]">
+                  <Image
+                    src={assetUrl(need.picture)!}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1280px) 604px, 48vw"
+                    className={cn(
+                      "object-cover transition-transform duration-300 group-hover:scale-[1.02]",
+                      !need.picture.startsWith("/") && "object-top"
+                    )}
+                  />
+                </div>
+                <h3 className="mt-3 text-base font-semibold leading-snug tracking-tight text-ink sm:text-xl md:text-2xl">
+                  <Link
+                    href={need.href}
+                    className="after:absolute after:inset-0 group-hover:text-brand"
+                  >
+                    {need.label}
+                    <ArrowRight
+                      className="ml-1.5 inline size-4 transition-transform group-hover:translate-x-1 md:size-5"
+                      aria-hidden
+                    />
+                  </Link>
+                </h3>
+                <p className="mt-1 text-sm text-body sm:text-base">
+                  {NEED_LINES[need.label]}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {jobs.length > 0 ? (
-        <section aria-labelledby="work-title" className="bg-surface">
+        <section aria-labelledby="work-title">
           <div className={SECTION}>
             <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 md:mb-10">
               <h2 id="work-title" className={H2}>
