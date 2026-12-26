@@ -28,22 +28,40 @@ export function ClientLogos() {
           All clients
         </Link>
       </div>
-      {/* Three columns on phones: the last logo is left out so no row holds one alone. */}
-      <ul className="mt-8 grid grid-cols-3 items-center gap-x-6 gap-y-8 sm:grid-cols-4 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-8">
-        {clients.map((client) => (
-          <li key={client.name} className="flex justify-center max-sm:last:hidden">
-            <Image
-              src={client.logo}
-              alt={client.name}
-              width={client.width}
-              height={client.height}
-              sizes={`${Math.round((logoHeight(client.width, client.height) * client.width) / client.height)}px`}
-              style={{ height: logoHeight(client.width, client.height) }}
-              className="w-auto max-w-full object-contain opacity-80 brightness-0"
-            />
-          </li>
-        ))}
-      </ul>
+      {/* Phones: one line that keeps running, held still while a finger is on it.
+          The second copy closes the gap when the line starts again. */}
+      <div className="mt-8 max-sm:mask-fade-x max-sm:-mx-4 max-sm:overflow-hidden max-sm:motion-reduce:overflow-x-auto">
+        <div className="max-sm:animate-marquee max-sm:flex max-sm:w-max max-sm:active:[animation-play-state:paused]">
+          {[false, true].map((isCopy) => (
+            <ul
+              key={String(isCopy)}
+              aria-hidden={isCopy || undefined}
+              className={cn(
+                "items-center max-sm:flex max-sm:shrink-0 max-sm:gap-x-11 max-sm:pr-11",
+                "sm:grid sm:grid-cols-4 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-8",
+                isCopy && "sm:hidden motion-reduce:hidden",
+              )}
+            >
+              {clients.map((client) => (
+                <li key={client.name} className="flex shrink-0 justify-center">
+                  <Image
+                    src={client.logo}
+                    alt={isCopy ? "" : client.name}
+                    width={client.width}
+                    height={client.height}
+                    // Lazy pictures would still be blank when they run into view.
+                    loading="eager"
+                    fetchPriority="low"
+                    sizes={`${Math.round((logoHeight(client.width, client.height) * client.width) / client.height)}px`}
+                    style={{ height: logoHeight(client.width, client.height) }}
+                    className="w-auto object-contain opacity-80 brightness-0 max-sm:max-w-none sm:max-w-full"
+                  />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

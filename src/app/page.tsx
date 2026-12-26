@@ -119,11 +119,15 @@ export default async function HomePage() {
           Tap + on everything you need, then send the whole list on WhatsApp.
         </p>
 
-        <ul className="mt-6 grid grid-cols-4 gap-x-3 gap-y-5 md:mt-8 lg:grid-cols-8">
+        {/* Phones swipe through them sideways. */}
+        <ul className="scrollbar-none mt-6 gap-x-3 gap-y-5 max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:scroll-px-4 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-4 sm:grid sm:grid-cols-4 md:mt-8 lg:grid-cols-8">
           {categories.map((category) => {
             const picture = categoryPicture(category, products);
             return (
-              <li key={category.id}>
+              <li
+                key={category.id}
+                className="max-sm:w-24 max-sm:shrink-0 max-sm:snap-start"
+              >
                 <Link
                   href={`/categories/${category.slug}`}
                   className="group block text-center"
@@ -133,7 +137,7 @@ export default async function HomePage() {
                       src={picture.src}
                       alt=""
                       fill
-                      sizes="(min-width: 1024px) 136px, 22vw"
+                      sizes="(min-width: 1024px) 136px, (min-width: 640px) 22vw, 96px"
                       className={
                         picture.isProduct ? "object-contain p-3" : "object-cover"
                       }
