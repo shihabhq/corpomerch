@@ -14,7 +14,11 @@ import { buttonClasses, H2, textLink } from "@/components/ui";
 import { HOME_FAQS, NEED_LINES, PROCUREMENT_FACTS } from "@/data/home";
 import { SOLUTION_LINKS } from "@/data/solutions";
 import { pickVaried } from "@/lib/listing";
-import { getCategoryTree, getPortfolioItems, listProducts } from "@/lib/queries";
+import {
+  getCategoryTree,
+  getPortfolioItems,
+  listProducts,
+} from "@/lib/queries";
 import { buildMetadata } from "@/lib/seo";
 import { assetUrl, PLACEHOLDER_IMAGE } from "@/lib/storage";
 import { cn, CONTAINER } from "@/lib/utils";
@@ -38,7 +42,10 @@ export const metadata: Metadata = {
 const SECTION = cn(CONTAINER, "py-14 md:py-20");
 
 /** A photo for a category: its first product, or the plain gift picture. */
-function categoryPicture(category: CategoryTreeDTO, products: ProductCardDTO[]) {
+function categoryPicture(
+  category: CategoryTreeDTO,
+  products: ProductCardDTO[]
+) {
   const slugs = [category.slug, ...category.children.map((c) => c.slug)];
   const product = products.find(
     (p) => p.image && slugs.includes(p.primaryCategory?.slug ?? "")
@@ -71,7 +78,7 @@ export default async function HomePage() {
             Our products
           </h2>
           <Link href="/products" className={textLink}>
-            See all {products.length} products
+            See all products
           </Link>
         </div>
         <p className="mt-3 text-base text-body">
@@ -98,7 +105,9 @@ export default async function HomePage() {
                       fill
                       sizes="(min-width: 1024px) 136px, (min-width: 640px) 22vw, 96px"
                       className={
-                        picture.isProduct ? "object-contain p-3" : "object-cover"
+                        picture.isProduct
+                          ? "object-contain p-3"
+                          : "object-cover"
                       }
                     />
                   </span>
@@ -125,7 +134,7 @@ export default async function HomePage() {
             href="/products"
             className={buttonClasses({ variant: "outline", size: "lg" })}
           >
-            See all {products.length} products
+            See all products
           </Link>
         </p>
       </section>

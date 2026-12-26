@@ -11,15 +11,15 @@ export function Hero({ slugs }: { slugs: Set<string> }) {
   return (
     <section className={cn(CONTAINER, "pb-12 pt-10 md:pb-16 md:pt-16")}>
       <div className="mx-auto max-w-4xl text-center">
-        <p className="mb-4 text-sm font-medium text-brand">
-          Corporate merchandise supplier, Dhaka
+        <p className="mb-4 text-base font-medium text-brand">
+          Corporate merchandise supplier in Bangladesh
         </p>
         <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl">
           All your company&apos;s branded merchandise, from one vendor.
         </h1>
         <p className="mx-auto mt-5 max-w-[36rem] text-lg leading-relaxed text-body">
-          We source it, print your logo, check it, pack it and deliver it
-          anywhere in Bangladesh.
+          We source it, print it, check it, pack it and deliver it anywhere in
+          Bangladesh.
         </p>
         <div className="mt-7 flex flex-col justify-center gap-3 md:flex-row">
           {/* Phones have this one in the bar at the bottom of the screen. */}
