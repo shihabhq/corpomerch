@@ -14,7 +14,7 @@ export const metadata: Metadata = buildMetadata({
   path: "/privacy-policy",
 });
 
-const UPDATED = "26 December 2026";
+const UPDATED = "27 December 2026";
 
 export default async function PrivacyPolicyPage() {
   const contact = await getContact();
@@ -85,9 +85,8 @@ export default async function PrivacyPolicyPage() {
 
       <LegalSection heading="Cookies and browser storage">
         <p>
-          We do not use advertising cookies or cross-site trackers. Your own
-          browser keeps three things, and they stay on your device until you
-          send a request:
+          We do not use advertising cookies. For your request, your own browser
+          keeps three things, and they stay on your device until you send it:
         </p>
         <ul>
           <li>Your quote list, until you clear it.</li>
@@ -95,16 +94,23 @@ export default async function PrivacyPolicyPage() {
           <li>How you first reached us, for up to 90 days.</li>
         </ul>
         <p>
-          We count page visits and taps on the WhatsApp links with Vercel Web
-          Analytics, which does not use cookies and does not tell us who you are.
+          We count page visits and taps on the WhatsApp links with two services.
+          Vercel Web Analytics does not use cookies. Google Analytics, loaded
+          through Google Tag Manager, sets cookies whose names start with _ga,
+          which last up to two years. They let Google recognise a returning
+          browser. Google receives the pages you open, your type of device and
+          your approximate location, such as your city. We do not send it your
+          name, phone number or message. You can block or delete these cookies in
+          your browser, and the website still works.
         </p>
       </LegalSection>
 
       <LegalSection heading="Who we share it with">
         <p>
           Nobody, other than the production partners who need the artwork and
-          delivery details to make and deliver your order, and our hosting and
-          database providers who store the data on our behalf. We do not sell or
+          delivery details to make and deliver your order, our hosting and
+          database providers who store the data on our behalf, and Google for the
+          visit statistics described above. We do not sell or
           rent contact information.
         </p>
       </LegalSection>

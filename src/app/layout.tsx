@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 import { AttributionCapture } from "@/components/layout/AttributionCapture";
 import { ContactProvider } from "@/components/layout/ContactProvider";
 import { Footer } from "@/components/layout/Footer";
+import { GoogleTag } from "@/components/layout/GoogleTag";
 import { Header } from "@/components/layout/Header";
 import { NavigationLoader } from "@/components/layout/NavigationLoader";
 import { JsonLd } from "@/components/shared/JsonLd";
@@ -137,6 +138,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </ContactProvider>
 
         <Analytics />
+        <GoogleTag />
       </body>
     </html>
   );

@@ -1,3 +1,5 @@
+"use client";
+
 import { CheckCircle2 } from "lucide-react";
 
 /**
@@ -16,15 +18,15 @@ export function SentNote({ sent }: { sent: { ref: string; url: string } }) {
           Now press send in WhatsApp.
         </strong>{" "}
         Your reference is #{sent.ref}.{" "}
-        {/* The full message, not the short one, so not a WhatsAppLink. */}
-        <a
-          href={sent.url}
-          target="_blank"
-          rel="noopener noreferrer"
+        {/* The address holds the customer's whole message. Not a link, because
+            Google Analytics records the address of every outside link. */}
+        <button
+          type="button"
+          onClick={() => window.open(sent.url, "_blank", "noopener,noreferrer")}
           className="font-medium text-ink underline underline-offset-4 hover:text-brand"
         >
           Open WhatsApp again
-        </a>
+        </button>
       </span>
     </p>
   );

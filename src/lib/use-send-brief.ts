@@ -1,6 +1,5 @@
 "use client";
 
-import { track } from "@vercel/analytics";
 import { useRef, useState } from "react";
 
 import {
@@ -16,6 +15,7 @@ import {
   type BriefAnswers,
   type BriefLine,
 } from "@/lib/brief";
+import { track } from "@/lib/track";
 import { whatsAppUrl } from "@/lib/whatsapp";
 import { answersFor, LIST, useBriefStore } from "@/store/brief";
 import { useQuoteList } from "@/store/quote-list";
