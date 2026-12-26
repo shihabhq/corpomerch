@@ -37,9 +37,9 @@ export function SearchForm({
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         autoFocus={autoFocus}
-        placeholder="ID cards, banners, mugs"
+        placeholder="ID cards, mugs"
         aria-label="Search products"
-        className="h-11 w-full min-w-0 bg-transparent px-3.5 text-base text-ink outline-none placeholder:text-muted"
+        className="h-11 w-full min-w-0 bg-transparent px-3.5 text-base text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
       />
       <button
         type="submit"

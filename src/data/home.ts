@@ -26,7 +26,10 @@ export const HERO_ITEMS: {
   { label: "Event tickets", slug: "event-tickets", box: [72, 65, 22, 25] },
 ];
 
-/** Names from CLIENTS whose logos still read in one colour. Companies only. */
+/**
+ * Names from CLIENTS whose logos still read in one colour. Companies only.
+ * Keep the count a multiple of 8, so the rows stay full on wider screens.
+ */
 export const HOME_CLIENTS = [
   "Unilever",
   "Marico Bangladesh",
@@ -36,6 +39,14 @@ export const HOME_CLIENTS = [
   "LV Topsun",
   "Renaissance Decor",
   "Viewsense",
+  "Livon",
+  "ReachSavvy",
+  "April ITES",
+  "Jamsons Trading Agency",
+  "Raze Bangladesh",
+  "Tripple Time Communication",
+  "Grinscreen Digital",
+  "Red Mark",
 ];
 
 /** Shown over the solution pictures. Keys are the labels in SOLUTION_LINKS. */

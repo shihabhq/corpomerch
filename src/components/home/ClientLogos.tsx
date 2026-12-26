@@ -28,9 +28,10 @@ export function ClientLogos() {
           All clients
         </Link>
       </div>
-      <ul className="mt-8 grid grid-cols-2 items-center gap-x-8 gap-y-9 sm:grid-cols-4 lg:grid-cols-8">
+      {/* Three columns on phones: the last logo is left out so no row holds one alone. */}
+      <ul className="mt-8 grid grid-cols-3 items-center gap-x-6 gap-y-8 sm:grid-cols-4 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-8">
         {clients.map((client) => (
-          <li key={client.name} className="flex justify-center">
+          <li key={client.name} className="flex justify-center max-sm:last:hidden">
             <Image
               src={client.logo}
               alt={client.name}

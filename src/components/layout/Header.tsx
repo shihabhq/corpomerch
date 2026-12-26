@@ -104,7 +104,14 @@ export function Header({ announcement }: { announcement?: string | null }) {
             />
           </Link>
 
-          <nav aria-label="Main" className="hidden h-full lg:flex">
+          <nav
+            aria-label="Main"
+            className={cn(
+              "hidden h-full lg:flex",
+              // Smaller laptops have no room for the links and the search field.
+              panel === "search" && "lg:hidden xl:flex",
+            )}
+          >
             <button
               type="button"
               onClick={() => toggle("solutions")}
@@ -140,12 +147,17 @@ export function Header({ announcement }: { announcement?: string | null }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-1">
+            {panel === "search" ? (
+              <div id="search-panel" className="hidden w-96 lg:block xl:w-56">
+                <SearchForm autoFocus onSubmitted={() => setOpened(null)} />
+              </div>
+            ) : null}
             <button
               type="button"
               onClick={() => toggle("search")}
               aria-expanded={panel === "search"}
               aria-controls="search-panel"
-              aria-label="Search"
+              aria-label={panel === "search" ? "Close search" : "Search"}
               className="hidden size-11 items-center justify-center rounded-lg text-ink hover:text-brand lg:flex"
             >
               {panel === "search" ? (
@@ -184,40 +196,34 @@ export function Header({ announcement }: { announcement?: string | null }) {
           </div>
         </div>
 
-        {panel ? (
+        {panel === "solutions" ? (
           <div
-            id={`${panel}-panel`}
+            id="solutions-panel"
             className="absolute inset-x-0 top-full hidden border-b border-line bg-white shadow-lg lg:block"
           >
             <div className={cn(CONTAINER, "py-6")}>
-              {panel === "search" ? (
-                <div className="ml-auto max-w-xl">
-                  <SearchForm autoFocus onSubmitted={() => setOpened(null)} />
-                </div>
-              ) : (
-                <ul className="grid grid-cols-4 gap-x-8">
-                  {SOLUTION_LINKS.map((link) => (
-                    <li key={link.href}>
-                      <Link
-                        href={link.href}
-                        onClick={() => setOpened(null)}
-                        className="block text-lg font-semibold text-ink hover:text-brand"
-                      >
-                        <span className="relative mb-3 block aspect-[16/9] overflow-hidden rounded-lg bg-surface-alt">
-                          <Image
-                            src={assetUrl(link.picture)!}
-                            alt=""
-                            fill
-                            sizes="290px"
-                            className="object-cover object-top"
-                          />
-                        </span>
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <ul className="grid grid-cols-4 gap-x-8">
+                {SOLUTION_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={() => setOpened(null)}
+                      className="block text-lg font-semibold text-ink hover:text-brand"
+                    >
+                      <span className="relative mb-3 block aspect-[16/9] overflow-hidden rounded-lg bg-surface-alt">
+                        <Image
+                          src={assetUrl(link.picture)!}
+                          alt=""
+                          fill
+                          sizes="290px"
+                          className="object-cover object-top"
+                        />
+                      </span>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         ) : null}
