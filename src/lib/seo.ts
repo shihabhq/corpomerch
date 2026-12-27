@@ -6,9 +6,16 @@ import { absoluteUrl } from "@/lib/url";
 import { toPlainText, truncate } from "@/lib/utils";
 import type { ProductDetailDTO } from "@/types/catalog";
 
-/** Default social-share card, used whenever a page does not supply its own
- * (product pages pass their real product photos instead). */
-const DEFAULT_OG_IMAGE = absoluteUrl("/assets/seo-image.png");
+/**
+ * Shown when a link is shared and the page has no photo of its own. Platforms
+ * remember a picture by its address, so give a new picture a new file name.
+ */
+export const DEFAULT_OG_IMAGE = {
+  url: absoluteUrl("/assets/share-2026.jpg"),
+  width: 1200,
+  height: 630,
+  alt: "CorpoMerch, corporate merchandise supplier in Bangladesh",
+};
 
 // The <JsonLd> renderer lives in components/shared/JsonLd.tsx so this module
 // stays JSX-free and importable from anywhere.
