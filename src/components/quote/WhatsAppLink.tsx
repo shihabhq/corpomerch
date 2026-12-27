@@ -1,17 +1,17 @@
 "use client";
 
-import { track } from "@vercel/analytics";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore, type ReactNode } from "react";
 
 import { useContact } from "@/components/layout/ContactProvider";
+import { track } from "@/lib/track";
 import { buildShortMessage, whatsAppUrl } from "@/lib/whatsapp";
 
 const noSubscription = () => () => {};
 
 /**
  * Every link to WhatsApp on this site. It carries a short message that names
- * the page, and is counted in Vercel Analytics.
+ * the page, and is counted in Vercel and Google Analytics.
  */
 export function WhatsAppLink({
   context,

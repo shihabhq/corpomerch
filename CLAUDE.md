@@ -281,7 +281,8 @@ bottom bar with `Request a quotation` and a WhatsApp icon. Add bottom padding so
 ## 8. Stack and hard constraints
 
 Next.js 16 App Router, React 19, TypeScript strict, Tailwind v4, Prisma, Supabase (public image
-storage only), zustand (quote list), lucide-react, sonner, Vercel Analytics.
+storage only), zustand (quote list), lucide-react, sonner, Vercel Analytics, Google Tag Manager
+(live site only). Count actions with `track()` from `lib/track.ts`, and never send it personal details.
 Cloudflare sits in front of Vercel.
 
 1. Server components by default. `"use client"` only for real interaction.
