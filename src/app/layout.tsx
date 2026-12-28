@@ -12,7 +12,11 @@ import { NavigationLoader } from "@/components/layout/NavigationLoader";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { SITE } from "@/data/site";
 import { getContact, getSiteSettings } from "@/lib/queries";
-import { organizationSchema, websiteSchema } from "@/lib/seo";
+import {
+  DEFAULT_OG_IMAGE,
+  organizationSchema,
+  websiteSchema,
+} from "@/lib/seo";
 import { absoluteUrl, SITE_ORIGIN } from "@/lib/url";
 
 import "./globals.css";
@@ -51,18 +55,11 @@ export const metadata: Metadata = {
     url: absoluteUrl("/"),
     title: `${SITE.name}, ${SITE.tagline} in Bangladesh`,
     description: SITE.description,
-    images: [
-      {
-        url: "/assets/seo-image.png",
-        width: 1900,
-        height: 955,
-        alt: `${SITE.name}, ${SITE.tagline}`,
-      },
-    ],
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    images: ["/assets/seo-image.png"],
+    images: [DEFAULT_OG_IMAGE],
   },
   robots: {
     index: true,
